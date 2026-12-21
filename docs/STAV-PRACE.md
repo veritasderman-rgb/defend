@@ -21,8 +21,8 @@
 
 - [x] Detailní modely z Blenderu (`tools/blender/`), napojit na karty, náhledy a kulomet střelce
 - [x] Testy pro `ukol.ts`, světlomet a doporučené rozmístění
-- [ ] Průchod hrou na šířku telefonu a počítače, 0 chyb v konzoli, kontrola všech jazyků
-- [ ] `docs/ARCHITEKTURA.md`, `BEZPECNOST.md` (PixiJS → Three.js), `GRAFIKA.md`, `PREKLADY.md`, `PLAN.md`, `tools/prochazka.ts`
+- [x] Průchod hrou na šířku telefonu a počítače, 0 chyb v konzoli, kontrola všech jazyků
+- [x] `docs/ARCHITEKTURA.md`, `BEZPECNOST.md` (PixiJS → Three.js), `GRAFIKA.md`, `PREKLADY.md`, `PLAN.md`, `tools/prochazka.ts`
 - [ ] `npm run zkusebni`, aktualizovat soukromou zkušební stránku, nový pull request z větve `3d-detaily`
 
 ## Pravidla převzetí

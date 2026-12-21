@@ -305,10 +305,11 @@ Cílová pásma jsou návrh, ne změřená data.
 
 **Výsledek robotů** (300 her na robota, hodnoty jsou z automatických hráčů, ne od lidí):
 
-- Průměrný robot zneškodní 85,2 % cílů. Konec Odveta získá 36,0 %, Ubráněno 35,7 % a Těžké ztráty 28,3 % her.
-- Optimální robot zneškodní 86,6 % cílů a konec Odveta získá v 97,3 % her.
+- Průměrný robot zneškodní 86,4 % cílů. Konec Odveta získá 29,7 %, Ubráněno 41,7 % a Těžké ztráty 28,7 % her.
+- Optimální robot zneškodní 89,2 % cílů a konec Odveta získá v 97,3 % her.
 - Pasivní robot zneškodní 64,7 % cílů a v 88,3 % her skončí s Těžkými ztrátami.
-- Nejlepší jednotlivá hra zneškodnila 93,9 % cílů. 100 % nepadlo nikdy.
+- Nejlepší jednotlivá hra zneškodnila 95,6 % cílů. Celou hru bez průniku neodehrál žádný robot.
+- Jednotlivou noc bez průniku optimální robot uhraje: první v 80 % her, druhou v 83 %, třetí v 24 %, čtvrtou v 0,3 % a pátou nikdy. Jestli má i první noc vždycky bolet, je na rozhodnutí.
 - Průměrný robot je těsně nad cílovým pásmem (70 až 85 % zneškodněných, Odveta 15 až 25 %). Čísla se nezpřísňují, dokud hru nezahrají lidé: robot nedělá chyby z nepozornosti a nehraje na telefonu.
 
 **Stále chybí:** počet balistických střel vypuštěných 11. 12., cena střely Ch-32 a munice mobilních skupin (v dokumentu je můj odhad). Cena Ch-22 je asi 1 mil. $ (Forbes Ukraine, 2024).

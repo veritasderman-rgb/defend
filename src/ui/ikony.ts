@@ -1,4 +1,4 @@
-// Jednoduché siluety techniky na mřížce 24 × 24. Stejné tvary kreslí Pixi na mapě i SVG v rozhraní.
+// Jednoduché siluety techniky na mřížce 24 × 24. Kreslí se jako SVG v rozhraní.
 // Hrozby jsou kreslené špičkou nahoru, otáčí se podle směru koridoru.
 
 import type { DruhHrozby, DruhJednotky } from '../sim';

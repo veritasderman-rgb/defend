@@ -55,3 +55,7 @@ Překlad dělal model, žádný jazyk nebyl zkontrolován rodilým mluvčím. N�
 ## Nové texty z 21. 12. 2026
 
 Přibyly klíče `noc.zneskodneno`, `noc.proslo`, `noc.rychlost`, `rozmisteni.dosah`, `rozmisteni.sance`, `rozmisteni.vyber`, `rozmisteni.bezMunice` a celá skupina `role.*`. Změnil se text `odveta.sklad` (mluvil o palivu, cíl je sklad dronů). Ve všech pěti cizích jazycích je psal model, rodilý mluvčí je ještě neviděl.
+
+## Nové texty 3D verze z 21. 12. 2026
+
+Přibyly skupiny `ukol.*` (pokyny v pruhu, čtou se i nahlas), `hrozbyPopis.*` a `zvuk.*`, klíče `tutorial.bod1` až `tutorial.bod4` a texty u světlometu a kulometu. Psal je model, rodilý mluvčí je neviděl. U `ukol.*` záleží hlavně na tom, aby byl pokyn krátký a jednoznačný i při poslechu.
