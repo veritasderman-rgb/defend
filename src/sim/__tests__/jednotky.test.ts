@@ -349,7 +349,9 @@ describe('Patriot', () => {
     expect(s.threats).toContain(t);
     step(s);
     expect(s.threats).toHaveLength(0);
-    expect(s.targets.find((x) => x.koridor === 0 && x.druh === 'energeticky')!.hp).toBe(5);
+    expect(s.targets.find((x) => x.koridor === 0 && x.druh === 'energeticky')!.hp).toBe(
+      B.cile.odolnost - B.hrozby.balisticka.skoda,
+    );
   });
 });
 

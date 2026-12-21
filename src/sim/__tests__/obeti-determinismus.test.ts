@@ -70,11 +70,18 @@ describe('škody a oběti', () => {
     const n = s.history[0]!;
     expect(n.mrtvi).toBe(1);
     expect(n.zranenych).toBe(5);
-    expect(s.targets.find((t) => t.koridor === 0 && t.druh === 'obytna')!.hp).toBe(7);
-    expect(s.targets.find((t) => t.koridor === 1 && t.druh === 'energeticky')!.hp).toBe(0);
-    expect(n.mestaBezProudu).toBe(1);
+    expect(s.targets.find((t) => t.koridor === 0 && t.druh === 'obytna')!.hp).toBe(
+      B.cile.odolnost - B.hrozby.plocha.skoda,
+    );
+    expect(s.targets.find((t) => t.koridor === 1 && t.druh === 'energeticky')!.hp).toBe(
+      Math.max(0, B.cile.odolnost - 2 * B.hrozby.balisticka.skoda),
+    );
+    expect(n.mestaBezProudu).toBe(
+      B.cile.odolnost - 2 * B.hrozby.balisticka.skoda < B.konce.odolnostMin ? 1 : 0,
+    );
     expect(n.zasahyMesta).toEqual([1, 2, 0, 0, 0, 0]);
-    expect(n.cileNad50).toBe(11);
+    const nad = s.targets.filter((t) => t.hp >= B.konce.odolnostMin).length;
+    expect(n.cileNad50).toBe(nad);
   });
 
   it('obytná čtvrť pod 50 % zvyšuje oběti dalších zásahů o polovinu', () => {
@@ -82,17 +89,17 @@ describe('škody a oběti', () => {
     bezJednotek(s);
     zacniPrazdnouNoc(s);
     const ctvrt = s.targets.find((t) => t.koridor === 2 && t.druh === 'obytna')!;
-    ctvrt.hp = 5; // přesně na hranici: zvýšení ještě neplatí
+    ctvrt.hp = B.konce.odolnostMin; // přesně na hranici: zvýšení ještě neplatí
     nastavFronu(s, [{ tick: 0, vlna: 1, druh: 'balisticka', koridor: 2, kusu: 1, cil: 'obytna' }]);
     odehrajNoc(s);
     expect(s.history[0]!.mrtviPresne).toBe(2);
-    expect(ctvrt.hp).toBe(0);
+    expect(ctvrt.hp).toBe(Math.max(0, B.konce.odolnostMin - B.hrozby.balisticka.skoda));
 
     const t = novaHra(1);
     bezJednotek(t);
     zacniPrazdnouNoc(t);
     const c2 = t.targets.find((x) => x.koridor === 2 && x.druh === 'obytna')!;
-    c2.hp = 4;
+    c2.hp = B.konce.odolnostMin - 1;
     nastavFronu(t, [{ tick: 0, vlna: 1, druh: 'balisticka', koridor: 2, kusu: 1, cil: 'obytna' }]);
     odehrajNoc(t);
     expect(t.history[0]!.mrtviPresne).toBe(3);

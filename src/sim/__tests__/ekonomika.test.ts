@@ -115,24 +115,27 @@ describe('tři konce a jejich hranice', () => {
     return s;
   }
 
-  it('8 cílů a 550 000 $ je Odveta', () => {
-    const s = konec(8, 550_000);
+  const MIN = B.konce.cileMin;
+  const ODVETA = B.konce.odvetaMinRozpocet;
+
+  it('hraniční počet cílů a hraniční rozpočet je Odveta', () => {
+    const s = konec(MIN, ODVETA);
     expect(vyhodnotKonec(s)).toBe('odveta');
     ok(s, { typ: 'dalsiNoc' });
     expect(s.ending).toBe('odveta');
     expect(s.phase).toBe('odveta');
   });
 
-  it('8 cílů a 549 999 $ je Ubráněno', () => {
-    const s = konec(8, 549_999);
+  it('hraniční počet cílů a rozpočet o dolar pod hranicí je Ubráněno', () => {
+    const s = konec(MIN, ODVETA - 1);
     ok(s, { typ: 'dalsiNoc' });
     expect(s.ending).toBe('ubraneno');
     expect(s.phase).toBe('konec');
   });
 
-  it('7 cílů je Těžké ztráty bez ohledu na rozpočet', () => {
-    for (const rozpocet of [0, 550_000, 7_000_000]) {
-      const s = konec(7, rozpocet);
+  it('o jeden cíl pod hranicí je Těžké ztráty bez ohledu na rozpočet', () => {
+    for (const rozpocet of [0, ODVETA, 7_000_000]) {
+      const s = konec(MIN - 1, rozpocet);
       ok(s, { typ: 'dalsiNoc' });
       expect(s.ending).toBe('tezke-ztraty');
       expect(s.phase).toBe('konec');
@@ -140,8 +143,8 @@ describe('tři konce a jejich hranice', () => {
   });
 
   it('cíl s odolností 5 se počítá, s odolností 4 ne', () => {
-    const s = konec(0, 600_000);
-    s.targets.forEach((t, i) => (t.hp = i < 8 ? 5 : 4));
+    const s = konec(0, ODVETA + 50_000);
+    s.targets.forEach((t, i) => (t.hp = i < MIN ? B.konce.odolnostMin : B.konce.odolnostMin - 1));
     expect(vyhodnotKonec(s)).toBe('odveta');
     s.targets[0]!.hp = 4;
     expect(vyhodnotKonec(s)).toBe('tezke-ztraty');
@@ -167,6 +170,48 @@ describe('tři konce a jejich hranice', () => {
 
   it('hra nejde vyhrát na 100 %: i bez škod je strop rozpočtu pod plnou obranou', () => {
     expect(B.kontrola.stropRozpoctuUSD).toBeLessThan(B.kontrola.planaObranaUSD);
+  });
+});
+
+describe('ranní oprava cílů', () => {
+  const oprava = B.cile.opravaZaRano;
+  const strop = B.cile.odolnost;
+
+  it('každé ráno přidá každému cíli opravaZaRano bodů, nejvýš do stropu odolnosti', () => {
+    const s = novaHra(1);
+    jakoRano(s, 2);
+    s.targets[0]!.hp = 0;
+    s.targets[1]!.hp = 3;
+    s.targets[2]!.hp = strop - 1;
+    ok(s, { typ: 'dalsiNoc' });
+    expect(s.targets[0]!.hp).toBe(Math.min(strop, oprava));
+    expect(s.targets[1]!.hp).toBe(Math.min(strop, 3 + oprava));
+    expect(s.targets[2]!.hp).toBe(strop);
+    expect(s.targets[3]!.hp).toBe(strop);
+  });
+
+  it('bonus za energetiku se počítá ze stavu před opravou', () => {
+    const s = novaHra(1);
+    jakoRano(s, 2);
+    // všechny uzly přesně pod hranicí: bez bonusu, i když je oprava přes hranici vrátí
+    for (const t of s.targets) if (t.druh === 'energeticky') t.hp = B.konce.odolnostMin - 1;
+    const pred = s.budget;
+    ok(s, { typ: 'dalsiNoc' });
+    expect(s.budget).toBe(pred + B.ekonomika.ranniPrijem);
+    expect(s.bonusVyplaceno).toBe(0);
+    for (const t of s.targets) {
+      if (t.druh === 'energeticky')
+        expect(t.hp).toBe(Math.min(strop, B.konce.odolnostMin - 1 + oprava));
+    }
+  });
+
+  it('po 5. noci se neopravuje, konec se vyhodnotí ze stavu po noci', () => {
+    const s = novaHra(1);
+    jakoRano(s, 5);
+    s.targets.forEach((t) => (t.hp = 1));
+    ok(s, { typ: 'dalsiNoc' });
+    expect(s.targets.every((t) => t.hp === 1)).toBe(true);
+    expect(s.ending).toBe('tezke-ztraty');
   });
 });
 
