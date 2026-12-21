@@ -1,3 +1,12 @@
-// Zástupný vstup. Rozhraní (src/ui/) doplní další fáze.
-const app = document.getElementById('app');
-if (app) app.textContent = 'Defend Ukraine';
+import './ui/styl.css';
+import { nastavJazyk, urciJazyk } from './i18n';
+import { Ridic } from './ui/ridic';
+
+async function start(): Promise<void> {
+  const koren = document.getElementById('app');
+  if (!koren) return;
+  await nastavJazyk(urciJazyk());
+  new Ridic(koren).spust();
+}
+
+void start();

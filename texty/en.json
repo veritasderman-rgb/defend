@@ -5,16 +5,19 @@
     "podtitul": "Five nights at air defense command",
     "start": "Take command",
     "pokracovat": "Continue your game",
-    "uvod": "It is 18:00. Until morning, drones and missiles will fly at Ukrainian cities. You have fewer units than there are corridors, and less money than you would need. That is how every night goes."
+    "uvod": "It is 18:00. Until morning, drones and missiles will fly at Ukrainian cities. You have fewer units than there are corridors, and less money than you would need. That is how every night goes.",
+    "novaHra": "Start a new game"
   },
   "brifink": {
     "nadpis": "Briefing, night {noc} of 5",
-    "rozvedka": "Intelligence expects about {pocet} targets. Main directions: {smery}.",
+    "rozvedka": "Intelligence estimates the number of targets: about {pocet}. Main directions: {smery}.",
     "rozvedkaPoznamka": "The intelligence estimate is wrong in roughly three cases out of ten.",
     "pomocTlacitko": "Ask for foreign aid",
     "pomocUzPozadano": "Aid has already been requested. It arrives in the morning.",
     "pomocPozde": "This request can no longer arrive in time. Aid that comes late does not help.",
-    "dal": "To deployment"
+    "dal": "To deployment",
+    "typy": "Expect: {typy}.",
+    "ucime": "This night teaches: {text}."
   },
   "pomoc": {
     "nadpis": "Foreign aid",
@@ -38,36 +41,69 @@
     "zaverText": "Over five nights you neutralized {uspesnost}% of targets. On the night of 19 December 2026, Ukraine's defense neutralized 81%: 126 of 155 drones. The rest got through.",
     "zaverCena": "Your defense cost {cenaObrany}. A Russian attack on one such night costs an estimated $20 million.",
     "zaverKusy": "An interceptor drone costs about $3,000. A Patriot missile about $4 million.",
-    "zaverPomoc": "You received {balicku} foreign aid packages. Without them, {rozdil} more targets would have got through.",
     "sdilet": "Share result",
-    "znovu": "Play again"
+    "znovu": "Play again",
+    "zaverPomoc_one": "You received {n} foreign aid package.",
+    "zaverPomoc_other": "You received {n} foreign aid packages.",
+    "zaverRozdil_one": "Without them, roughly {n} more target would have got through.",
+    "zaverRozdil_other": "Without them, roughly {n} more targets would have got through.",
+    "partner": "Fundraiser partner: {nazev}",
+    "cisloUspesnost": "your success rate",
+    "cisloSkutecnost": "in reality on 19 Dec 2026: {skutecna}%",
+    "cisloCena": "cost of your defense (ammunition used)",
+    "cisloCenaRusko": "one such night cost Russia an estimated $20 million",
+    "cisloKusy": "interceptor drone · Patriot missile",
+    "cisloKusyDodatek": "price of one",
+    "cisloBalicky": "foreign aid packages"
   },
   "rozmisteni": {
     "nadpis": "Deployment",
     "rozpocet": "Budget",
     "koupit": "Restock",
-    "zachytne": "Interceptor drones ($30,000 per engagement)",
-    "protidronove": "Counter-drone missiles ($125,000 per engagement)",
+    "zachytne": "Interceptor drones ({cena} per intercept)",
+    "protidronove": "Counter-drone missiles ({cena} per intercept)",
     "nelzeKoupit": "Patriot and medium-range missiles cannot be bought. They arrive only as aid.",
     "malo": "The budget does not cover that.",
-    "start": "Start the night"
+    "start": "Start the night",
+    "jednotky": "Units",
+    "naSklade": "In stock: {n}",
+    "napoveda": "Drag a unit onto a section, or select it and tap a section. The number is corridor and section. Patriot protects the whole city.",
+    "patriotMesto": "Patriot now protects {mesto}.",
+    "usek": "Section {n}",
+    "vyberJednotku": "Select a unit first.",
+    "zasobyPomoc": "Medium range: {stredni}, Patriot: {patriot}. These missiles only arrive as aid."
   },
   "noc": {
     "pauza": "Pause",
-    "pauzZbyva": "Pauses left: {n}",
     "varovaniPatriot": "A Patriot on a drone: a $4 million missile against a $50,000 target. About 85 to 1.",
     "navnada": "Decoy",
     "zakazPalby": "Hold fire",
-    "stihackyZbyva": "Sorties: {n}",
-    "balisticka": "Ballistic missile. Four seconds."
+    "balisticka": "Ballistic missile. Four seconds.",
+    "pauzZbyva_one": "{n} pause left",
+    "pauzZbyva_other": "{n} pauses left",
+    "stihackyZbyva_one": "{n} fighter sortie left",
+    "stihackyZbyva_other": "{n} fighter sorties left",
+    "pauzaBezi": "Paused, {s} s left",
+    "hodiny": "Night clock",
+    "napoveda": "Tap a mobile group, then a section. Tap a flying target on the map to give an order.",
+    "vyberSkupinu": "Tap a mobile group first.",
+    "presunZahajen": "Move started. It takes five seconds.",
+    "zasah": "Neutralized.",
+    "minulo": "Missed. The target flies on.",
+    "presto": "Fire anyway",
+    "zrusit": "Cancel",
+    "bezPatriotu": "There is no Patriot battery in this city.",
+    "stihacka": "Fighter",
+    "patriot1": "Patriot ×1",
+    "patriot2": "Patriot ×2",
+    "povolitPalbu": "Allow fire"
   },
   "rano": {
     "nadpis": "Morning after night {noc}",
-    "znezkodneno": "Neutralized {sestreleno} of {celkem} targets ({procent}%).",
+    "znezkodneno": "Targets neutralized: {sestreleno} of {celkem} ({procent}%).",
     "predloha": "The real night this one is based on: {predloha}.",
     "zasahy": "Hits: {mesta}.",
     "bezZasahu": "No hits.",
-    "obeti": "{mrtvi} people died, {zraneni} are injured.",
     "bezObeti": "Nobody died.",
     "bezProudu": "Without power: {mesta}.",
     "munice": "Ammunition used: {cena}.",
@@ -81,7 +117,15 @@
     "uderLetistePopis": "15 FP-1 drones, $825,000. A quarter fewer cruise missiles on the fifth night.",
     "uderRafinerie": "Refinery",
     "uderRafineriePopis": "20 FP-1 drones, $1,100,000. It will not weaken the coming nights; it hits Russian fuel supply.",
-    "dal": "Next night"
+    "dal": "Next night",
+    "obeti_one": "{n} person died.",
+    "obeti_other": "{n} people died.",
+    "zranenych_one": "{n} person is injured.",
+    "zranenych_other": "{n} people are injured.",
+    "posledniRano": "After the fifth night a strike has nothing left to weaken. The remaining budget decides how the game ends.",
+    "provest": "Carry out ({cena})",
+    "uderProveden": "The strike was carried out.",
+    "vyhodnotit": "See the result"
   },
   "konce": {
     "odveta": {
@@ -102,7 +146,10 @@
     "text": "You have {rozpocet} left. Choose a target.",
     "sklad": "Fuel depot hit. The front will get less diesel.",
     "letiste": "Airfield hit. The bombers will not take off from there for a while.",
-    "rafinerie": "The refinery is burning. Ukraine calls it long-range sanctions."
+    "rafinerie": "The refinery is burning. Ukraine calls it long-range sanctions.",
+    "dal": "Continue",
+    "provest": "Carry out ({cena})",
+    "nic": "Continue without a strike"
   },
   "zjednoduseni": {
     "nadpis": "Where the game simplifies",
@@ -135,5 +182,93 @@
     "zaporozi": "Zaporizhzhia",
     "odesa": "Odesa",
     "lvov": "Lviv"
+  },
+  "obecne": {
+    "jazyk": "Language",
+    "zavrit": "Close"
+  },
+  "jazyk": {
+    "cs": "Čeština",
+    "uk": "Українська",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch",
+    "it": "Italiano"
+  },
+  "koridory": {
+    "sever": "North",
+    "severovychod": "Northeast",
+    "vychod": "East",
+    "jihovychod": "Southeast",
+    "jih": "South",
+    "zapadni": "Western bypass"
+  },
+  "ucime": {
+    "n1": "placing units in the corridors",
+    "n2": "not shooting at everything",
+    "n3": "cheap defense is not enough",
+    "n4": "when to fire Patriot",
+    "n5": "everything at once, the power grid is the target"
+  },
+  "zasoby": {
+    "zachytne": "Interceptors",
+    "protidronove": "Counter-drone",
+    "stredni": "Medium range",
+    "patriot": "Patriot"
+  },
+  "tutorial": {
+    "krok": "Step {n} of {z}",
+    "preskocit": "Skip",
+    "dalsi": "Next",
+    "hotovo": "Got it",
+    "k1Nadpis": "The map",
+    "k1Text": "Drones and missiles fly from the border to the cities along six corridors. Each city has a residential district and a power node. When a target gets through, they lose durability.",
+    "k2Nadpis": "Units",
+    "k2Text": "Most units fire on their own at targets in range. Move a mobile group by tapping it and then a section in the table.",
+    "k3Nadpis": "Orders",
+    "k3Text": "Tap a flying target on the map. You can send a fighter, fire a Patriot, or hold fire. A marked decoy is cheap, so do not waste good missiles on it.",
+    "k4Nadpis": "Time and supplies",
+    "k4Text": "The night runs from 18:00 to 06:00. Budget and supplies are at the top. You have three pauses per night, ten seconds each."
+  },
+  "predlohy": {
+    "n1": "1 December 2026: 105 drones",
+    "n2": "a game night without a real model: 120 drones",
+    "n3": "16 December 2026: 140 drones, 75 of them jet-powered",
+    "n4": "19 December 2026: 155 drones and 3 ballistic missiles",
+    "n5": "11 December 2026: 158 drones (107 jet-powered), 33 Kh-101 missiles, 3 Kh-22/32 and ballistic missiles"
+  },
+  "sdilet": {
+    "text": "I defended {uspesnost}% of targets in Defend Ukraine. Try it yourself: {url}",
+    "zkopirovano": "The text was copied to the clipboard."
+  },
+  "zdroje": {
+    "text": "The real numbers in the game come from public sources. For each number, the file docs/ZDROJE.md in the game repository links the original text and notes how well it could be verified. File address:"
+  },
+  "duvody": {
+    "spatna-faze": "Not possible right now.",
+    "uz-zadano": "Aid has already been requested.",
+    "neplatny-balicek": "That cannot be chosen.",
+    "neplatny-pocet": "Invalid amount.",
+    "malo-penez": "Not enough money.",
+    "neznama-jednotka": "Unknown unit.",
+    "nelze-rozmistit": "This unit cannot be deployed.",
+    "neplatny-koridor": "Invalid corridor.",
+    "neplatny-usek": "Invalid section.",
+    "neznamy-cil": "The target is no longer on the map.",
+    "jen-mobilni": "Only mobile groups can be moved.",
+    "nerozmistena": "The unit is not deployed yet.",
+    "uz-v-pohybu": "The group is already on its way.",
+    "uz-tam": "The group is already there.",
+    "jen-patriot": "Only Patriot can do this.",
+    "mimo-dosah-mesta": "Patriot only covers its own city.",
+    "preb-jiji-se": "Patriot is still reloading.",
+    "nedostatek-strel": "Not enough missiles.",
+    "zadne-vzlety": "The squadron has no sorties left.",
+    "letka-se-pripravuje": "The squadron is preparing the next sortie.",
+    "zadne-pauzy": "No pauses left.",
+    "pauza-bezi": "A pause is already running.",
+    "limit-uderu": "This strike cannot be repeated.",
+    "posledni-rano": "After the last night a strike makes no sense.",
+    "neplatny-uder": "Invalid strike target."
   }
 }
