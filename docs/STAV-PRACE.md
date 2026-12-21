@@ -1,7 +1,7 @@
 # Stav práce na 3D verzi
 
-**Stav: ROZPRACOVÁNO** (změní se na HOTOVO, až bude vše níže odškrtnuté)
-**Pracuje:** hlavní session, od 21. 12. 2026 21:10 UTC
+**Stav: HOTOVO** (21. 12. 2026; čeká na sloučení PR #6 a na Josefovu zkoušku)
+**Pracuje:** nikdo
 
 ## Zadání od Josefa (21. 12. 2026)
 
@@ -23,7 +23,7 @@
 - [x] Testy pro `ukol.ts`, světlomet a doporučené rozmístění
 - [x] Průchod hrou na šířku telefonu a počítače, 0 chyb v konzoli, kontrola všech jazyků
 - [x] `docs/ARCHITEKTURA.md`, `BEZPECNOST.md` (PixiJS → Three.js), `GRAFIKA.md`, `PREKLADY.md`, `PLAN.md`, `tools/prochazka.ts`
-- [ ] `npm run zkusebni`, aktualizovat soukromou zkušební stránku, nový pull request z větve `3d-detaily`
+- [x] `npm run zkusebni`, aktualizovat soukromou zkušební stránku, nový pull request z větve `3d-detaily`
 
 ## Pravidla převzetí
 
