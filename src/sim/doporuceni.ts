@@ -1,7 +1,7 @@
 // Doporučené rozmístění a nákup podle brífinku. Používá ho tlačítko „Připravit za mě“ i roboti.
 
 import { podilyKoridoru } from './scenar';
-import type { DruhJednotky, DruhNakupu, GameState } from './types';
+import type { DruhBalicku, DruhJednotky, DruhNakupu, GameState } from './types';
 
 export interface Misto {
   unitId: string;
@@ -78,4 +78,18 @@ export function doplneniZalohy(state: GameState): Misto[] {
       pocet[k] = (pocet[k] as number) + 1;
       return { unitId: u.id, koridor: k, usek: obvyklyUsek(state, u.druh) };
     });
+}
+
+/**
+ * Který balíček pomoci se hodí na příští noc: Patriot, když by nezbyla ani jedna salva na každou
+ * čekanou balistickou střelu, střely středního dosahu proti řízeným střelám, jinak záchytné drony.
+ * Poslední noc vrací null, pomoc už nemá kam dorazit.
+ */
+export function doporucenaPomoc(state: GameState): DruhBalicku | null {
+  const dalsi = state.balance.scenare[state.night];
+  if (!dalsi) return null;
+  const salva = state.balance.pomoc.balicky.patriot.strely;
+  if (state.stock.patriot < dalsi.kusy.balisticka * salva) return 'patriot';
+  if (state.stock.stredni < dalsi.kusy.plocha) return 'stredni';
+  return 'zachytne';
 }

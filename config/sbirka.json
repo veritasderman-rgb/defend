@@ -1,42 +1,44 @@
 {
-  "_poznamka": "Sbírka zvlášť pro každý jazyk. Vyplní se až po souhlasu partnera nad hotovou hrou. Dokud je enabled false, hra jméno partnera nezobrazuje a tlačítko Přispět je neaktivní s vysvětlením. Jazyk bez vlastní položky použije default.",
-  "znaceniBrifink": "utm_source=hra&utm_medium=brifink",
-  "znaceniZaver": "utm_source=hra&utm_medium=zaver",
+  "_poznamka": "Sbírka zvlášť pro každý jazyk. Souhlas partnera potvrdil Josef Pavlovic 22. 12. 2026. Provozovatel je Nadační fond pro Ukrajinu (IČO 17964687). Web sbírky má češtinu, angličtinu, němčinu, slovenštinu a maďarštinu, ostatní jazyky hry proto vedou na anglickou verzi. Host každé adresy musí být v POVOLENE_HOSTY v src/ui/sbirka.ts.",
+  "znaceniBrifink": "utm_source=defend-ukraine&utm_medium=hra&utm_campaign=brifink",
+  "znaceniRano": "utm_source=defend-ukraine&utm_medium=hra&utm_campaign=rano",
+  "znaceniZaver": "utm_source=defend-ukraine&utm_medium=hra&utm_campaign=zaver",
+  "znaceniPaticka": "utm_source=defend-ukraine&utm_medium=hra&utm_campaign=paticka",
   "jazyky": {
     "default": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Gift for Putin",
+      "url": "https://weaponstoukraine.com/en"
     },
     "cs": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Dárek pro Putina",
+      "url": "https://www.darekproputina.cz/"
     },
     "uk": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Gift for Putin",
+      "url": "https://weaponstoukraine.com/en"
     },
     "en": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Gift for Putin",
+      "url": "https://weaponstoukraine.com/en"
     },
     "fr": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Gift for Putin",
+      "url": "https://weaponstoukraine.com/en"
     },
     "de": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Geschenk für Putin",
+      "url": "https://weaponstoukraine.com/de"
     },
     "it": {
-      "enabled": false,
-      "nazev": "",
-      "url": ""
+      "enabled": true,
+      "nazev": "Gift for Putin",
+      "url": "https://weaponstoukraine.com/en"
     }
   }
 }

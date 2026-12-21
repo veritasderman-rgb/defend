@@ -7,6 +7,7 @@ import type {
   BojovaUdalost,
   DruhHrozby,
   DruhUcinnosti,
+  DruhZasoby,
   GameState,
   KlicUcinnosti,
   Target,
@@ -48,13 +49,23 @@ function odeberHrozbu(state: GameState, t: Threat): void {
   if (i >= 0) state.threats.splice(i, 1);
 }
 
-export function zneskodni(state: GameState, t: Threat): void {
+/** Odebere munici ze skladu. Vrací true, když v ní byl kus ze zahraniční pomoci. */
+export function vydejMunici(state: GameState, zasoba: DruhZasoby, pocet: number): boolean {
+  state.stock[zasoba] -= pocet;
+  if (zasoba === 'protidronove') return false;
+  const zPomoci = Math.min(pocet, state.aid.zbyva[zasoba]);
+  state.aid.zbyva[zasoba] -= zPomoci;
+  return zPomoci > 0;
+}
+
+export function zneskodni(state: GameState, t: Threat, zPomoci = false): void {
   const s = state.nightStats;
   if (t.druh === 'navnada') {
     s.navnadZneskodneno += t.kusu;
   } else {
     s.kusuZneskodneno += t.kusu;
     s.skupinZneskodneno += 1;
+    if (zPomoci) s.kusuPomoci += t.kusu;
   }
   odeberHrozbu(state, t);
 }
@@ -71,6 +82,19 @@ export function obetiZasahu(b: Balance, druh: DruhHrozby): { mrtvi: number; zran
   return obetiZaDruh(b, druh);
 }
 
+/** Stála ve městě jednotka, která na tenhle cíl umí střílet, ale neměla čím? */
+function doslaMunice(state: GameState, t: Threat): boolean {
+  const b = state.balance;
+  return state.units.some((u) => {
+    const zasoba = b.jednotky[u.druh].zasoba;
+    if (!zasoba || u.koridor !== t.koridor || state.stock[zasoba] >= 1) return false;
+    const klic = u.druh === 'patriot' ? 'patriot1' : (u.druh as KlicUcinnosti);
+    // Patriot se na drony neplýtvá, jeho prázdný sklad se počítá jen u balistických střel
+    if (u.druh === 'patriot' && t.druh !== 'balisticka') return false;
+    return ucinnost(b, klic, t.druh) > 0;
+  });
+}
+
 function dopad(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const s = state.nightStats;
@@ -79,6 +103,7 @@ function dopad(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   udalosti?.push({ typ: 'dopad', druh: t.druh, koridor: t.koridor, cil: t.cil, kusu: t.kusu });
   s.kusuProslo += t.kusu;
   s.skupinProslo += 1;
+  if (doslaMunice(state, t)) s.kusuBezMunice += t.kusu;
   const skoda = b.hrozby[t.druh].skoda;
   if (skoda <= 0) return;
   const cil = najdiCil(state, t.koridor, t.cil);
@@ -203,12 +228,12 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
       nejlepsi = t;
   }
   if (!nejlepsi) return;
-  if (cfg.zasoba) state.stock[cfg.zasoba] -= 1;
+  const zPomoci = cfg.zasoba ? vydejMunici(state, cfg.zasoba, 1) : false;
   state.nightStats.municeUSD += cfg.realnaCenaZasahu;
   u.prebitiDoTicku = state.tick + dobaVKrocich(b, cfg.prebiti);
   const zasah = nahodne(state) < sanceZasahu(state, u, nejlepsi);
   udalosti?.push(udalostVystrelu(u, nejlepsi, zasah));
-  if (zasah) zneskodni(state, nejlepsi);
+  if (zasah) zneskodni(state, nejlepsi, zPomoci);
 }
 
 function posun(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {

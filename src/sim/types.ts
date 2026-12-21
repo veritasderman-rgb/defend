@@ -130,6 +130,8 @@ export interface Balance {
   };
   pomoc: {
     maxBalicku: number;
+    /** příklad daru, kterým závěr hry přepočítá cenu záchytného dronu na lidi */
+    prikladDaruUSD: number;
     balicky: {
       zachytne: { nazev: string; drony: number; zasahy: number; hodnotaUSD: number };
       stredni: { nazev: string; strely: number; hodnotaUSD: number };
@@ -248,6 +250,10 @@ export interface NightStats {
   mestaBezProudu: number;
   cileNad50: number;
   rozpoctNaKonci: number;
+  /** skutečné kusy, které zastavila munice ze zahraniční pomoci */
+  kusuPomoci: number;
+  /** kusy, které prošly kolem jednotky, jíž došla munice */
+  kusuBezMunice: number;
 }
 
 export interface BriefingData {
@@ -285,6 +291,8 @@ export interface GameState {
     delivered: number;
     /** žádost z poslední noci: pomoc přišla pozdě */
     late: boolean;
+    /** munice z pomoci, která ještě leží ve skladu; střílí se z ní nejdřív */
+    zbyva: Record<DruhBalicku, number>;
   };
   strikes: { sklad: number; letiste: boolean; rafinerie: number };
   /** kolik úderů na sklad už padlo toto ráno */

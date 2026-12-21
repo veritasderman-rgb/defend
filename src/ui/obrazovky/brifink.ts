@@ -51,7 +51,7 @@ export function brifinkObrazovka(r: Ridic): Uklid {
       document.body.appendChild(d);
       (d.querySelector('button') as HTMLElement | null)?.focus();
     },
-    'tl-druhotne tl-velke',
+    ['tl-pomoc', 'tl-velke', pomocStav ? 'tl-druhotne' : 'tl-hlavni'],
     pomocStav ? { disabled: '' } : {},
   );
 
@@ -62,7 +62,12 @@ export function brifinkObrazovka(r: Ridic): Uklid {
       el('p', { cls: 'uci', text: t('brifink.ucime', { text: t(`ucime.n${s.night}`) }) }),
     ),
     kartaHrozeb(br.typy, (d) => s.balance.hrozby[d].casPruletu),
-    karta(pomocTl, pomocStav ? el('p', { cls: 'poznamka', text: pomocStav }) : null),
+    karta(
+      pomocStav ? null : el('h2', { text: t('brifink.pomocNadpis') }),
+      pomocStav ? null : el('p', { text: t('brifink.pomocProc') }),
+      pomocTl,
+      pomocStav ? el('p', { cls: 'poznamka', text: pomocStav }) : null,
+    ),
     tlacitko(
       t('brifink.dal'),
       () => {

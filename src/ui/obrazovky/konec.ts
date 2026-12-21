@@ -92,11 +92,29 @@ export function konecObrazovka(r: Ridic): Uklid {
         ),
         cislo(pr.cislo(sh.baliciku), t('sbirka.cisloBalicky')),
       ),
+      el('p', {
+        cls: 'pomoc-cislo',
+        text:
+          sh.baliciku === 0
+            ? t('sbirka.zaverBezPomoci')
+            : sh.kusuPomoci > 0
+              ? t('sbirka.zaverZastavila', { n: sh.kusuPomoci })
+              : t('sbirka.zaverPomoc', { n: sh.baliciku }),
+      }),
+      sh.kusuBezMunice > 0
+        ? el('p', { text: t('sbirka.zaverBezMunice', { n: sh.kusuBezMunice }) })
+        : null,
+      el('p', {
+        text: t('sbirka.zaverLide', {
+          lidi: pr.cislo(Math.round(cenaDronu / b.pomoc.prikladDaruUSD)),
+          castka: pr.dolary(b.pomoc.prikladDaruUSD),
+          dronu: pr.cislo(Math.round(cenaPatriot / cenaDronu / 100) * 100),
+        }),
+      }),
+      blokSbirky('zaver'),
+      el('p', { text: t('sbirka.zaverDarci') }),
       el('p', { text: t('sbirka.zaverText', { uspesnost }) }),
       el('p', { text: t('sbirka.zaverCena', { cenaObrany: pr.dolary(sh.municeUSD) }) }),
-      el('p', { text: t('sbirka.zaverKusy') }),
-      el('p', { text: t('sbirka.zaverPomoc', { n: sh.baliciku }) }),
-      blokSbirky('zaver'),
       el(
         'div',
         { cls: 'zaver-druhotne' },

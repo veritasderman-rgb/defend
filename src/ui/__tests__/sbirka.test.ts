@@ -56,7 +56,12 @@ describe('sestavOdkaz', () => {
   };
 
   it('vypnutá sbírka nic nevrací', () => {
-    expect(sestav(zaklad, 'uk', 'zaver')).toEqual({ aktivni: false, nazev: '', odkaz: '' });
+    expect(sestav(zaklad, 'uk', 'zaver')).toEqual({
+      aktivni: false,
+      nazev: '',
+      odkaz: '',
+      host: '',
+    });
   });
 
   it('jazyk bez položky použije default', () => {
@@ -97,7 +102,12 @@ describe('sestavOdkaz', () => {
       ...zaklad,
       jazyky: { default: { enabled: true, nazev: 'X', url: url as string } },
     };
-    expect(sestav(c, 'cs', 'zaver')).toEqual({ aktivni: false, nazev: '', odkaz: '' });
+    expect(sestav(c, 'cs', 'zaver')).toEqual({
+      aktivni: false,
+      nazev: '',
+      odkaz: '',
+      host: '',
+    });
   });
 
   it('jazyk jako vlastnost prototypu nepoužije zděděnou položku', () => {

@@ -18,6 +18,8 @@ export interface Souhrn {
   rozpocet: number;
   cileNad50: number;
   baliciku: number;
+  kusuPomoci: number;
+  kusuBezMunice: number;
 }
 
 export function souhrnHry(state: GameState): Souhrn {
@@ -26,12 +28,16 @@ export function souhrnHry(state: GameState): Souhrn {
   let mrtvi = 0;
   let zranenych = 0;
   let municeUSD = 0;
+  let kusuPomoci = 0;
+  let kusuBezMunice = 0;
   for (const s of state.history) {
     kusuCelkem += s.kusuCelkem;
     kusuZneskodneno += s.kusuZneskodneno;
     mrtvi += s.mrtvi;
     zranenych += s.zranenych;
     municeUSD += s.municeUSD;
+    kusuPomoci += s.kusuPomoci;
+    kusuBezMunice += s.kusuBezMunice;
   }
   return {
     kusuCelkem,
@@ -43,5 +49,7 @@ export function souhrnHry(state: GameState): Souhrn {
     rozpocet: state.budget,
     cileNad50: pocetCiluNadHranici(state),
     baliciku: state.aid.delivered,
+    kusuPomoci,
+    kusuBezMunice,
   };
 }

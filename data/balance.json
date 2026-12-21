@@ -416,6 +416,7 @@
   },
   "pomoc": {
     "maxBalicku": 4,
+    "prikladDaruUSD": 30,
     "balicky": {
       "zachytne": {
         "nazev": "Záchytné drony",
