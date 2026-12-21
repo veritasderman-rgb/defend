@@ -25,13 +25,16 @@ import {
   ShaderMaterial,
   SphereGeometry,
   Vector3,
+  type Material,
   type Texture,
 } from 'three';
 import type { BojovaUdalost, DruhHrozby, DruhUderu, VisibleThreat } from '../../sim';
 import { Castice3D } from './castice';
 import { Cary, Zare } from './kresby';
 import { Kusy } from './kusy';
-import { Stavba, postav } from './modely';
+import { detailniModel } from './detailni';
+import { postav } from './modely';
+import { odlesky } from './odlesky';
 import type { Platno } from './platno';
 import { texturaOken } from './teren';
 
@@ -176,7 +179,7 @@ export class ZemniScena {
     s.add(mesic, this.svetlo);
     const zem = new Mesh(
       new PlaneGeometry(3000, 3000),
-      new MeshLambertMaterial({ color: 0x2b3850 }),
+      new MeshLambertMaterial({ color: 0x28303a }),
     );
     zem.rotation.x = -Math.PI / 2;
     s.add(zem);
@@ -263,24 +266,29 @@ export class ZemniScena {
       s.add(g);
     }
 
-    // kulomet upevněný ke kameře
-    const z = new Stavba(true);
-    for (const x of [-0.17, 0.17]) {
-      z.trubka(0.02, 0.026, 1.5, 0x59636f, [x, 0, 1.35]);
-      z.trubka(0.042, 0.042, 0.55, 0x6b7683, [x, 0, 0.95], {}, 14);
-      z.trubka(0.032, 0.024, 0.12, 0x3d454f, [x, 0, 2.1]);
-      z.kvadr(0.1, 0.13, 0.5, 0x6c7862, [x, -0.02, 0.5]);
-    }
-    z.kvadr(0.5, 0.035, 0.22, 0x49525c, [0, -0.08, 0.62]);
-    for (const x of [-0.045, 0.045]) z.kvadr(0.012, 0.1, 0.012, 0xffd046, [x, 0.08, 1.15]);
-    z.kvadr(0.1, 0.012, 0.012, 0xffd046, [0, 0.03, 1.15]);
+    // kulomet upevněný ke kameře; detailní model ho vymění, jakmile se načte
     this.zbran = new Group();
     const vnitrek = new Mesh(
-      z.naGeometrii(),
+      postav('kulomet', true).naGeometrii(),
       new MeshLambertMaterial({ vertexColors: true, emissive: 0x141a22 }),
     );
     vnitrek.rotation.y = Math.PI;
     this.zbran.add(vnitrek);
+    void detailniModel('kulomet').then((d) => {
+      if (!d) return;
+      d.rotation.y = Math.PI;
+      this.zbran.clear();
+      this.zbran.add(d);
+    });
+    void detailniModel('fp1').then((d) => {
+      const m = d?.children[0];
+      if (!(m instanceof Mesh)) return;
+      const g = (m.geometry as BufferGeometry).clone();
+      g.scale(1.4, 1.4, 1.4);
+      this.fp1.vymen(g, m.material as Material[]);
+    });
+    s.environment = odlesky();
+    s.environmentIntensity = 0.9;
     this.kamera.add(this.zbran);
     s.add(this.kamera);
 

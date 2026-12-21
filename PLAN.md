@@ -18,7 +18,7 @@ Všechna čísla (ceny, účinnosti, scénáře nocí, rozpočet) platí podle G
 | Model | Na co stačí | Typické úkoly tady |
 | --- | --- | --- |
 | Haiku 5.5 | Mechanická práce s jasným zadáním v jednom až dvou souborech | scaffold, konfigurace, přepis tabulek do JSON, analytické události, komprese modelů |
-| Sonnet 5.6 | Běžná implementace funkce podle specifikace, včetně testů | herní obrazovky, PixiJS mapa, ovládání, UI, prohlížeč modelů |
+| Sonnet 5.6 | Běžná implementace funkce podle specifikace, včetně testů | herní obrazovky, 3D mapa, ovládání, UI, prohlížeč modelů |
 | Opus 5.6 | 3D modely a scény psané kódem, vizuální kontrola, návrh architektury, práce napříč celým kódem, ladění vyvážení, citlivé texty | jádro simulace, vyvážení, ověření faktů, texty o obětech a sbírce |
 | Fable 5.2 | Jen tam, kde Opus nestačí nebo jde o závěrečnou kontrolu celku | revize před spuštěním, zaseknuté chyby |
 
@@ -80,7 +80,7 @@ Cíl: noc 1 hratelná na telefonu s placeholder grafikou.
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
-| 2.1 | PixiJS scéna: mapa, 6 koridorů po 4 úsecích, 12 cílů | Sonnet | M | agent | mapa se vykreslí na 360 px šířky |
+| 2.1 | 3D scéna: mapa, 6 koridorů po 4 úsecích, 12 cílů | Sonnet | M | agent | mapa se vykreslí na 360 px šířky |
 | 2.2 | Ikony hrozeb a jednotek napojené na simulaci | Sonnet | M | agent | noc 1 běží 120 s a skončí |
 | 2.3 | Dotykové ovládání: přetažení jednotky, přesun mobilní skupiny | Sonnet | M | agent | jde ovládat palcem na iPhonu i Androidu |
 | 2.4 | Lišta: hodiny 18:00–06:00, rozpočet, zásoby, pauza | Haiku | S | agent | čísla sedí se stavem simulace |
@@ -118,7 +118,7 @@ Cíl: noc 1 hratelná na telefonu s placeholder grafikou.
 
 ## Fáze 6 – 3D modely (souběžně)
 
-Návrh z 21. 12. 2026: modely psát kódem s Opusem 5.6, Meshy nechat jako zálohu. Úplný seznam modelů a funkcí i s prioritami je v `docs/GRAFIKA.md`. Tabulka níž je původní postup a čeká na Josefovo rozhodnutí.
+Návrh z 21. 12. 2026: modely psát kódem s Opusem 5.6, Meshy nechat jako zálohu. Úplný seznam modelů a funkcí i s prioritami je v `docs/GRAFIKA.md`. **Rozhodnuto 21. 12. 2026:** modely se píšou kódem a detaily přidává skript v Blenderu, Meshy se nepoužilo. Hotové jsou i karty a prohlížeč. Tabulka níž je původní postup, platí z ní jen kontrola siluet proti fotkám.
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ Podrobně `docs/BEZPECNOST.md`. Hra je politicky exponovaná a vede k darům, po
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
-| 9b.1 | Hlavičky a CSP v `public/_headers`, PixiJS bez `unsafe-eval` | Sonnet | S | agent | hra běží s CSP bez chyb v konzoli |
+| 9b.1 | Hlavičky a CSP v `public/_headers` bez `unsafe-eval` | Sonnet | S | agent | hra běží s CSP bez chyb v konzoli |
 | 9b.2 | Test povolených domén sbírky, ověření uložené hry a parametrů adresy | Sonnet | S | agent | podvržený stav se zahodí, cizí doména neprojde testem |
 | 9b.3 | CI: `npm audit`, akce připnuté na hash, token jen ke čtení, Dependabot | Haiku | S | agent | workflow projde |
 | 9b.4 | Denní kontrola celistvosti ostrého webu proti buildu z `main` | Sonnet | M | agent | pozměněný soubor vyvolá poplach |

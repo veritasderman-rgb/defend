@@ -4,53 +4,23 @@ import {
   ACESFilmicToneMapping,
   AmbientLight,
   Box3,
-  CanvasTexture,
   CircleGeometry,
   DirectionalLight,
-  EquirectangularReflectionMapping,
   Group,
+  MathUtils,
   Mesh,
   MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
   SpotLight,
-  SRGBColorSpace,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { el } from '../dom';
+import { detailniModel } from './detailni';
+import { odlesky } from './odlesky';
 import { postav, type DruhModelu } from './modely';
-
-/** Noční obloha se září města na obzoru. Slouží jen na odlesky. */
-export function odlesky(): CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 256;
-  const g = c.getContext('2d') as CanvasRenderingContext2D;
-  const z = g.createLinearGradient(0, 0, 0, 256);
-  z.addColorStop(0, '#1a2c4e');
-  z.addColorStop(0.42, '#4a6494');
-  z.addColorStop(0.5, '#c08d68');
-  z.addColorStop(0.53, '#1a2230');
-  z.addColorStop(1, '#0c121c');
-  g.fillStyle = z;
-  g.fillRect(0, 0, 512, 256);
-  for (const [x, sila] of [
-    [120, 0.9],
-    [350, 0.6],
-  ] as const) {
-    const q = g.createRadialGradient(x, 122, 0, x, 122, 90);
-    q.addColorStop(0, `rgba(255,196,130,${sila})`);
-    q.addColorStop(1, 'rgba(255,170,90,0)');
-    g.fillStyle = q;
-    g.fillRect(0, 60, 512, 80);
-  }
-  const t = new CanvasTexture(c);
-  t.mapping = EquirectangularReflectionMapping;
-  t.colorSpace = SRGBColorSpace;
-  return t;
-}
 
 const LETAJICI = new Set<DruhModelu>([
   'vrtulovy',
@@ -66,7 +36,8 @@ const LETAJICI = new Set<DruhModelu>([
 
 interface Hotovy {
   skupina: Group;
-  polomer: number;
+  /** výška po zmenšení, podle ní míří kamera */
+  vyska: number;
 }
 
 export class Prohlizec {
@@ -77,6 +48,7 @@ export class Prohlizec {
   private readonly kamera = new PerspectiveCamera(30, 1, 0.05, 200);
   private readonly zem: Mesh;
   private readonly modely = new Map<DruhModelu, Hotovy>();
+  private readonly detailni = new Set<DruhModelu>();
   private aktualni: DruhModelu | null = null;
   private uhel = 0.8;
   private nadhled = 0.28;
@@ -166,7 +138,14 @@ export class Prohlizec {
   private model(druh: DruhModelu): Hotovy {
     let m = this.modely.get(druh);
     if (!m) {
-      const vnitrek = postav(druh, true).naSkupinu();
+      m = this.usad(druh, postav(druh, true).naSkupinu());
+      this.modely.set(druh, m);
+    }
+    return m;
+  }
+
+  private usad(druh: DruhModelu, vnitrek: Group): Hotovy {
+    {
       const box = new Box3().setFromObject(vnitrek);
       const stred = box.getCenter(new Vector3());
       const polomer = box.getSize(new Vector3()).length() / 2;
@@ -180,14 +159,12 @@ export class Prohlizec {
       skupina.add(naklon);
       skupina.scale.setScalar(1 / polomer);
       skupina.position.y = leti ? 0.62 : 0;
-      m = { skupina, polomer };
-      this.modely.set(druh, m);
+      return { skupina, vyska: (box.max.y - box.min.y) / polomer };
     }
-    return m;
   }
 
   private vykresli(druh: DruhModelu, cas: number, sirka: number, vyska: number): void {
-    const { skupina } = this.model(druh);
+    const { skupina, vyska: vm } = this.model(druh);
     for (const [d, m] of this.modely) {
       if (d === druh) this.scena.add(m.skupina);
       else m.skupina.removeFromParent();
@@ -200,8 +177,8 @@ export class Prohlizec {
     });
     this.kamera.aspect = sirka / vyska;
     this.kamera.updateProjectionMatrix();
-    const v = 3.35 * Math.max(1, 1.05 / this.kamera.aspect);
-    const cy = leti ? 0.5 : 0.4;
+    const v = (leti ? 2.75 : 3.3) * Math.max(1, 1.05 / this.kamera.aspect);
+    const cy = leti ? 0.52 : MathUtils.clamp(vm / 2, 0.3, 0.7);
     this.kamera.position.set(
       Math.sin(this.uhel) * Math.cos(this.nadhled) * v,
       cy + Math.sin(this.nadhled) * v,
@@ -214,6 +191,15 @@ export class Prohlizec {
   /** Přesune plátno do karty a začne model otáčet. Vrací funkci, která ho zase zastaví. */
   ukaz(druh: DruhModelu, host: HTMLElement): () => void {
     this.aktualni = druh;
+    // jednoduchý model je vidět hned, detailní z Blenderu ho vymění, jakmile se načte
+    if (!this.detailni.has(druh)) {
+      this.detailni.add(druh);
+      void detailniModel(druh).then((d) => {
+        if (!d) return;
+        this.modely.get(druh)?.skupina.removeFromParent();
+        this.modely.set(druh, this.usad(druh, d));
+      });
+    }
     host.prepend(this.platno);
     cancelAnimationFrame(this.raf);
     const smyc = (t: number): void => {

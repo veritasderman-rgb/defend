@@ -303,7 +303,12 @@ export function nocObrazovka(r: Ridic): Uklid {
   let podpisBalistiky = '';
   function obnovBalistiku(): void {
     const bal = videne.filter((h) => h.druh === 'balisticka');
-    const podpis = bal.map((h) => `${h.id}:${patriotPro(h)?.id ?? '-'}`).join(',');
+    // Kolik střel může baterie právě teď vypustit: 0 znamená, že se nabíjí nebo nemá munici.
+    const muze = (u: Unit | null): number =>
+      !u || s.tick < u.prebitiDoTicku ? 0 : Math.min(2, s.stock.patriot);
+    const podpis = bal
+      .map((h) => `${h.id}:${patriotPro(h)?.id ?? '-'}:${muze(patriotPro(h))}`)
+      .join(',');
     if (podpis === podpisBalistiky) return;
     podpisBalistiky = podpis;
     vyprazdni(balistika);
@@ -314,12 +319,24 @@ export function nocObrazovka(r: Ridic): Uklid {
         { cls: 'baner-radek' },
         el('strong', { text: `${t('noc.balisticka')} ${nazevMesta(h.koridor)}` }),
       );
-      if (patriotPro(h)) {
+      const baterie = patriotPro(h);
+      if (baterie) {
+        const strel = muze(baterie);
         radek.appendChild(
-          tlacitko(t('noc.patriot2'), () => vystrelPatriot(h, 2), 'tl-nebezpeci tl-velke'),
+          tlacitko(
+            t('noc.patriot2'),
+            () => vystrelPatriot(h, 2),
+            'tl-nebezpeci tl-velke',
+            strel < 2 ? { disabled: '' } : {},
+          ),
         );
         radek.appendChild(
-          tlacitko(t('noc.patriot1'), () => vystrelPatriot(h, 1), 'tl-druhotne tl-velke'),
+          tlacitko(
+            t('noc.patriot1'),
+            () => vystrelPatriot(h, 1),
+            'tl-druhotne tl-velke',
+            strel < 1 ? { disabled: '' } : {},
+          ),
         );
       } else radek.appendChild(el('span', { text: t('noc.bezPatriotu') }));
       balistika.appendChild(radek);

@@ -4,8 +4,8 @@
 import { vychoziBalance } from '../sim';
 import type { Balance, DruhBalicku, Faze, GameState, Konec, NightStats } from '../sim';
 
-const KLIC = 'defend-ukraine.hra.v1';
-const VERZE = 1;
+export const KLIC = 'defend-ukraine.hra.v1';
+export const VERZE = 1;
 const FAZE_K_ULOZENI: Faze[] = ['brifink', 'rozmisteni', 'rano', 'odveta', 'konec'];
 const BALICKY: DruhBalicku[] = ['zachytne', 'stredni', 'patriot'];
 const KONCE: Konec[] = ['odveta', 'ubraneno', 'tezke-ztraty'];

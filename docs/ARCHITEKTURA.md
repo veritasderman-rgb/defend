@@ -3,7 +3,7 @@
 Dvě vrstvy, které o sobě vědí jen jedním směrem: `src/ui/` čte stav simulace a posílá jí příkazy, `src/sim/` o rozhraní neví nic.
 
 ```
-data/balance.json ──► src/sim/ (čistý TypeScript, testy, roboti) ──► src/ui/ (PixiJS, DOM)
+data/balance.json ──► src/sim/ (čistý TypeScript, testy, roboti) ──► src/ui/ (Three.js, DOM)
 texty/<jazyk>.json ────────────────────────────────────────────────► src/ui/
 config/sbirka.json ────────────────────────────────────────────────► src/ui/
 ```
@@ -33,6 +33,7 @@ interface GameState {
   mods: { drony: number; plocheDrahyNoc5: number };   // oslabení z úderů (0..0,32 a 0 nebo 0,25)
   aid: { requestedThisNight: Package | null; arriving: Package | null; delivered: number };
   strikes: { sklad: number; letiste: boolean; rafinerie: number };
+  nasviceni: … | null;         // cíl, na který svítí světlomet, a do kdy
   pausesLeft: number;
   nightStats: NightStats;      // běžící noc
   history: NightStats[];       // odehrané noci
@@ -62,6 +63,7 @@ Příkazy:
 | `stihacka(threatId)` | noc | 2 vzlety za noc, každý až 3 cíle, mezi vzlety 30 s |
 | `patriot(unitId, threatId, pocet 1\|2)` | noc | jen cíle mířící na město baterie |
 | `zakazPalby(threatId, ano)` | noc | automatické jednotky cíl ignorují |
+| `nasvitit(threatId)` | noc | světlomet zvedne na pár sekund šanci mobilních skupin a dá cíli přednost, svítí jen na jeden |
 | `pauza()` | noc | nejvýš 3× za noc |
 | `uder(cil)` | ráno | sklad, letiště, rafinerie podle GDD |
 | `dalsiNoc()` | ráno | připíše příjem, bonus a balíček pomoci |
@@ -92,10 +94,16 @@ Cílová pásma: průměrný robot 70–85 % zneškodněných cílů, optimáln�
 
 ## Rozhraní (`src/ui/`)
 
-- Podklad mapy (`mapa/podklad.ts`) se kreslí jednou při startu kódem, obrysy jsou v `mapa/zeme.ts` (původ v `docs/LICENCE-DAT.md`).
+- `mapa/mapa.ts` je 3D bojiště: terén, města, stroje, střely a klepání. Když WebGL nejde spustit, hraje se dál jen v tabulce. Obrysy země jsou v `mapa/zeme.ts` (původ v `docs/LICENCE-DAT.md`).
+- `svet/` drží všechno ostatní ve 3D: `platno.ts` (jeden vykreslovač pro mapu i pozemní scény, rozlišení se samo snižuje podle plynulosti), `zemni.ts` (úvod, pohled střelce, odveta), `modely.ts` (stroje napsané kódem), `prohlizec.ts` (karty a náhledy), `castice.ts` a `kusy.ts` (hromadné kreslení).
+- **Dvě úrovně modelů.** Jednoduchý model z kódu je vidět hned. Detailní z `svet/blender/*.json` se stáhne až ve chvíli, kdy je potřeba, a vymění ho (`detailni.ts`). Vyrábí je `tools/blender/`: `export-dily.ts` vypíše díly z `modely.ts`, `detaily.py` jim v Blenderu přidá zkosené hrany, detaily a zapečené stíny. Soubory JSON se ručně neupravují.
+- `ukol.ts` vybírá jediný pokyn pro hráče (co teď udělat a kam ukázat). Je to čistá funkce nad stavem a má testy.
+- `zvuk/zvuk.ts` skládá zvuky za běhu přes Web Audio, žádné zvukové soubory nejsou. `zvuk/hlas.ts` čte pokyny hlasem zařízení.
+- Náhoda v efektech je jen v `src/ui/`, do simulace se nikdy nedostane.
 - `step(state, udalosti?)` umí do pole zapsat výstřely, zásahy a dopady. Slouží jen k vykreslení efektů, hru neovlivní. Hlídá to `udalosti.test.ts`.
 - `npm run zkusebni` sestaví hru do jednoho souboru na vyzkoušení. Na produkci se nenasazuje, má vložený skript.
-- PixiJS kreslí mapu a boj, DOM kreslí brífink, nákup, ranní hlášení a závěr.
+- `npx tsx tools/prochazka.ts` projde sestavenou hru v prohlížeči, uloží snímky a selže při chybě v konzoli.
+- Three.js kreslí mapu a boj, DOM kreslí brífink, nákup, ranní hlášení a závěr.
 - Jedna obrazovka = jeden modul. Stav čte ze simulace každý snímek, sám si herní stav nedrží.
 - Uložení: `GameState` do `localStorage` v try/catch po každé fázi.
 - Měření: funkce `udalost(nazev, data)` s prázdnou výchozí implementací, napojení na analytiku je konfigurace.

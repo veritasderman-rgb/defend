@@ -50,3 +50,13 @@ Shrnutí: vysoká závažnost 0, střední 3 (všechny opravené), nízká 16 (3
 - Rozhodnout o měřicím skriptu Cloudflare v CSP (N4) a o veřejnosti jména autora (N11).
 - Po získání souhlasu partnera přidat jeho host do `POVOLENE_HOSTY` v `src/ui/sbirka.ts` a ve stejném pull requestu zapnout `enabled` v `config/sbirka.json`.
 - Po spuštění zúžit CSP a zvážit Trusted Types (N5, N6) s procházkou v prohlížeči.
+
+## Změny 21. 12. 2026 (3D verze)
+
+Revize výše popisuje verzi s PixiJS. Od té doby:
+
+- **N4, N5, N6 vyřešeno.** CSP povoluje jen vlastní doménu, `worker-src` je `'none'`, `img-src` jen `'self'`, přibyly Trusted Types. Ověřeno procházkou `tools/prochazka.ts` v Chromiu: 0 chyb v konzoli. V jiných prohlížečích neověřeno.
+- **N7 odpadlo.** PixiJS ve hře není. V sestavení se nevyskytuje `innerHTML`, `new Function` ani `eval(`.
+- **Závislosti:** jediná běhová je `three` 0.187.0.
+- Nová data v úložišti: nastavení zvuku. Nový příkaz simulace `nasvitit` ověřuje fázi, cíl i druh hrozby.
+- Nezávislou revizi 3D verze zatím nikdo neudělal.

@@ -19,8 +19,8 @@ Zdrojová data přiřazují Krym Rusku. V souboru je Krym sloučený s Ukrajinou
 2. Najít polygon Krymu, odebrat ho Rusku a sloučit s Ukrajinou.
 3. Oříznout na výřez mapy, zjednodušit body a zapsat jako čísla do `zeme.ts`.
 
-Reliéf, řeky, světla měst a záře na mapě kreslí kód v `podklad.ts`. Jsou ilustrační, nepocházejí z družicových snímků.
+Reliéf, řeky, světla měst a záře na mapě kreslí kód v `src/ui/svet/teren.ts` a `src/ui/mapa/`. Jsou ilustrační, nepocházejí z družicových snímků.
 
-## Modely v `ukazky/3d`
+## Modely a zvuky
 
-Modely jsou napsané kódem podle veřejně známých celkových rozměrů. Žádná cizí fotka, model ani textura v nich není.
+Modely v `src/ui/svet/modely.ts` a `ukazky/3d` jsou napsané kódem podle veřejně známých celkových rozměrů. Detailní verze v `src/ui/svet/blender/` vznikly z týchž dílů skriptem v Blenderu. Žádná cizí fotka, model ani textura v nich není. Zvuky skládá kód za běhu, žádná cizí nahrávka se nepoužívá.

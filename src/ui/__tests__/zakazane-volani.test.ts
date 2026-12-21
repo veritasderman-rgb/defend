@@ -54,4 +54,23 @@ describe('zakázané volání ve zdrojích', () => {
     expect(h).toMatch(/script-src 'self'/);
     expect(h).not.toMatch(/unsafe-inline/);
   });
+
+  it('vercel.json posílá stejné hlavičky jako public/_headers', () => {
+    // Vercel soubor _headers nečte. Bez téhle kopie by tam hra běžela bez CSP.
+    const cloudflare: { source: string; headers: { key: string; value: string }[] }[] = [];
+    for (const r of readFileSync(join(KOREN, 'public', '_headers'), 'utf8').split('\n')) {
+      if (r.startsWith('/'))
+        cloudflare.push({ source: r.trim().replace('*', '(.*)'), headers: [] });
+      else if (r.trim()) {
+        const d = r.indexOf(':');
+        cloudflare
+          .at(-1)!
+          .headers.push({ key: r.slice(0, d).trim(), value: r.slice(d + 1).trim() });
+      }
+    }
+    const vercel = JSON.parse(readFileSync(join(KOREN, 'vercel.json'), 'utf8')) as {
+      headers: unknown;
+    };
+    expect(vercel.headers).toEqual(cloudflare);
+  });
 });

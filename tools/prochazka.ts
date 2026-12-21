@@ -1,220 +1,186 @@
-// Automatická procházka celou hrou v headless prohlížeči na viewportu 390 × 844
-// s CSP hlavičkami z public/_headers. Ukládá snímky do docs/screenshots/ a hlásí chyby v konzoli.
-// Spuštění: npm run build && npx tsx tools/prochazka.ts
+// Automatická procházka hrou v prohlížeči bez okna, s CSP hlavičkami z public/_headers.
+// První noc hraje podle pokynů v pruhu, pozdější fáze načte z partie, kterou odehrál robot.
+// Ukládá snímky do docs/screenshots/ a skončí chybou, když se něco objeví v konzoli.
+// Spuštění: npm run build && npx tsx tools/prochazka.ts [jazyk]
+// Cestu k prohlížeči jde zadat proměnnou CHROMIUM.
 
 import { chromium, type Page } from 'playwright';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { ROBOTI } from '../src/bots/roboti';
+import { command, createGame, step, vychoziBalance } from '../src/sim';
+import type { GameState } from '../src/sim';
+import { KLIC, VERZE } from '../src/ui/uloziste';
 import { nactiHlavicky, spustServer } from './server';
-import { ZACATKY, MESTA } from '../src/ui/mapa/geometrie';
-import { VW } from '../src/ui/mapa/geometrie';
 
 const ROOT = join(import.meta.dirname, '..');
 const SNIMKY = join(ROOT, 'docs', 'screenshots');
-mkdirSync(SNIMKY, { recursive: true });
 const PORT = 4173;
+const JAZYK = process.argv[2] ?? 'cs';
+const MAPA = '.mapa-platno';
 const chyby: string[] = [];
 
-function texty(jazyk: string): Record<string, string> {
-  const j = JSON.parse(readFileSync(join(ROOT, 'texty', `${jazyk}.json`), 'utf8')) as Record<string, unknown>;
-  const out: Record<string, string> = {};
-  const rozloz = (o: Record<string, unknown>, p: string): void => {
-    for (const [k, v] of Object.entries(o)) {
-      if (typeof v === 'string') out[p + k] = v;
-      else if (v && typeof v === 'object') rozloz(v as Record<string, unknown>, `${p}${k}.`);
+/** Partie robota dovedená do rozmístění dané noci, nebo do odvety. */
+function partie(cil: number | 'odveta'): GameState {
+  for (let seed = 1; seed < 80; seed++) {
+    const s = createGame(seed, vychoziBalance);
+    const bot = ROBOTI[2]!.tovarna(seed);
+    while (s.phase !== 'odveta' && s.phase !== 'konec') {
+      if (s.phase === 'brifink') {
+        bot.brifink(s);
+        command(s, { typ: 'dokoncitBrifink' });
+      } else if (s.phase === 'rozmisteni') {
+        bot.rozmisteni(s);
+        if (s.night === cil) return s;
+        command(s, { typ: 'zacitNoc' });
+      } else if (s.phase === 'noc') {
+        bot.tick(s);
+        step(s);
+      } else {
+        bot.rano(s);
+        command(s, { typ: 'dalsiNoc' });
+      }
     }
-  };
-  rozloz(j, '');
-  return out;
+    if (s.phase === cil) return s;
+  }
+  throw new Error(`Robot nedohrál do fáze ${cil}`);
 }
 
-const pauza = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-
-async function snimek(page: Page, jmeno: string, plna = false): Promise<void> {
-  // Snímek potřebuje běžící snímkování stránky, proto na okamžik pustíme hodiny.
-  await page.clock.resume();
-  await page.screenshot({ path: join(SNIMKY, `${jmeno}.png`), fullPage: plna, timeout: 60000 });
-  const ted = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(new Date(ted + 5000));
+async function snimek(page: Page, jmeno: string): Promise<void> {
+  await page.screenshot({ path: join(SNIMKY, `${jmeno}.png`), timeout: 90000 });
   console.log('snímek', jmeno);
 }
 
-async function bezSbirky(page: Page): Promise<void> {
-  await page.waitForSelector('.karta');
+async function nahraj(page: Page, s: GameState): Promise<void> {
+  const { balance: _balance, ...stav } = s;
+  const data = JSON.stringify({ v: VERZE, stav });
+  await page.evaluate(`localStorage.setItem(${JSON.stringify(KLIC)}, ${JSON.stringify(data)})`);
+  await page.reload();
+  await page.waitForSelector('.uvod .tl-hlavni');
+  await page.click('.uvod .tl-hlavni');
+  await page.waitForTimeout(3000);
+}
+
+/** Klepne na místo, kam ukazuje šipka. */
+async function klepniNaCil(page: Page): Promise<boolean> {
+  const cil = await page.locator(MAPA).first().getAttribute('data-cil');
+  const b = await page.locator(MAPA).first().boundingBox();
+  if (!cil || !b) return false;
+  const [x = -1, y = -1] = cil.split(',').map(Number);
+  if (x < 0 || y < 0 || x > b.width || y > b.height) return false;
+  await page.touchscreen.tap(b.x + x, b.y + y);
+  return true;
+}
+
+async function prvniNoc(page: Page): Promise<void> {
+  await snimek(page, '01-uvod');
+  await page.click('.uvod .tl-hlavni');
+  await page.waitForTimeout(3500);
+  await snimek(page, '02-brifink');
+  await page.locator('.hrozba-detail').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  await snimek(page, '03-karta-hrozby');
+  await page.click('.obsah > .tl-lepkavy');
+  await page.waitForTimeout(2000);
+  await page.click('.tl-pripravit');
+  await snimek(page, '04-rozmisteni');
+  await page.click('.tl-lepkavy');
+  await page.waitForTimeout(2500);
+  await snimek(page, '05-navod');
+  await page.click('.tutorial .tl-hlavni');
+  let klepnuti = 0;
+  for (const konec = Date.now() + 240000; Date.now() < konec; await page.waitForTimeout(600)) {
+    if (!(await page.locator('.faze-noc').count())) break;
+    const ukazuje = (await page.locator('.ukol[data-uroven="klid"]').count()) === 0;
+    if (ukazuje && klepnuti === 0) await snimek(page, '06-pokyn');
+    if (ukazuje && (await klepniNaCil(page))) klepnuti++;
+    if (klepnuti === 3) {
+      klepnuti++;
+      await page.click('.tl-strelec');
+      await page.waitForTimeout(2500);
+      await snimek(page, '07-u-kulometu');
+      await page.locator('.strelec-tl .tl').first().click();
+    }
+  }
+  await page.waitForSelector('.hlaseni', { timeout: 60000 });
+  await snimek(page, '08-rano');
+  console.log('Noc 1:', await page.locator('.hlaseni-hlavni').textContent());
+}
+
+async function balistika(page: Page): Promise<void> {
+  const s = partie(4);
+  // Baterie do prvních měst, ať má hráč čím odpovědět.
+  s.units
+    .filter((u) => u.druh === 'patriot')
+    .forEach((u, i) => (u.koridor = [0, 2][i % 2] as 0 | 2));
+  await nahraj(page, s);
+  await page.click('.tl-lepkavy');
+  const tl = page.locator('.baner-balisticka .tl-nebezpeci').first();
+  await tl.waitFor({ timeout: 240000 });
+  await snimek(page, '09-balisticka');
+  await tl.click({ timeout: 3000 });
+  await page.waitForTimeout(400);
+  await snimek(page, '10-patriot');
+}
+
+async function zaver(page: Page): Promise<void> {
+  await nahraj(page, partie('odveta'));
+  await page.locator('.odveta-volby .tl-hlavni:enabled').last().click();
+  await page.waitForTimeout(2500);
+  await snimek(page, '11-odveta');
+  const dal = page.locator('.obsah > .tl-hlavni:not(.skryto)');
+  await dal.waitFor({ timeout: 60000 });
+  await dal.click();
+  await page.waitForSelector('.zaver');
+  await snimek(page, '12-konec');
 }
 
 async function main(): Promise<void> {
-  const hlavicky = nactiHlavicky(join(ROOT, 'public', '_headers'));
-  const server = await spustServer(join(ROOT, 'dist'), PORT, hlavicky);
+  mkdirSync(SNIMKY, { recursive: true });
+  const server = await spustServer(
+    join(ROOT, 'dist'),
+    PORT,
+    nactiHlavicky(join(ROOT, 'public', '_headers')),
+  );
   const prohlizec = await chromium.launch({
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--ignore-gpu-blocklist',
+    ],
   });
   const ctx = await prohlizec.newContext({
     viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 1,
     hasTouch: true,
     isMobile: true,
   });
   const page = await ctx.newPage();
   page.on('console', (m) => {
-    if (m.type() === 'error' || m.type() === 'warning') chyby.push(`[${m.type()}] ${m.text()}`);
+    // Hlášky o softwarovém vykreslování patří prohlížeči bez grafické karty, ne hře.
+    if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text()))
+      chyby.push(`[${m.type()}] ${m.text()}`);
   });
   page.on('pageerror', (e) => chyby.push(`[pageerror] ${e.message}`));
   page.on('requestfailed', (r) => chyby.push(`[requestfailed] ${r.url()}`));
-  await page.clock.install({ time: new Date() });
-  const t = texty('cs');
-  if (process.env.JEN_KONEC) {
-    await page.goto(`http://127.0.0.1:${PORT}/?lang=cs`);
-    await page.waitForSelector('.karta');
-    await page.getByText(t['zjednoduseni.nadpis'] as string).click();
-    await snimek(page, '09-zjednoduseni');
-    await page.keyboard.press('Escape');
-    await page.getByText(t['zjednoduseni.cisla'] as string).first().click();
-    await snimek(page, '09b-cisla');
-    await page.goto(`http://127.0.0.1:${PORT}/?lang=uk`);
-    await page.waitForSelector('.karta');
-    await snimek(page, '10-uk-uvod');
-    console.log(chyby.length ? chyby.join('\n') : 'Bez chyb v konzoli.');
-    await prohlizec.close();
-    server.close();
-    process.exit(chyby.length ? 1 : 0);
-  }
-
-  await page.goto(`http://127.0.0.1:${PORT}/?lang=cs`);
-  await bezSbirky(page);
-  await snimek(page, '01-uvod');
-  await page.getByText(t['hra.start'] as string).click();
-
-  for (let noc = 1; noc <= 5; noc++) {
-    // ---- brífink
-    await page.waitForSelector('.mapa-platno', { state: 'visible' });
-    await page.clock.runFor(500);
-    if (noc === 1) await snimek(page, '02-brifink');
-    if (noc === 1 || noc === 5) {
-      await page.getByText(t['brifink.pomocTlacitko'] as string).click();
-      await page.locator('.balicek').first().click();
-      await page.getByText(t['pomoc.potvrdit'] as string).click();
-      await page.waitForSelector('.sbirka-blok');
-      if (noc === 1) await snimek(page, '03-karta-sbirky');
-      await page.getByText(t['sbirka.zpet'] as string).first().click();
-    }
-    await page.getByText(t['brifink.dal'] as string).click();
-    // ---- rozmístění
-    await page.waitForSelector('.nakup');
-    if (noc >= 2) {
-      // koupit záchytné drony a protidronové zásahy, co rozpočet dovolí
-      for (let i = 0; i < 5; i++) {
-        const tl = page.locator('.nakup-radek').nth(i % 2).locator('button').nth(1);
-        if (await tl.isEnabled()) await tl.click();
-      }
-    }
-    await page.clock.runFor(300);
-    if (noc === 1) {
-      // vybrat jednotku a přesunout ji klepnutím na úsek
-      await page.locator('.cip').first().click();
-      await page.locator('.bunka[data-k="3"][data-u="1"]').click();
-      await snimek(page, '04-rozmisteni');
-    }
-    await page.getByText(t['rozmisteni.start'] as string).click();
-    // ---- noc
-    await page.waitForSelector('.hud');
-    if (noc === 1) {
-      await page.clock.runFor(400);
-      await snimek(page, '05a-tutorial');
-      for (let i = 0; i < 4; i++) await page.locator('.tutorial .tl-hlavni').click();
-    }
-    let ukazanePanel = false;
-    let ukazanaBalistika = false;
-    let snimekNoci = false;
-    for (let s = 0; s < 150; s++) {
-      await page.clock.runFor(1000);
-      if ((await page.locator('.okno.faze-noc').count()) === 0) break;
-      if (s === 55 && noc === 3) {
-        await snimek(page, '05-noc');
-        snimekNoci = true;
-      }
-      if (!ukazanePanel && s > 10 && s % 2 === 0) {
-        // zkusit klepnout na hrozbu na mapě: body podél koridorů
-        const mapa = await page.locator('.mapa-platno').boundingBox();
-        if (mapa) {
-          const k = (s / 2) % 6;
-          const pomer = mapa.width / VW;
-          const [x0, y0] = ZACATKY[k] as [number, number];
-          const m = MESTA[k]!;
-          for (let q = 1; q < 10 && !ukazanePanel; q++) {
-            const f = q / 10;
-            await page.mouse.click(mapa.x + (x0 + (m.x - x0) * f) * pomer, mapa.y + (y0 + (m.y - y0) * f) * pomer);
-            if ((await page.locator('.panel-hrozby:not(.skryto)').count()) > 0) {
-              ukazanePanel = true;
-              if (noc === 1 || noc === 3) await snimek(page, `05b-noc-rozkaz-${noc}`);
-              await page.locator('.panel-akce .tl-hlavni').click({ timeout: 1500 }).catch(() => undefined);
-            }
-          }
-        }
-      }
-      if (!ukazanaBalistika && (await page.locator('.baner-balisticka:not(.skryto)').count()) > 0) {
-        ukazanaBalistika = true;
-        await snimek(page, `05c-balisticka-${noc}`);
-        const tl = page.locator('.baner-balisticka .tl-nebezpeci').first();
-        if ((await tl.count()) > 0) await tl.click({ timeout: 1500 }).catch(() => undefined);
-      }
-      if (s === 8 && noc === 2) {
-        // přesun mobilní skupiny
-        await page.locator('.karta-ovladani .cip').first().click();
-        await page.locator('.bunka[data-k="2"][data-u="0"]').click();
-      }
-      if (s === 20 && noc === 2) await page.locator('.hud-pauza').click();
-    }
-    void snimekNoci;
-    // ---- ráno
-    await page.waitForSelector('.hlaseni');
-    if (noc === 1 || noc === 4) await snimek(page, `06-rano-${noc}`, true);
-    if (noc === 1) {
-      const uder = page.locator('.uder .tl').first();
-      if (await uder.isEnabled()) await uder.click();
-      // test uložení: znovu načíst stránku a pokračovat
-      await page.reload();
-      await page.waitForSelector('.karta');
-      await snimek(page, '01b-uvod-pokracovat');
-      await page.getByText(t['hra.pokracovat'] as string).click();
-      await page.waitForSelector('.hlaseni');
-    }
-    await page.locator('.obsah > .tl-hlavni').click();
-  }
-  // ---- odveta nebo konec
-  await page.waitForSelector('.odveta-volby, .zaver', { timeout: 5000 }).catch(() => undefined);
-  if ((await page.locator('.odveta-volby').count()) > 0) {
-    await snimek(page, '07a-odveta');
-    await page.locator('.odveta-volby .tl-hlavni:enabled').last().click();
-    await page.clock.runFor(2500);
-    await snimek(page, '07b-odveta-animace');
-    await page.locator('.obsah > .tl-hlavni').click();
-  }
-  await page.waitForSelector('.zaver');
-  await snimek(page, '08-konec', true);
-  await page.getByText(t['sbirka.sdilet'] as string).click();
-  await page.clock.runFor(200);
-  await page.getByText(t['sbirka.znovu'] as string).click();
-  await page.waitForSelector('.mapa-platno', { state: 'visible', timeout: 10000 }).catch(() => undefined);
-  await page.getByText(t['zjednoduseni.nadpis'] as string).click();
-  await snimek(page, '09-zjednoduseni');
-  await page.keyboard.press('Escape');
-  await page.getByText(t['zjednoduseni.cisla'] as string).first().click();
-  await snimek(page, '09b-cisla');
-
-  // ---- ukrajinština: úvod a brífink
-  await page.goto(`http://127.0.0.1:${PORT}/?lang=uk`);
-  await page.waitForSelector('.karta');
-  await snimek(page, '10-uk-uvod');
-  console.log(chyby.length ? `CHYBY (${chyby.length}):\n${chyby.join('\n')}` : 'Bez chyb v konzoli.');
+  await page.goto(`http://127.0.0.1:${PORT}/?lang=${JAZYK}`);
+  await page.waitForSelector('.uvod .tl-hlavni');
+  await page.waitForTimeout(5000);
+  await prvniNoc(page);
+  await balistika(page);
+  await zaver(page);
   await prohlizec.close();
   server.close();
-  await pauza(50);
-  process.exit(chyby.length ? 1 : 0);
 }
 
-main().catch(async (e: unknown) => {
-  console.error('Procházka selhala:', e);
-  console.log(chyby.length ? `CHYBY (${chyby.length}):\n${chyby.join('\n')}` : 'Do selhání bez chyb v konzoli.');
-  process.exit(2);
-});
+main()
+  .catch((e: unknown) => {
+    chyby.push(`Procházka selhala: ${String(e)}`);
+  })
+  .finally(() => {
+    console.log(
+      chyby.length ? `CHYBY (${chyby.length}):\n${chyby.join('\n')}` : 'Bez chyb v konzoli.',
+    );
+    process.exit(chyby.length ? 1 : 0);
+  });

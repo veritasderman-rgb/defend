@@ -125,10 +125,10 @@ def mobilni(s):
     for x in (-1, 1):
         a = -.42; c, si = math.cos(a), math.sin(a)
         def na(y, z): return (x * .13, 2.05 + y * c - z * si, -1.35 + y * si + z * c)
-        for i in range(6): s.tyc(na(.26 + 0, .55 + i * .09), na(.26, .585 + i * .09), .052, 0x2A2F35, LESK, 12)
-        s.tyc(na(.26, 1.7), na(.26, 1.92), .055, 0x15181C, LESK, 14)
-        for i in range(3): s.kvadr(.12, .02, .03, 0x0C0E10, na(.26, 1.74 + i * .06), (a, 0, 0), MAT, 0)
-        s.kvadr(.06, .1, .5, 0x2A2F35, (x * .13, 2.22, -1.2), (a, 0, 0))
+        for i in range(6): s.tyc(na(-.11, .75 + i * .1), na(-.11, .79 + i * .1), .052, 0x2A2F35, LESK, 12)
+        s.tyc(na(-.11, 1.98), na(-.11, 2.2), .055, 0x15181C, LESK, 14)
+        for i in range(3): s.kvadr(.12, .03, .03, 0x0C0E10, na(-.11, 2.03 + i * .06), (a, 0, 0), MAT, 0)
+        s.kvadr(.06, .1, .5, 0x2A2F35, na(-.02, .35), (a, 0, 0))
         s.hadice([(x * .4, 1.95, -1.35), (x * .33, 2.12, -1.2), (x * .22, 2.16, -1.1), (x * .15, 2.14, -1.05)], .03, 0xB08D3A)
         s.tyc((x * .12, 1.95, -1.7), (x * .2, 1.9, -2.02), .022, TMAVA); s.tyc((x * .2, 1.82, -2.04), (x * .2, 2.0, -2.0), .03, 0x15181C, MAT)
         s.kvadr(.5, .55, .02, ZEL_T, (x * .42, 2.22, -.86), (-.3, x * .25, 0))
@@ -137,6 +137,34 @@ def mobilni(s):
     s.tyc((0, 1.06, -1.35), (0, 1.12, -1.35), .26, TMAVA, LESK, 28)
     for i in range(3): s.tyc((.5, 1.95, .2), (.5 + math.cos(2.1 * i) * .19, 1.95 + math.sin(2.1 * i) * .19, .22), .01, TMAVA)
     s.kvadr(.12, .1, .2, 0x15181C, (0, 2.42, -1.32), (-.42, 0, 0)); s.tyc((0, 2.47, -1.22), (0, 2.5, -1.14), .04, 0x274A66, SKLO, 14)
+
+def kulomet(s):
+    """Dvojkulomet v pohledu střelce: nejbližší předmět v celé hře, proto nejvíc drobností."""
+    for x in (-.17, .17):
+        for i in range(16):                             # chladicí plášť s otvory
+            for k in range(6):
+                q = k * math.pi / 3 + (i % 2) * .52; s.tyc((x + math.cos(q) * .036, math.sin(q) * .036, .72 + i * .032), (x + math.cos(q) * .0435, math.sin(q) * .0435, .72 + i * .032), .0075, 0x0B0D10, MAT, 8)
+        for z in (.69, .96, 1.22): s.tyc((x, 0, z), (x, 0, z + .025), .049, 0x3A424C, LESK, 28)
+        for z in (1.5, 1.78): s.tyc((x, 0, z), (x, 0, z + .03), .031, 0x3A424C, LESK, 24)
+        s.tyc((x, 0, 2.08), (x, 0, 2.27), .036, 0x1B1F25, LESK, 28, .03)
+        for i in range(4):
+            for q in (0, math.pi / 2, math.pi, 1.5 * math.pi): s.kvadr(.022, .012, .016, 0x050607, (x + math.cos(q) * .031, math.sin(q) * .031, 2.115 + i * .037), (0, 0, q), MAT, 0)
+        s.kvadr(.09, .018, .46, 0x59636F, (x, .055, .5)); s.kvadr(.016, .02, .4, 0x2A2F36, (x, .072, .5))
+        for i in range(9): s.kvadr(.03, .012, .014, 0x15181C, (x, .084, .33 + i * .042), zkos=0)
+        o = math.copysign(1, x)
+        s.kvadr(.012, .05, .2, 0x15181C, (x + o * .052, .01, .5)); s.tyc((x + o * .05, .015, .42), (x + o * .1, .015, .42), .009, KOV); s.tyc((x + o * .1, .015, .42), (x + o * .115, .015, .42), .016, 0x15181C, MAT, 14)
+        for z in (.3, .4, .6, .7):
+            for y in (-.05, .02): s.nyt((x + o * .051, y, z), (o, 0, 0), .0055)
+        for i in range(11):                             # nábojový pás
+            q = i / 10; p = (x + o * (.055 + .16 * q), .0 - .2 * q ** 1.7, .56); s.tyc((p[0], p[1], .47), (p[0], p[1], .6), .0105, 0xB08D3A, LESK, 12); s.tyc((p[0], p[1], .6), (p[0], p[1], .655), .0085, 0x9A5B34, LESK, 12, .001); s.kvadr(.02, .006, .05, 0x3A424C, (p[0], p[1] + .01, .52), zkos=0)
+        s.kvadr(.15, .2, .24, 0x59654A, (x + o * .24, -.27, .56)); s.kvadr(.155, .012, .245, 0x434D39, (x + o * .24, -.165, .56)); s.kvadr(.02, .05, .03, KOV, (x + o * .24, -.19, .44), m=LESK)
+        s.tyc((x, -.02, .25), (x, -.02, .12), .028, 0x2A2F36); s.tyc((x, -.02, .14), (x, -.11, .1), .017, 0x15181C, MAT)
+        s.hadice([(x, -.07, .32), (x * .7, -.12, .4), (0, -.11, .5)], .007)
+    s.tyc((-.2, -.055, .9), (.2, -.055, .9), .016, 0x3A424C); s.kvadr(.08, .1, .3, 0x434D39, (0, -.13, .6)); s.tyc((0, -.18, .6), (0, -.4, .6), .045, 0x3A424C, LESK, 24)
+    s.kvadr(.09, .05, .16, 0x2A2F36, (0, -.02, .62)); s.tyc((0, .035, 1.15), (0, -.08, .9), .009, 0x3A424C)
+    for i in range(20):                                 # kruhové hledí
+        a, b = 2 * math.pi * i / 20, 2 * math.pi * (i + 1) / 20; s.tyc((math.cos(a) * .055, .075 + math.sin(a) * .055, 1.15), (math.cos(b) * .055, .075 + math.sin(b) * .055, 1.15), .0035, 0xFFD046, MAT, 6)
+    s.tyc((-.05, .075, 1.15), (.05, .075, 1.15), .0022, 0xFFD046, MAT, 6); s.tyc((0, .02, 1.15), (0, .13, 1.15), .0022, 0xFFD046, MAT, 6)
 
 def zachytne(s):
     auto(s)
@@ -350,7 +378,7 @@ def raketa(s):
     for i in range(4):
         q = i * math.pi / 2; s.kvadr(.24, .018, .3, 0x5A616B, (math.cos(q) * .24, math.sin(q) * .24, .95), (0, 0, q))
 
-DOPLNKY = dict(mobilni=mobilni, zachytne=zachytne, protidronove=protidronove, reb=reb, stredni=stredni, patriot=patriot,
+DOPLNKY = dict(kulomet=kulomet, mobilni=mobilni, zachytne=zachytne, protidronove=protidronove, reb=reb, stredni=stredni, patriot=patriot,
                vrtulovy=vrtulovy, proudovy=lambda s: vrtulovy(s, True), navnada=lambda s: None, plocha=plocha, balisticka=balisticka,
                stihacka=stihacka, zachytnyDron=zachytnyDron, fp1=fp1, raketa=raketa)
 
@@ -455,5 +483,5 @@ def zpracuj(jmeno):
                    poloha=b64(po), normala=b64(no), barva=b64(ba), index=b64(ix)), open(cesta, 'w'), separators=(',', ':'))
     print(jmeno, 'díly', zaklad, '+', len(s.dily) - zaklad, 'troj', len(ix) // 3, 'vrcholy', len(vrch), 'kB', os.path.getsize(cesta) // 1024, flush=True)
 
-LETA = {'vrtulovy', 'proudovy', 'navnada', 'plocha', 'balisticka', 'stihacka', 'zachytnyDron', 'fp1', 'raketa'}
+LETA = {'vrtulovy', 'proudovy', 'navnada', 'plocha', 'balisticka', 'stihacka', 'zachytnyDron', 'fp1', 'raketa', 'kulomet'}
 for j in vyber or DOPLNKY: zpracuj(j)
