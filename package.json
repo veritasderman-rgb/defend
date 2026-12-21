@@ -1,0 +1,32 @@
+{
+  "name": "defend-ukraine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prohlížečová hra o protivzdušné obraně Ukrajiny",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && tsx tools/over-dist.ts",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "format": "prettier --write .",
+    "balance": "tsx src/bots/balance-cli.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "pixi.js": "8.24.0"
+  }
+}

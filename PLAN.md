@@ -106,7 +106,7 @@ Cíl: noc 1 hratelná na telefonu s placeholder grafikou.
 | 4.2 | Tlačítko žádosti o pomoc + výběr balíčku | Sonnet | S | agent | balíček dorazí další ráno |
 | 4.3 | Karta sbírky v brífinku a závěrečná obrazovka sbírky | Sonnet | M | agent | odkazy se liší značením |
 | 4.4 | Závěrečná odveta s krátkou animací | Sonnet | S | agent | jen u konce „Odveta" |
-| 4.5 | Souhlas Dárku pro Putina, cílová adresa, značení odkazů | — | — | Josef | písemný souhlas; bez něj se hra nespustí |
+| 4.5 | Sbírka jako konfigurace (`config/sbirka.json`): bez souhlasu vypnutá, hra ukazuje neutrální kartu bez jména partnera | Haiku | S | agent | zapnutí je změna jednoho souboru |
 
 ## Fáze 5 – Mapa a data (souběžně)
 
@@ -137,6 +137,10 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 | 7.2 | Ranní hlášení, oběti, tři konce, karta sbírky | Opus | M | agent + Josef | Josef schválil každou větu |
 | 7.3 | Poznámky „herní zjednodušení" tam, kde hra uhýbá od reality | Opus | S | agent | společný rozpočet a oslabení útoků vysvětlené |
 | 7.4 | Kontrola češtiny a tónu celé hry | Sonnet | S | agent | žádná věta nezní jako oslava |
+| 7.5 | Vrstva jazyků: `t()`, výběr jazyka, přepínač, `Intl` pro čísla a měnu, množná čísla | Sonnet | M | agent | hra jde přepnout mezi 6 jazyky bez obnovení |
+| 7.6 | Překlad do ukrajinštiny, angličtiny, francouzštiny, němčiny a italštiny | Sonnet, citlivé texty Opus | M | agent | test na shodu klíčů a proměnných projde |
+| 7.7 | Kontrola každého překladu rodilým mluvčím, ukrajinštiny Ukrajincem | — | M | Josef | ukrajinská verze se bez ní nespustí |
+| 7.8 | Sbírka podle jazyka: česky Dárek pro Putina, jinde mezinárodní sbírka (návrh: UNITED24) | — | S | Josef | rozhodnutí a souhlasy, do té doby vypnuto |
 
 ## Fáze 8 – Mobil a výkon
 
@@ -153,7 +157,20 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 | --- | --- | --- | --- | --- | --- |
 | 9.1 | Cloudflare Web Analytics | Haiku | S | agent | návštěvy vidět v přehledu |
 | 9.2 | Události: start, noc 1–5, konec, klik na sbírku (brífink vs. závěr), sdílení | Haiku | S | agent | události chodí z ostrého webu |
-| 9.3 | Žebříček přes Cloudflare Worker a Neon (volitelné) | Sonnet | M | agent | jde vypnout bez zásahu do hry |
+| 9.3 | Žebříček se v první verzi nestaví (bezpečnost: jediná část se serverem a cizími daty) | — | — | — | — |
+
+## Fáze 9b – Bezpečnost
+
+Podrobně `docs/BEZPECNOST.md`. Hra je politicky exponovaná a vede k darům, počítáme s cílenými útoky.
+
+| # | Úkol | Model | Velikost | Kdo | Hotovo, když |
+| --- | --- | --- | --- | --- | --- |
+| 9b.1 | Hlavičky a CSP v `public/_headers`, PixiJS bez `unsafe-eval` | Sonnet | S | agent | hra běží s CSP bez chyb v konzoli |
+| 9b.2 | Test povolených domén sbírky, ověření uložené hry a parametrů adresy | Sonnet | S | agent | podvržený stav se zahodí, cizí doména neprojde testem |
+| 9b.3 | CI: `npm audit`, akce připnuté na hash, token jen ke čtení, Dependabot | Haiku | S | agent | workflow projde |
+| 9b.4 | Denní kontrola celistvosti ostrého webu proti buildu z `main` | Sonnet | M | agent | pozměněný soubor vyvolá poplach |
+| 9b.5 | Bezpečnostní revize celého kódu a konfigurace | Opus | M | agent | zpráva bez nálezů vysoké závažnosti |
+| 9b.6 | Účty, doména, Cloudflare, záložní nasazení (seznam v `docs/BEZPECNOST.md`) | — | M | Josef | všechny body odškrtnuté |
 
 ## Fáze 10 – Ověření faktů
 
@@ -169,6 +186,7 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
+| 11.0 | Ukázat hotovou hru Dárku pro Putina a získat souhlas se jménem, adresou a značením odkazů | — | S | Josef | písemný souhlas; do té doby je sbírka v konfiguraci vypnutá |
 | 11.1 | Playtest s 10–15 lidmi mimo projekt | — | L | Josef | data z měření + poznámky |
 | 11.2 | Vyhodnocení proti cílovým pásmům z GDD | Opus | M | agent + Josef | návrh úprav čísel |
 | 11.3 | Úpravy vyvážení a UI podle playtestu | Sonnet | M | agent | druhé kolo playtestu v pásmech |
@@ -192,10 +210,11 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 
 ## Co blokuje spuštění
 
-1. Souhlas Dárku pro Putina (4.5).
+1. Souhlas Dárku pro Putina nad hotovou hrou (11.0).
 2. Ověřená čísla (10.1).
-3. Schválené texty o obětech a sbírce (7.2).
+3. Schválené texty o obětech a sbírce (7.2) a překlady zkontrolované rodilými mluvčími (7.7).
 4. Playtest v cílových pásmech (11.3).
+5. Bezpečnostní revize bez nálezů vysoké závažnosti (9b.5) a zabezpečené účty (9b.6).
 
 ## Rizika plánu
 

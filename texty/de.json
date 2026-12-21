@@ -1,0 +1,272 @@
+{
+  "_poznamka": "Entwurf der Texte zur Freigabe durch den Autor (Aufgabe 7.2). Sensible Teile: rano, konce, sbirka, zjednoduseni. Geschweifte Klammern sind Variablen.",
+  "hra": {
+    "nazev": "Defend Ukraine",
+    "podtitul": "Fünf Nächte im Kommandostand der Luftverteidigung",
+    "start": "Kommando übernehmen",
+    "pokracovat": "Laufendes Spiel fortsetzen",
+    "uvod": "Es ist 18:00 Uhr. Bis zum Morgen fliegen Drohnen und Raketen auf ukrainische Städte zu. Du hast weniger Einheiten, als es Korridore gibt, und weniger Geld, als nötig wäre. So läuft es jede Nacht.",
+    "novaHra": "Neues Spiel beginnen"
+  },
+  "brifink": {
+    "nadpis": "Lagebesprechung, Nacht {noc} von 5",
+    "rozvedka": "Der Nachrichtendienst schätzt die Zahl der Ziele: etwa {pocet}. Hauptrichtungen: {smery}.",
+    "rozvedkaPoznamka": "Die Schätzung der Aufklärung liegt in etwa drei von zehn Fällen daneben.",
+    "pomocTlacitko": "Um Hilfe aus dem Ausland bitten",
+    "pomocUzPozadano": "Die Hilfe ist bereits angefordert. Sie trifft am Morgen ein.",
+    "pomocPozde": "Diese Anfrage kommt nicht mehr rechtzeitig an. Hilfe, die zu spät kommt, hilft nicht.",
+    "dal": "Zur Aufstellung",
+    "typy": "Erwarte: {typy}.",
+    "ucime": "Diese Nacht lehrt: {text}."
+  },
+  "pomoc": {
+    "nadpis": "Hilfe aus dem Ausland",
+    "vyber": "Wähle ein Paket. Es trifft morgen früh ein.",
+    "zachytne": "100 Abfangdrohnen",
+    "zachytnePopis": "Zehn Einsätze gegen Drohnen. Realer Wert etwa 300.000 $.",
+    "stredni": "8 Raketen mittlerer Reichweite",
+    "stredniPopis": "Gegen Marschflugkörper. Realer Wert etwa 3,6 Mio. $.",
+    "patriot": "2 Patriot-Raketen",
+    "patriotPopis": "Eine Salve gegen eine ballistische Rakete. Realer Wert etwa 8 Mio. $.",
+    "potvrdit": "Anfrage senden"
+  },
+  "sbirka": {
+    "kartaNadpis": "So kommt Hilfe wirklich an",
+    "kartaText": "Im Spiel genügt ein Klick. In Wirklichkeit hat jemand jede Abfangdrohne bezahlt. Einen Teil davon Menschen, die ein paar Hundert an eine Spendenaktion geschickt haben.",
+    "kartaPoznamka": "Das Hilfspaket im Spiel bekommst du, ob du spendest oder nicht.",
+    "prispet": "Für die Verteidigung der Ukraine spenden",
+    "zpet": "Zurück zum Spiel",
+    "vypnutoText": "Den Link zur Spendenaktion fügen wir hier ein, sobald das Spiel fertig ist und der Partner der Aktion es gesehen hat.",
+    "zaverNadpis": "Das war ein Spiel. Dort ist es jede Nacht so.",
+    "zaverText": "In fünf Nächten hast du {uspesnost} % der Ziele neutralisiert. Die ukrainische Verteidigung hat in der Nacht auf den 19. Dezember 2026 81 % neutralisiert: 126 von 155 Drohnen. Der Rest schlug ein.",
+    "zaverCena": "Deine Verteidigung hat {cenaObrany} gekostet. Ein russischer Angriff in einer solchen Nacht kostet schätzungsweise 18 bis 20 Millionen Dollar.",
+    "zaverKusy": "Eine Abfangdrohne kostet etwa 3.000 Dollar. Eine Patriot-Rakete etwa 4 Millionen.",
+    "sdilet": "Ergebnis teilen",
+    "znovu": "Noch einmal spielen",
+    "zaverPomoc_one": "Du hast {n} Paket mit Auslandshilfe erhalten.",
+    "zaverPomoc_other": "Du hast {n} Pakete mit Auslandshilfe erhalten.",
+    "partner": "Partner der Spendenaktion: {nazev}",
+    "cisloUspesnost": "deine Erfolgsquote",
+    "cisloSkutecnost": "in Wirklichkeit am 19.12.2026: {skutecna} %",
+    "cisloCena": "Kosten deiner Verteidigung (verbrauchte Munition)",
+    "cisloCenaRusko": "eine solche Nacht kostete Russland schätzungsweise 18 bis 20 Millionen Dollar",
+    "cisloKusy": "Abfangdrohne · Patriot-Rakete",
+    "cisloKusyDodatek": "Preis pro Stück",
+    "cisloBalicky": "Pakete mit Auslandshilfe"
+  },
+  "rozmisteni": {
+    "nadpis": "Aufstellung",
+    "rozpocet": "Budget",
+    "koupit": "Vorräte auffüllen",
+    "zachytne": "Abfangdrohnen ({cena} pro Abfangung)",
+    "protidronove": "Anti-Drohnen-Raketen ({cena} pro Abfangung)",
+    "nelzeKoupit": "Patriot-Raketen und Raketen mittlerer Reichweite kann man nicht kaufen. Sie kommen nur als Hilfe.",
+    "malo": "Dafür reicht das Budget nicht.",
+    "start": "Nacht beginnen",
+    "jednotky": "Einheiten",
+    "naSklade": "Auf Lager: {n}",
+    "napoveda": "Zieh eine Einheit auf einen Abschnitt oder wähle sie und tippe auf einen Abschnitt. Die Zahl steht für Korridor und Abschnitt. Der Patriot schützt die ganze Stadt.",
+    "patriotMesto": "Der Patriot schützt jetzt {mesto}.",
+    "usek": "Abschnitt {n}",
+    "vyberJednotku": "Wähle zuerst eine Einheit.",
+    "zasobyPomoc": "Mittlere Reichweite: {stredni}, Patriot: {patriot}. Diese Raketen kommen nur als Hilfe."
+  },
+  "noc": {
+    "pauza": "Pause",
+    "varovaniPatriot": "Patriot gegen eine Drohne: eine Rakete für 4 Millionen gegen ein Ziel für 50.000. Etwa 85 zu 1.",
+    "navnada": "Köder",
+    "zakazPalby": "Nicht schießen",
+    "balisticka": "Ballistische Rakete. Vier Sekunden.",
+    "pauzZbyva_one": "{n} Pause übrig",
+    "pauzZbyva_other": "{n} Pausen übrig",
+    "stihackyZbyva_one": "{n} Jägerstart übrig",
+    "stihackyZbyva_other": "{n} Jägerstarts übrig",
+    "pauzaBezi": "Pause, noch {s} s",
+    "hodiny": "Uhrzeit der Nacht",
+    "napoveda": "Tippe auf eine mobile Gruppe und dann auf einen Abschnitt. Tippe auf ein fliegendes Ziel auf der Karte, um einen Befehl zu geben.",
+    "vyberSkupinu": "Tippe zuerst auf eine mobile Gruppe.",
+    "presunZahajen": "Verlegung begonnen. Sie dauert fünf Sekunden.",
+    "zasah": "Neutralisiert.",
+    "minulo": "Verfehlt. Das Ziel fliegt weiter.",
+    "presto": "Trotzdem feuern",
+    "zrusit": "Abbrechen",
+    "bezPatriotu": "In dieser Stadt steht keine Patriot-Batterie.",
+    "stihacka": "Jäger",
+    "patriot1": "Patriot ×1",
+    "patriot2": "Patriot ×2",
+    "povolitPalbu": "Feuer freigeben"
+  },
+  "rano": {
+    "nadpis": "Morgen nach der {noc}. Nacht",
+    "znezkodneno": "Neutralisierte Ziele: {sestreleno} von {celkem} ({procent} %).",
+    "predloha": "Die wirkliche Nacht, die dieser als Vorlage dient: {predloha}.",
+    "zasahy": "Treffer: {mesta}.",
+    "bezZasahu": "Keine Treffer.",
+    "bezObeti": "Niemand ist gestorben.",
+    "bezProudu": "Ohne Strom: {mesta}.",
+    "munice": "Verbrauchte Munition: {cena}.",
+    "rozpocet": "Für die nächste Nacht hast du {rozpocet}.",
+    "pomocDorazila": "Hilfe ist eingetroffen: {balicek}.",
+    "uderNadpis": "Schlag ins Hinterland",
+    "uderText": "Was du bei der Verteidigung sparst, kannst du über die Grenze schicken. Schwächere Startplätze bedeuten schwächere Nächte danach.",
+    "uderSklad": "Drohnenlager und Startplatz",
+    "uderSkladPopis": "10 FP-1-Drohnen, 550.000 $. 8 % weniger Drohnen in allen verbleibenden Nächten.",
+    "uderLetiste": "Bomberflugplatz",
+    "uderLetistePopis": "15 FP-1-Drohnen, 825.000 $. Ein Viertel weniger Marschflugkörper in der fünften Nacht.",
+    "uderRafinerie": "Raffinerie",
+    "uderRafineriePopis": "20 FP-1-Drohnen, 1.100.000 $. Schwächt die kommenden Nächte nicht, trifft aber die russische Treibstoffversorgung.",
+    "dal": "Nächste Nacht",
+    "obeti_one": "{n} Mensch ist gestorben.",
+    "obeti_other": "{n} Menschen sind gestorben.",
+    "zranenych_one": "{n} Mensch ist verletzt.",
+    "zranenych_other": "{n} Menschen sind verletzt.",
+    "posledniRano": "Nach der fünften Nacht schwächt ein Schlag niemanden mehr. Das restliche Budget entscheidet über den Ausgang des Spiels.",
+    "provest": "Ausführen ({cena})",
+    "uderProveden": "Der Schlag wurde ausgeführt.",
+    "vyhodnotit": "Spiel auswerten"
+  },
+  "konce": {
+    "odveta": {
+      "nadpis": "Die Städte stehen, und es blieb genug für einen Gegenschlag",
+      "text": "Du hast die meisten Ziele verteidigt und genug für einen Schlag gespart. So sieht eine gute Nacht aus. Auch sie verlief nicht ohne Treffer."
+    },
+    "ubraneno": {
+      "nadpis": "Verteidigt. Für mehr blieb nichts",
+      "text": "Die Städte stehen, aber die Vorräte sind leer. Morgen Abend beginnt es von vorn, und du verteidigst mit dem, was bis dahin jemand schickt."
+    },
+    "tezkeZtraty": {
+      "nadpis": "Die Verteidigung hat nicht gereicht",
+      "text": "Mehr als ein Drittel der Ziele ist schwer beschädigt. Das lag nicht an einer einzelnen Entscheidung. Es gab mehr Ziele als Raketen."
+    }
+  },
+  "odveta": {
+    "nadpis": "Vergeltung",
+    "text": "Dir bleiben {rozpocet}. Wähle ein Ziel.",
+    "sklad": "Treibstofflager getroffen. Die Front bekommt weniger Diesel.",
+    "letiste": "Flugplatz getroffen. Die Bomber starten von dort eine Zeit lang nicht.",
+    "rafinerie": "Die Raffinerie brennt. In der Ukraine nennt man das Langstrecken-Sanktionen.",
+    "dal": "Weiter",
+    "provest": "Ausführen ({cena})",
+    "nic": "Ohne Schlag fortfahren"
+  },
+  "zjednoduseni": {
+    "nadpis": "Wo das Spiel vereinfacht",
+    "rozpocet": "In Wirklichkeit werden Verteidigung und Schläge in die Tiefe nicht aus einer Kasse bezahlt. Im Spiel schon, damit man sieht, dass jede zusätzliche Rakete woanders fehlt.",
+    "oslabeni": "Eine erfolgreiche Verteidigung schwächt Russland nicht von selbst. Es baut etwa 3.000 Strahldrohnen im Monat. Schwächen können es nur Schläge auf Lager, Flugplätze und Raffinerien.",
+    "poradi": "Die Reihenfolge der Nächte dient dem Lernen. Bei den wirklichen Angriffen im Dezember 2026 waren die meisten Strahldrohnen schon seit Monatsbeginn im Einsatz.",
+    "obeti": "Die Opferzahlen im Spiel sind ein Modell, das auf zwei wirkliche Nächte abgestimmt ist. Wirkliche Opfer haben Namen.",
+    "cisla": "Woher die Zahlen stammen"
+  },
+  "jednotky": {
+    "mobilni": "Mobile Feuergruppe",
+    "zachytne": "Team für Abfangdrohnen",
+    "protidronove": "Drohnenabwehrraketen",
+    "reb": "EloKa (Störsender)",
+    "stredni": "System mittlerer Reichweite",
+    "stihacky": "Jagdstaffel",
+    "patriot": "Patriot-Batterie"
+  },
+  "hrozby": {
+    "vrtulovy": "Shahed mit Propeller",
+    "proudovy": "Shahed mit Strahlantrieb",
+    "navnada": "Köder",
+    "plocha": "Marschflugkörper",
+    "balisticka": "Ballistische Rakete"
+  },
+  "mesta": {
+    "kyjev": "Kyjiw",
+    "charkov": "Charkiw",
+    "dnipro": "Dnipro",
+    "zaporozi": "Saporischschja",
+    "odesa": "Odesa",
+    "lvov": "Lwiw"
+  },
+  "obecne": {
+    "jazyk": "Sprache",
+    "zavrit": "Schließen"
+  },
+  "jazyk": {
+    "cs": "Čeština",
+    "uk": "Українська",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch",
+    "it": "Italiano"
+  },
+  "koridory": {
+    "sever": "Nord",
+    "severovychod": "Nordost",
+    "vychod": "Ost",
+    "jihovychod": "Südost",
+    "jih": "Süd",
+    "zapadni": "Westumgehung"
+  },
+  "ucime": {
+    "n1": "Einheiten auf die Korridore verteilen",
+    "n2": "nicht auf alles schießen",
+    "n3": "billige Abwehr reicht nicht",
+    "n4": "wann der Patriot feuern soll",
+    "n5": "alles auf einmal, Ziel ist die Energieversorgung"
+  },
+  "zasoby": {
+    "zachytne": "Abfangdrohnen",
+    "protidronove": "Anti-Drohnen",
+    "stredni": "Mittlere Reichw.",
+    "patriot": "Patriot"
+  },
+  "tutorial": {
+    "krok": "Schritt {n} von {z}",
+    "preskocit": "Überspringen",
+    "dalsi": "Weiter",
+    "hotovo": "Verstanden",
+    "k1Nadpis": "Die Karte",
+    "k1Text": "Drohnen und Raketen fliegen auf sechs Korridoren von der Grenze zu den Städten. Jede Stadt hat ein Wohnviertel und einen Energieknoten. Kommt ein Ziel durch, verlieren sie an Widerstandskraft.",
+    "k2Nadpis": "Einheiten",
+    "k2Text": "Die meisten Einheiten schießen selbstständig auf Ziele in Reichweite. Eine mobile Gruppe verlegst du, indem du sie antippst und dann einen Abschnitt in der Tabelle.",
+    "k3Nadpis": "Befehle",
+    "k3Text": "Tippe auf ein fliegendes Ziel auf der Karte. Du kannst einen Jäger schicken, einen Patriot abfeuern oder das Feuer verbieten. Ein markierter Köder ist billig, verschwende keine guten Raketen darauf.",
+    "k4Nadpis": "Zeit und Vorräte",
+    "k4Text": "Die Nacht dauert von 18:00 bis 06:00 Uhr. Oben siehst du Budget und Vorräte. Du hast drei Pausen pro Nacht, jeweils zehn Sekunden."
+  },
+  "predlohy": {
+    "n1": "1. Dezember 2026: 105 Drohnen",
+    "n2": "eine Spielnacht ohne reale Vorlage: 120 Drohnen",
+    "n3": "16. Dezember 2026: 140 Drohnen, davon 75 strahlgetriebene",
+    "n4": "19. Dezember 2026: 155 Drohnen und 3 ballistische Raketen",
+    "n5": "11. Dezember 2026: 158 Drohnen (107 strahlgetriebene), 33 Marschflugkörper Ch-101, 3 Ch-22/32 und ballistische Raketen"
+  },
+  "sdilet": {
+    "text": "Ich habe {uspesnost} % der Ziele in Defend Ukraine verteidigt. Probier es selbst: {url}",
+    "zkopirovano": "Der Text wurde in die Zwischenablage kopiert."
+  },
+  "zdroje": {
+    "text": "Die realen Zahlen im Spiel stammen aus öffentlichen Quellen. Zu jeder Zahl verweist die Datei docs/ZDROJE.md im Repository des Spiels auf den Originaltext und vermerkt, wie gut sie sich überprüfen ließ. Adresse der Datei:"
+  },
+  "duvody": {
+    "spatna-faze": "Das geht jetzt nicht.",
+    "uz-zadano": "Hilfe wurde bereits angefordert.",
+    "neplatny-balicek": "Das lässt sich nicht wählen.",
+    "neplatny-pocet": "Ungültige Menge.",
+    "malo-penez": "Nicht genug Geld.",
+    "neznama-jednotka": "Unbekannte Einheit.",
+    "nelze-rozmistit": "Diese Einheit lässt sich nicht stationieren.",
+    "neplatny-koridor": "Ungültiger Korridor.",
+    "neplatny-usek": "Ungültiger Abschnitt.",
+    "neznamy-cil": "Das Ziel ist nicht mehr auf der Karte.",
+    "jen-mobilni": "Nur mobile Gruppen lassen sich verlegen.",
+    "nerozmistena": "Die Einheit ist noch nicht stationiert.",
+    "uz-v-pohybu": "Die Gruppe ist schon unterwegs.",
+    "uz-tam": "Die Gruppe ist schon dort.",
+    "jen-patriot": "Das kann nur der Patriot.",
+    "mimo-dosah-mesta": "Der Patriot deckt nur seine eigene Stadt.",
+    "preb-jiji-se": "Der Patriot lädt noch nach.",
+    "nedostatek-strel": "Nicht genug Raketen.",
+    "zadne-vzlety": "Die Staffel hat keine Starts mehr.",
+    "letka-se-pripravuje": "Die Staffel bereitet den nächsten Start vor.",
+    "zadne-pauzy": "Keine Pausen mehr.",
+    "pauza-bezi": "Eine Pause läuft bereits.",
+    "limit-uderu": "Dieser Schlag lässt sich nicht wiederholen.",
+    "posledni-rano": "Nach der letzten Nacht ergibt ein Schlag keinen Sinn mehr.",
+    "neplatny-uder": "Ungültiges Schlagziel."
+  }
+}

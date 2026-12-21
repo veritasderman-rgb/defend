@@ -1,0 +1,240 @@
+// Řídicí vrstva rozhraní: drží stav hry, přepíná obrazovky podle fáze a ukládá hru.
+
+import { JAZYKY, nastavJazyk, preklad, t, type Jazyk } from '../i18n';
+import { command, createGame, vychoziBalance } from '../sim';
+import type { Command, CommandResult, GameState } from '../sim';
+import { el, vyprazdni } from './dom';
+import type { MapaView } from './mapa/mapa';
+import { MESTA } from './mapa/geometrie';
+import { udalost } from './mereni';
+import { brifinkObrazovka } from './obrazovky/brifink';
+import { konecObrazovka } from './obrazovky/konec';
+import { nocObrazovka } from './obrazovky/noc';
+import { odvetaObrazovka } from './obrazovky/odveta';
+import { ranoObrazovka } from './obrazovky/rano';
+import { rozmisteniObrazovka } from './obrazovky/rozmisteni';
+import { stranka, type DruhStranky } from './obrazovky/stranky';
+import { uvodObrazovka } from './obrazovky/uvod';
+import { nacti, smaz, uloz } from './uloziste';
+
+export type Uklid = (() => void) | void;
+
+function novySeed(): number {
+  try {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] as number;
+  } catch {
+    return (Math.floor(performance.now() * 1000) ^ (Date.now() & 0xffffffff)) >>> 0;
+  }
+}
+
+export class Ridic {
+  stav!: GameState;
+  uvod = true;
+  tutorialHotovo = false;
+  mapa: MapaView | null = null;
+  readonly okno: HTMLElement;
+  readonly horni: HTMLElement;
+  readonly mapaHost: HTMLElement;
+  readonly obsah: HTMLElement;
+  readonly paticka: HTMLElement;
+  private uklid: Uklid = undefined;
+  private konecOhlasen = false;
+  private mapaSlib: Promise<MapaView> | null = null;
+  private prekryti: HTMLElement | null = null;
+
+  constructor(readonly koren: HTMLElement) {
+    this.okno = el('div', { cls: 'okno' });
+    this.horni = el('header', { cls: 'horni' });
+    this.mapaHost = el('div', { cls: ['mapa-host', 'skryto'] });
+    this.obsah = el('main', { cls: 'obsah', attrs: { id: 'obsah' } });
+    this.paticka = el('footer', { cls: 'paticka' });
+    this.okno.append(this.horni, this.mapaHost, this.obsah, this.paticka);
+    koren.appendChild(this.okno);
+  }
+
+  /** Spustí aplikaci: úvodní obrazovka, případně s nabídkou pokračování. */
+  spust(): void {
+    this.uvod = true;
+    this.zobraz();
+  }
+
+  hasUlozenou(): boolean {
+    const s = nacti(vychoziBalance);
+    return s !== null;
+  }
+
+  novaHra(): void {
+    smaz();
+    this.stav = createGame(novySeed(), vychoziBalance);
+    this.tutorialHotovo = false;
+    this.konecOhlasen = false;
+    this.uvod = false;
+    udalost('start');
+    uloz(this.stav);
+    this.zobraz();
+  }
+
+  pokracovat(): void {
+    const s = nacti(vychoziBalance);
+    if (!s) {
+      this.novaHra();
+      return;
+    }
+    this.stav = s;
+    this.tutorialHotovo = s.night > 1;
+    this.konecOhlasen = s.phase === 'konec' || s.phase === 'odveta';
+    this.uvod = false;
+    try {
+      this.zobraz();
+    } catch {
+      // Uložení prošlo ověřením, ale obrazovka z něj nejde postavit. Zahodit ho, aby se
+      // chyba neopakovala po každém obnovení stránky, a začít novou hru.
+      this.novaHra();
+    }
+  }
+
+  /** Zpět na úvodní obrazovku (např. po Hrát znovu). */
+  naUvod(): void {
+    this.uvod = true;
+    this.zobraz();
+  }
+
+  /** Pošle příkaz simulaci. Ve fázi rozmístění se po každém příkazu hra uloží. */
+  poslat(cmd: Command): CommandResult {
+    const r = command(this.stav, cmd);
+    if (r.ok && (this.stav.phase === 'rozmisteni' || this.stav.phase === 'rano')) uloz(this.stav);
+    return r;
+  }
+
+  /** Volá obrazovka, když se změnila fáze simulace (noc skončila, příkaz přepnul fázi). */
+  poFazi(): void {
+    const s = this.stav;
+    if (s.phase === 'rano') udalost('noc_dokoncena', { noc: s.night });
+    if ((s.phase === 'konec' || s.phase === 'odveta') && s.ending && !this.konecOhlasen) {
+      this.konecOhlasen = true;
+      udalost('konec', { typ: s.ending });
+    }
+    uloz(s);
+    this.zobraz();
+  }
+
+  async zajistiMapu(): Promise<MapaView> {
+    if (this.mapa) return this.mapa;
+    this.mapaSlib ??= import('./mapa/mapa').then(async (m) => {
+      const v = await m.MapaView.vytvor(this.mapaHost);
+      this.mapa = v;
+      return v;
+    });
+    const v = await this.mapaSlib;
+    this.popiskyMapy();
+    return v;
+  }
+
+  popiskyMapy(): void {
+    this.mapa?.nastavPopisky({ mesta: MESTA.map((m) => t(`mesta.${m.id}`)) });
+  }
+
+  zobrazMapu(zap: boolean): void {
+    this.mapaHost.classList.toggle('skryto', !zap);
+  }
+
+  async zmenJazyk(j: Jazyk): Promise<void> {
+    await nastavJazyk(j, true);
+    this.popiskyMapy();
+    this.zobraz();
+  }
+
+  otevriStranku(druh: DruhStranky): void {
+    this.zavriStranku();
+    const p = stranka(this, druh, () => this.zavriStranku());
+    this.prekryti = p;
+    this.koren.appendChild(p);
+    (p.querySelector('button') as HTMLElement | null)?.focus();
+  }
+
+  zavriStranku(): void {
+    this.prekryti?.remove();
+    this.prekryti = null;
+  }
+
+  /** Vybere obrazovku podle fáze a vyčistí předchozí. */
+  zobraz(): void {
+    this.zavriStranku();
+    if (typeof this.uklid === 'function') this.uklid();
+    this.uklid = undefined;
+    vyprazdni(this.horni);
+    vyprazdni(this.obsah);
+    this.okno.className = 'okno';
+    this.obsah.scrollTop = 0;
+    this.postavPatici();
+    document.title = t('hra.nazev');
+    let faze: string;
+    if (this.uvod) faze = 'uvod';
+    else faze = this.stav.phase;
+    this.okno.classList.add(`faze-${faze}`);
+    switch (faze) {
+      case 'uvod':
+        this.zobrazMapu(false);
+        this.uklid = uvodObrazovka(this);
+        break;
+      case 'brifink':
+        this.uklid = brifinkObrazovka(this);
+        break;
+      case 'rozmisteni':
+        this.uklid = rozmisteniObrazovka(this);
+        break;
+      case 'noc':
+        this.uklid = nocObrazovka(this);
+        break;
+      case 'rano':
+        this.zobrazMapu(false);
+        this.uklid = ranoObrazovka(this);
+        break;
+      case 'odveta':
+        this.zobrazMapu(false);
+        this.uklid = odvetaObrazovka(this);
+        break;
+      default:
+        this.zobrazMapu(false);
+        this.uklid = konecObrazovka(this);
+    }
+  }
+
+  private postavPatici(): void {
+    vyprazdni(this.paticka);
+    const aktualni = preklad().jazyk;
+    const vyber = el('select', {
+      cls: 'vyber-jazyka',
+      attrs: { 'aria-label': t('obecne.jazyk'), id: 'vyber-jazyka' },
+      on: {
+        change: (e) => {
+          const hodnota = (e.target as HTMLSelectElement).value;
+          const j = JAZYKY.find((x) => x === hodnota);
+          if (j) void this.zmenJazyk(j);
+        },
+      },
+    });
+    for (const j of JAZYKY) {
+      const o = el('option', { text: t(`jazyk.${j}`), attrs: { value: j } });
+      if (j === aktualni) o.selected = true;
+      vyber.appendChild(o);
+    }
+    this.paticka.append(
+      el('button', {
+        cls: 'odkaz-tl',
+        text: t('zjednoduseni.nadpis'),
+        attrs: { type: 'button' },
+        on: { click: () => this.otevriStranku('zjednoduseni') },
+      }),
+      el('button', {
+        cls: 'odkaz-tl',
+        text: t('zjednoduseni.cisla'),
+        attrs: { type: 'button' },
+        on: { click: () => this.otevriStranku('zdroje') },
+      }),
+      vyber,
+    );
+  }
+}

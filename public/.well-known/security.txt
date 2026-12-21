@@ -1,0 +1,4 @@
+# Doplnit kontaktni adresu projektu pred spustenim
+Contact: mailto:DOPLNIT
+Preferred-Languages: cs, en, uk
+Expires: 2027-12-31T23:00:00.000Z
