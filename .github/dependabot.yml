@@ -4,7 +4,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Nové verze se navrhují až po týdnu od vydání: otrávené balíčky bývají do té doby staženy.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      vyvojove:
+        dependency-type: development
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

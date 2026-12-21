@@ -86,7 +86,13 @@ export class Ridic {
     this.tutorialHotovo = s.night > 1;
     this.konecOhlasen = s.phase === 'konec' || s.phase === 'odveta';
     this.uvod = false;
-    this.zobraz();
+    try {
+      this.zobraz();
+    } catch {
+      // Uložení prošlo ověřením, ale obrazovka z něj nejde postavit. Zahodit ho, aby se
+      // chyba neopakovala po každém obnovení stránky, a začít novou hru.
+      this.novaHra();
+    }
   }
 
   /** Zpět na úvodní obrazovku (např. po Hrát znovu). */

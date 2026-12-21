@@ -6,7 +6,7 @@
   "description": "Prohlížečová hra o protivzdušné obraně Ukrajiny",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && tsx tools/over-dist.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint src",
