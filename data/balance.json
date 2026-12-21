@@ -11,7 +11,8 @@
     "jednotky.mobilni.realnaCenaZasahu",
     "jednotky.stihacka.realnaCenaZasahu",
     "konce.odolnostMin",
-    "udery.posledniRanoZakaz"
+    "udery.posledniRanoZakaz",
+    "cile.opravaZaRano"
   ],
   "casovani": {
     "dt": 0.1,
@@ -28,7 +29,12 @@
   "mapa": {
     "pocetUseku": 4,
     "koridory": [
-      { "id": "sever", "nazev": "Sever", "odkud": "Brjanská oblast", "mesto": "Kyjev" },
+      {
+        "id": "sever",
+        "nazev": "Sever",
+        "odkud": "Brjanská oblast",
+        "mesto": "Kyjev"
+      },
       {
         "id": "severovychod",
         "nazev": "Severovýchod",
@@ -41,8 +47,18 @@
         "odkud": "Voroněžská a Rostovská oblast",
         "mesto": "Dnipro"
       },
-      { "id": "jihovychod", "nazev": "Jihovýchod", "odkud": "okupovaný jih", "mesto": "Záporoží" },
-      { "id": "jih", "nazev": "Jih", "odkud": "Černé moře", "mesto": "Oděsa" },
+      {
+        "id": "jihovychod",
+        "nazev": "Jihovýchod",
+        "odkud": "okupovaný jih",
+        "mesto": "Záporoží"
+      },
+      {
+        "id": "jih",
+        "nazev": "Jih",
+        "odkud": "Černé moře",
+        "mesto": "Oděsa"
+      },
       {
         "id": "zapadni",
         "nazev": "Západní obchvat",
@@ -53,7 +69,14 @@
   },
   "cile": {
     "odolnost": 10,
-    "pomerObytnaPodleNoci": [0.5, 0.5, 0.5, 0.5, 0.3]
+    "opravaZaRano": 2,
+    "pomerObytnaPodleNoci": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.3
+    ]
   },
   "koridory": {
     "hlavniPodil": 0.6,
@@ -93,7 +116,7 @@
       "nazev": "Střela s plochou dráhou letu (Ch-101)",
       "kusuNaIkonu": 1,
       "casPruletu": 10,
-      "skoda": 3,
+      "skoda": 2,
       "cenaKusuMin": 2000000,
       "cenaKusuMax": 2400000,
       "cenaKusu": 2200000
@@ -102,7 +125,7 @@
       "nazev": "Balistická střela (Iskander-M)",
       "kusuNaIkonu": 1,
       "casPruletu": 4,
-      "skoda": 5,
+      "skoda": 3,
       "cenaKusuMin": 3000000,
       "cenaKusuMax": 3000000,
       "cenaKusu": 3000000
@@ -122,12 +145,30 @@
       "zasoba": null,
       "pocatecniZasoba": null,
       "vychoziRozmisteni": [
-        [0, 2],
-        [1, 2],
-        [2, 2],
-        [3, 2],
-        [4, 2],
-        [5, 2]
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ]
       ]
     },
     "zachytne": {
@@ -145,10 +186,22 @@
       "zasoba": "zachytne",
       "pocatecniZasoba": 0,
       "vychoziRozmisteni": [
-        [0, 2],
-        [1, 2],
-        [2, 2],
-        [3, 2]
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ]
       ]
     },
     "protidronove": {
@@ -166,8 +219,14 @@
       "zasoba": "protidronove",
       "pocatecniZasoba": 0,
       "vychoziRozmisteni": [
-        [0, 2],
-        [2, 2]
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          2
+        ]
       ]
     },
     "reb": {
@@ -183,8 +242,14 @@
       "zasoba": null,
       "pocatecniZasoba": null,
       "vychoziRozmisteni": [
-        [0, 1],
-        [1, 1]
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
       ]
     },
     "stredni": {
@@ -200,8 +265,14 @@
       "zasoba": "stredni",
       "pocatecniZasoba": 10,
       "vychoziRozmisteni": [
-        [0, 1],
-        [2, 1]
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
       ]
     },
     "stihacka": {
@@ -234,20 +305,66 @@
       "zasoba": "patriot",
       "pocatecniZasoba": 12,
       "vychoziRozmisteni": [
-        [0, 3],
-        [1, 3]
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
       ]
     }
   },
   "ucinnost": {
-    "mobilni": { "vrtulovy": 0.35, "proudovy": 0.1, "plocha": 0, "balisticka": 0 },
-    "zachytne": { "vrtulovy": 0.7, "proudovy": 0.3, "plocha": 0, "balisticka": 0 },
-    "protidronove": { "vrtulovy": 0.85, "proudovy": 0.65, "plocha": 0.4, "balisticka": 0 },
-    "reb": { "vrtulovy": 0.25, "proudovy": 0.1, "plocha": 0, "balisticka": 0 },
-    "stredni": { "vrtulovy": 0.9, "proudovy": 0.85, "plocha": 0.8, "balisticka": 0 },
-    "stihacka": { "vrtulovy": 0.95, "proudovy": 0.9, "plocha": 0.9, "balisticka": 0 },
-    "patriot2": { "vrtulovy": 0.95, "proudovy": 0.95, "plocha": 0.95, "balisticka": 0.8 },
-    "patriot1": { "vrtulovy": 0.9, "proudovy": 0.9, "plocha": 0.9, "balisticka": 0.45 }
+    "mobilni": {
+      "vrtulovy": 0.35,
+      "proudovy": 0.1,
+      "plocha": 0,
+      "balisticka": 0
+    },
+    "zachytne": {
+      "vrtulovy": 0.7,
+      "proudovy": 0.3,
+      "plocha": 0,
+      "balisticka": 0
+    },
+    "protidronove": {
+      "vrtulovy": 0.85,
+      "proudovy": 0.65,
+      "plocha": 0.4,
+      "balisticka": 0
+    },
+    "reb": {
+      "vrtulovy": 0.25,
+      "proudovy": 0.1,
+      "plocha": 0,
+      "balisticka": 0
+    },
+    "stredni": {
+      "vrtulovy": 0.9,
+      "proudovy": 0.85,
+      "plocha": 0.8,
+      "balisticka": 0
+    },
+    "stihacka": {
+      "vrtulovy": 0.95,
+      "proudovy": 0.9,
+      "plocha": 0.9,
+      "balisticka": 0
+    },
+    "patriot2": {
+      "vrtulovy": 0.95,
+      "proudovy": 0.95,
+      "plocha": 0.95,
+      "balisticka": 0.8
+    },
+    "patriot1": {
+      "vrtulovy": 0.9,
+      "proudovy": 0.9,
+      "plocha": 0.9,
+      "balisticka": 0.45
+    }
   },
   "patriot": {
     "varovaniPomer": 85
@@ -289,9 +406,22 @@
   "pomoc": {
     "maxBalicku": 4,
     "balicky": {
-      "zachytne": { "nazev": "Záchytné drony", "drony": 100, "zasahy": 10, "hodnotaUSD": 300000 },
-      "stredni": { "nazev": "Střední dosah", "strely": 8, "hodnotaUSD": 3600000 },
-      "patriot": { "nazev": "Patriot", "strely": 2, "hodnotaUSD": 8000000 }
+      "zachytne": {
+        "nazev": "Záchytné drony",
+        "drony": 100,
+        "zasahy": 10,
+        "hodnotaUSD": 300000
+      },
+      "stredni": {
+        "nazev": "Střední dosah",
+        "strely": 8,
+        "hodnotaUSD": 3600000
+      },
+      "patriot": {
+        "nazev": "Patriot",
+        "strely": 2,
+        "hodnotaUSD": 8000000
+      }
     }
   },
   "rozvedka": {
@@ -300,7 +430,11 @@
   },
   "vlny": {
     "delka": 40,
-    "podily": [0.3, 0.3, 0.4],
+    "podily": [
+      0.3,
+      0.3,
+      0.4
+    ],
     "balistickaVlna": 3
   },
   "scenare": [
@@ -308,42 +442,111 @@
       "noc": 1,
       "predloha": "1. 12.: 105 dronů",
       "ucime": "Rozmístění do koridorů",
-      "kusy": { "vrtulovy": 105, "proudovy": 0, "navnada": 0, "plocha": 0, "balisticka": 0 },
-      "ikony": { "vrtulovy": 21, "proudovy": 0, "navnada": 0, "plocha": 0, "balisticka": 0 }
+      "kusy": {
+        "vrtulovy": 105,
+        "proudovy": 0,
+        "navnada": 0,
+        "plocha": 0,
+        "balisticka": 0
+      },
+      "ikony": {
+        "vrtulovy": 21,
+        "proudovy": 0,
+        "navnada": 0,
+        "plocha": 0,
+        "balisticka": 0
+      }
     },
     {
       "noc": 2,
       "predloha": "herní, 120 dronů",
       "ucime": "Nestřílet na všechno",
-      "kusy": { "vrtulovy": 80, "proudovy": 0, "navnada": 40, "plocha": 0, "balisticka": 0 },
-      "ikony": { "vrtulovy": 16, "proudovy": 0, "navnada": 8, "plocha": 0, "balisticka": 0 }
+      "kusy": {
+        "vrtulovy": 80,
+        "proudovy": 0,
+        "navnada": 40,
+        "plocha": 0,
+        "balisticka": 0
+      },
+      "ikony": {
+        "vrtulovy": 16,
+        "proudovy": 0,
+        "navnada": 8,
+        "plocha": 0,
+        "balisticka": 0
+      }
     },
     {
       "noc": 3,
       "predloha": "16. 12.: 140 dronů, z toho 75 proudových",
       "ucime": "Levná obrana nestačí",
-      "kusy": { "vrtulovy": 40, "proudovy": 75, "navnada": 25, "plocha": 0, "balisticka": 0 },
-      "ikony": { "vrtulovy": 8, "proudovy": 15, "navnada": 5, "plocha": 0, "balisticka": 0 }
+      "kusy": {
+        "vrtulovy": 40,
+        "proudovy": 75,
+        "navnada": 25,
+        "plocha": 0,
+        "balisticka": 0
+      },
+      "ikony": {
+        "vrtulovy": 8,
+        "proudovy": 15,
+        "navnada": 5,
+        "plocha": 0,
+        "balisticka": 0
+      }
     },
     {
       "noc": 4,
       "predloha": "19. 12.: 155 dronů a 3 balistické střely",
       "ucime": "Kdy pustit Patriot",
-      "kusy": { "vrtulovy": 15, "proudovy": 125, "navnada": 15, "plocha": 0, "balisticka": 3 },
-      "ikony": { "vrtulovy": 3, "proudovy": 25, "navnada": 3, "plocha": 0, "balisticka": 3 }
+      "kusy": {
+        "vrtulovy": 15,
+        "proudovy": 125,
+        "navnada": 15,
+        "plocha": 0,
+        "balisticka": 3
+      },
+      "ikony": {
+        "vrtulovy": 3,
+        "proudovy": 25,
+        "navnada": 3,
+        "plocha": 0,
+        "balisticka": 3
+      }
     },
     {
       "noc": 5,
       "predloha": "11. 12.: 158 dronů (107 proudových), 33 Ch-101, 3 Ch-22/32 a balistické střely",
       "ucime": "Všechno najednou, cíl energetika",
-      "kusy": { "vrtulovy": 30, "proudovy": 105, "navnada": 25, "plocha": 36, "balisticka": 8 },
-      "ikony": { "vrtulovy": 6, "proudovy": 21, "navnada": 5, "plocha": 36, "balisticka": 8 }
+      "kusy": {
+        "vrtulovy": 30,
+        "proudovy": 105,
+        "navnada": 25,
+        "plocha": 36,
+        "balisticka": 8
+      },
+      "ikony": {
+        "vrtulovy": 6,
+        "proudovy": 21,
+        "navnada": 5,
+        "plocha": 36,
+        "balisticka": 8
+      }
     }
   ],
   "obeti": {
-    "skupinaDronu": { "mrtvi": 0.5, "zranenych": 3 },
-    "plocha": { "mrtvi": 1, "zranenych": 5 },
-    "balisticka": { "mrtvi": 2, "zranenych": 8 },
+    "skupinaDronu": {
+      "mrtvi": 0.5,
+      "zranenych": 3
+    },
+    "plocha": {
+      "mrtvi": 1,
+      "zranenych": 5
+    },
+    "balisticka": {
+      "mrtvi": 2,
+      "zranenych": 8
+    },
     "zvyseniPodObytne": 0.5,
     "podilObytnychKalibrace": 0.5,
     "kalibrace": {
@@ -359,7 +562,7 @@
   },
   "konce": {
     "odolnostMin": 5,
-    "cileMin": 8,
+    "cileMin": 7,
     "odvetaMinRozpocet": 550000
   },
   "kontrola": {
@@ -367,6 +570,9 @@
     "skupinVrtulovychANavnad": 75,
     "skupinProudovych": 61,
     "stropRozpoctuUSD": 7900000,
-    "skutecneZneskodneni19_12": { "zneskodneno": 126, "celkem": 155 }
+    "skutecneZneskodneni19_12": {
+      "zneskodneno": 126,
+      "celkem": 155
+    }
   }
 }

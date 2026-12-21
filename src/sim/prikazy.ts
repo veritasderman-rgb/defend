@@ -91,6 +91,8 @@ function dalsiNoc(state: GameState): CommandResult {
   const bonus = ranniBonus(state);
   state.bonusVyplaceno += bonus;
   state.budget += b.ekonomika.ranniPrijem + bonus;
+  // noční opravy: každý cíl získá zpět část odolnosti (bonus se počítá ze stavu před opravou)
+  for (const t of state.targets) t.hp = Math.min(b.cile.odolnost, t.hp + b.cile.opravaZaRano);
   doruc(state);
   state.night = (state.night + 1) as GameState['night'];
   state.strikesRano = { sklad: 0, letiste: 0 };

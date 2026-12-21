@@ -104,7 +104,7 @@ export interface Balance {
     presunMobilni: number;
   };
   mapa: { pocetUseku: number; koridory: BalanceKoridor[] };
-  cile: { odolnost: number; pomerObytnaPodleNoci: number[] };
+  cile: { odolnost: number; opravaZaRano: number; pomerObytnaPodleNoci: number[] };
   koridory: { hlavniPodil: number; pocetHlavnichSmeru: number };
   hrozby: Record<DruhHrozby, BalanceHrozba>;
   jednotky: Record<DruhJednotky, BalanceJednotka>;
