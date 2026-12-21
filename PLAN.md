@@ -18,8 +18,8 @@ Všechna čísla (ceny, účinnosti, scénáře nocí, rozpočet) platí podle G
 | Model | Na co stačí | Typické úkoly tady |
 | --- | --- | --- |
 | Haiku 5.5 | Mechanická práce s jasným zadáním v jednom až dvou souborech | scaffold, konfigurace, přepis tabulek do JSON, analytické události, komprese modelů |
-| Sonnet 5.5 | Běžná implementace funkce podle specifikace, včetně testů | herní obrazovky, PixiJS mapa, ovládání, UI, prohlížeč modelů |
-| Opus 5.5 | Návrh architektury, práce napříč celým kódem, ladění vyvážení, citlivé texty | jádro simulace, vyvážení, ověření faktů, texty o obětech a sbírce |
+| Sonnet 5.6 | Běžná implementace funkce podle specifikace, včetně testů | herní obrazovky, PixiJS mapa, ovládání, UI, prohlížeč modelů |
+| Opus 5.6 | 3D modely a scény psané kódem, vizuální kontrola, návrh architektury, práce napříč celým kódem, ladění vyvážení, citlivé texty | jádro simulace, vyvážení, ověření faktů, texty o obětech a sbírce |
 | Fable 5.2 | Jen tam, kde Opus nestačí nebo jde o závěrečnou kontrolu celku | revize před spuštěním, zaseknuté chyby |
 
 Odhad rozdělení práce: zhruba 20 % úkolů Haiku, 55 % Sonnet, 20 % Opus, 5 % Fable.
@@ -117,6 +117,8 @@ Cíl: noc 1 hratelná na telefonu s placeholder grafikou.
 | 5.3 | Radarový vizuální styl mapy | Sonnet | M | agent | čitelné na telefonu na slunci |
 
 ## Fáze 6 – 3D modely (souběžně)
+
+Návrh z 21. 12. 2026: modely psát kódem s Opusem 5.6, Meshy nechat jako zálohu. Úplný seznam modelů a funkcí i s prioritami je v `docs/GRAFIKA.md`. Tabulka níž je původní postup a čeká na Josefovo rozhodnutí.
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |

@@ -51,3 +51,7 @@ Překlad dělal model, žádný jazyk nebyl zkontrolován rodilým mluvčím. N�
 ## Ukrajinština: změna závěrečného nadpisu
 
 - `sbirka.zaverNadpis`: původní znění začínalo slovem „Там". Nově zní „Це була гра. Реальність повторюється щоночі." Důvod: bez „Там" nadpis neodkazuje na konkrétní místo a nezní jako přenesení hry do reality. Rodilý mluvčí ať potvrdí, že věta zní přirozeně a respektuje oběti (žádná lehkost, žádný patos).
+
+## Nové texty z 21. 12. 2026
+
+Přibyly klíče `noc.zneskodneno`, `noc.proslo`, `noc.rychlost`, `rozmisteni.dosah`, `rozmisteni.sance`, `rozmisteni.vyber`, `rozmisteni.bezMunice` a celá skupina `role.*`. Změnil se text `odveta.sklad` (mluvil o palivu, cíl je sklad dronů). Ve všech pěti cizích jazycích je psal model, rodilý mluvčí je ještě neviděl.

@@ -69,7 +69,11 @@
     "patriotMesto": "Il Patriot ora protegge {mesto}.",
     "usek": "Tratto {n}",
     "vyberJednotku": "Seleziona prima un'unità.",
-    "zasobyPomoc": "Media gittata: {stredni}, Patriot: {patriot}. Questi missili arrivano solo come aiuti."
+    "zasobyPomoc": "Media gittata: {stredni}, Patriot: {patriot}. Questi missili arrivano solo come aiuti.",
+    "dosah": "Portata",
+    "sance": "Probabilità di colpire",
+    "vyber": "Scegli un’unità per vedere cosa sa fare.",
+    "bezMunice": "Le squadre di droni intercettori non hanno munizioni. Senza, non possono sparare."
   },
   "noc": {
     "pauza": "Pausa",
@@ -94,7 +98,10 @@
     "stihacka": "Caccia",
     "patriot1": "Patriot ×1",
     "patriot2": "Patriot ×2",
-    "povolitPalbu": "Consenti il fuoco"
+    "povolitPalbu": "Consenti il fuoco",
+    "zneskodneno": "Neutralizzati",
+    "proslo": "Passati",
+    "rychlost": "Velocità di gioco"
   },
   "rano": {
     "nadpis": "Mattina dopo la notte {noc}",
@@ -142,7 +149,7 @@
   "odveta": {
     "nadpis": "Rappresaglia",
     "text": "Ti restano {rozpocet}. Scegli un bersaglio.",
-    "sklad": "Deposito di carburante colpito. Il fronte riceverà meno gasolio.",
+    "sklad": "Deposito di droni colpito. Una parte di quei droni non decollerà più.",
     "letiste": "Aeroporto colpito. I bombardieri per un po' non decolleranno da lì.",
     "rafinerie": "La raffineria brucia. In Ucraina lo chiamano sanzioni a lungo raggio.",
     "dal": "Continua",
@@ -268,5 +275,13 @@
     "limit-uderu": "Questo colpo non può essere ripetuto.",
     "posledni-rano": "Dopo l'ultima notte un colpo non ha più senso.",
     "neplatny-uder": "Bersaglio del colpo non valido."
+  },
+  "role": {
+    "mobilni": "Mitragliatrici su veicoli. Le munizioni non finiscono, ma sono meno precise. Di notte puoi spostarle.",
+    "zachytne": "Difesa economica contro i droni a elica. Ogni colpo consuma scorte che devi comprare.",
+    "protidronove": "Più costosi, ma bastano anche contro i droni a reazione.",
+    "reb": "Non distrugge, disturba il segnale. Prova una volta con ogni bersaglio e riconosce le esche.",
+    "stredni": "Potente e raro. I suoi missili non si comprano, si possono solo ricevere.",
+    "patriot": "L’unica difesa contro i missili balistici. Spara solo su tuo ordine."
   }
 }

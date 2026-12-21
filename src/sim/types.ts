@@ -385,3 +385,25 @@ export interface Briefing {
   /** zda se dá ještě požádat o pomoc */
   lzeZadatOPomoc: boolean;
 }
+
+/** Co se v kroku stalo. Jen pro vykreslování, do stavu ani do uložené hry se nezapisuje. */
+export type BojovaUdalost =
+  | {
+      typ: 'vystrel';
+      druhJednotky: DruhJednotky;
+      unitId: string;
+      threatId: number;
+      druh: DruhHrozby;
+      odhaleno: boolean;
+      kusu: number;
+      koridor: number;
+      poloha: number;
+      zasah: boolean;
+    }
+  | {
+      typ: 'dopad';
+      druh: DruhHrozby;
+      koridor: number;
+      cil: 'obytna' | 'energeticky';
+      kusu: number;
+    };

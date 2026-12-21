@@ -1,9 +1,11 @@
 // Společné pomůcky obrazovek: názvy z překladů, jednoduché bloky.
 
-import { t } from '../../i18n';
+import { preklad, t } from '../../i18n';
+import { ucinnost } from '../../sim';
 import type { DruhHrozby, DruhJednotky, GameState } from '../../sim';
 import { el } from '../dom';
-import { MESTA } from '../mapa/geometrie';
+import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
+import { MESTA, POCET_USEKU } from '../mapa/geometrie';
 
 const KLIC_JEDNOTKY: Record<DruhJednotky, string> = {
   mobilni: 'jednotky.mobilni',
@@ -54,7 +56,50 @@ export function procento(a: number, b: number): number {
   return b <= 0 ? 100 : Math.round((100 * a) / b);
 }
 
-import { preklad } from '../../i18n';
+const HROZBY_V_KARTE: DruhHrozby[] = ['vrtulovy', 'proudovy', 'plocha', 'balisticka'];
+
+/** Co jednotka umí: k čemu je, dosah v úsecích a šance na zásah podle balance.json. */
+export function kartaJednotky(state: GameState, druh: DruhJednotky): HTMLElement {
+  const b = state.balance;
+  const cfg = b.jednotky[druh];
+  const ikona = el('span', { cls: 'info-ikona' });
+  ikona.style.color = css(BARVY_JEDNOTEK[druh]);
+  ikona.appendChild(ikonaJednotky(druh, 34));
+  const dosah = el('span', { cls: 'info-dosah', attrs: { 'aria-hidden': 'true' } });
+  for (let i = 0; i < POCET_USEKU; i++)
+    dosah.appendChild(el('i', { cls: i < cfg.dosah ? 'ano' : '' }));
+  const sance = el('dl', { cls: 'info-sance' });
+  const klic = druh === 'patriot' ? 'patriot2' : druh;
+  for (const h of HROZBY_V_KARTE) {
+    const p = ucinnost(b, klic, h);
+    const pruh = el('span', { cls: 'info-pruh' }, el('i'));
+    (pruh.firstElementChild as HTMLElement).style.width = `${p * 100}%`;
+    sance.append(
+      el('dt', { text: nazevHrozby(h) }),
+      el('dd', { cls: p === 0 ? 'nula' : '' }, pruh, `${preklad().cislo(Math.round(p * 100))} %`),
+    );
+  }
+  return el(
+    'div',
+    { cls: 'info' },
+    el(
+      'div',
+      { cls: 'info-hlava' },
+      ikona,
+      el(
+        'div',
+        {},
+        el('strong', { text: nazevJednotky(druh) }),
+        el('p', { text: t(`role.${druh}`) }),
+      ),
+    ),
+    druh === 'patriot'
+      ? null
+      : el('p', { cls: 'info-radek' }, el('span', { text: t('rozmisteni.dosah') }), dosah),
+    el('p', { cls: 'info-radek', text: t('rozmisteni.sance') }),
+    sance,
+  );
+}
 
 /** Horní lišta pro obrazovky mimo noc: nadpis vlevo, rozpočet vpravo. */
 export function horniLista(nadpis: string, rozpocet: number | null): HTMLElement {

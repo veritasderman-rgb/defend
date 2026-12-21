@@ -11,6 +11,7 @@
     "test": "vitest run",
     "lint": "eslint src",
     "format": "prettier --write .",
+    "zkusebni": "tsx tools/zkusebni-verze.ts",
     "balance": "tsx src/bots/balance-cli.ts"
   },
   "devDependencies": {

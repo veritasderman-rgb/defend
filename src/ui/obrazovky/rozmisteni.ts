@@ -1,12 +1,13 @@
 import { preklad, t } from '../../i18n';
-import type { DruhNakupu, Unit } from '../../sim';
+import type { DruhJednotky, DruhNakupu, Unit } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import type { Ridic, Uklid } from '../ridic';
 import { povolPretahovani } from './pretahovani';
-import { horniLista, karta, nazevMesta } from './spolecne';
+import { horniLista, karta, kartaJednotky, nazevJednotky, nazevMesta } from './spolecne';
 import { Tabulka, cipJednotky } from './tabulka';
 
 const DAVKY = [1, 5];
+const PORADI: DruhJednotky[] = ['mobilni', 'zachytne', 'protidronove', 'stredni', 'reb', 'patriot'];
 
 export function rozmisteniObrazovka(r: Ridic): Uklid {
   const s = r.stav;
@@ -20,8 +21,12 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
   const nakup = el('div', { cls: 'nakup' });
   const zasoby = el('p', { cls: 'zasoby-radek' });
   const zprava = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
-  const cipy = el('div', { cls: 'cipy' });
+  const cipy = el('div', { cls: 'skupiny' });
+  const info = el('div', { cls: 'jednotka-info' });
+  const varovani = el('p', { cls: ['upozorneni', 'skryto'], attrs: { role: 'status' } });
   const tabulka = new Tabulka(s, { naBunku: (k, u) => umistit(k, u) });
+
+  varovani.textContent = t('rozmisteni.bezMunice');
 
   const vybranaJednotka = (): Unit | null => s.units.find((u) => u.id === vybrana) ?? null;
 
@@ -99,15 +104,31 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
       patriot: s.stock.patriot,
     });
     vyprazdni(cipy);
-    for (const u of s.units) {
-      if (u.druh === 'stihacka') continue;
-      const c = cipJednotky(u, u.id === vybrana, () => {
-        vybrana = vybrana === u.id ? null : u.id;
-        obnov();
-      });
-      povolPretahovani(c, u.druh, (x, y) => umistitNaTah(u.id, x, y));
-      cipy.appendChild(c);
+    for (const druh of PORADI) {
+      const rada = el('div', { cls: 'cipy' });
+      for (const u of s.units) {
+        if (u.druh !== druh) continue;
+        const c = cipJednotky(u, u.id === vybrana, () => {
+          vybrana = vybrana === u.id ? null : u.id;
+          obnov();
+        });
+        povolPretahovani(c, u.druh, (x, y) => umistitNaTah(u.id, x, y));
+        rada.appendChild(c);
+      }
+      cipy.appendChild(
+        el(
+          'div',
+          { cls: 'skupina' },
+          el('span', { cls: 'skupina-nazev', text: nazevJednotky(druh) }),
+          rada,
+        ),
+      );
     }
+    const vyb = vybranaJednotka();
+    info.replaceChildren(
+      vyb ? kartaJednotky(s, vyb.druh) : el('p', { cls: 'poznamka', text: t('rozmisteni.vyber') }),
+    );
+    varovani.classList.toggle('skryto', s.stock.zachytne > 0);
     tabulka.aktualizuj(vybranaJednotka(), []);
     r.mapa?.vykresli({
       state: s,
@@ -122,6 +143,7 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
     karta(
       el('h2', { text: t('rozmisteni.koupit') }),
       nakup,
+      varovani,
       zasoby,
       el('p', { cls: 'poznamka', text: t('rozmisteni.nelzeKoupit') }),
     ),
@@ -129,6 +151,7 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
       el('h2', { text: t('rozmisteni.jednotky') }),
       el('p', { cls: 'poznamka', text: t('rozmisteni.napoveda') }),
       cipy,
+      info,
       zprava,
       tabulka.koren,
     ),
@@ -147,6 +170,12 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
     if (zruseno) return;
     r.zobrazMapu(true);
     const klik = (e: PointerEvent): void => {
+      const j = mapa.hitJednotka(e.clientX, e.clientY);
+      if (j && (!vybrana || j === vybrana)) {
+        vybrana = j === vybrana ? null : j;
+        obnov();
+        return;
+      }
       const hit = mapa.hitUsek(e.clientX, e.clientY);
       if (hit) umistit(hit.koridor, hit.usek);
     };

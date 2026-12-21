@@ -70,7 +70,11 @@
     "patriotMesto": "Patriot chrání město {mesto}.",
     "usek": "Úsek {n}",
     "vyberJednotku": "Nejdřív vyber jednotku.",
-    "zasobyPomoc": "Střední dosah: {stredni}, Patriot: {patriot}. Tyhle střely přicházejí jen jako pomoc."
+    "zasobyPomoc": "Střední dosah: {stredni}, Patriot: {patriot}. Tyhle střely přicházejí jen jako pomoc.",
+    "dosah": "Dosah",
+    "sance": "Šance na zásah",
+    "vyber": "Vyber jednotku a uvidíš, co umí.",
+    "bezMunice": "Týmy záchytných dronů nemají munici. Bez ní nevystřelí."
   },
   "noc": {
     "pauza": "Pauza",
@@ -97,7 +101,10 @@
     "stihacka": "Stíhačka",
     "patriot1": "Patriot ×1",
     "patriot2": "Patriot ×2",
-    "povolitPalbu": "Povolit palbu"
+    "povolitPalbu": "Povolit palbu",
+    "zneskodneno": "Zneškodněno",
+    "proslo": "Prošlo",
+    "rychlost": "Rychlost hry"
   },
   "rano": {
     "nadpis": "Ráno po {noc}. noci",
@@ -147,7 +154,7 @@
   "odveta": {
     "nadpis": "Odveta",
     "text": "Zbylo ti {rozpocet}. Vyber cíl.",
-    "sklad": "Sklad paliva zasažen. Fronta dostane méně nafty.",
+    "sklad": "Sklad dronů zasažen. Část z nich už nevzlétne.",
     "letiste": "Letiště zasaženo. Bombardéry odtud nějakou dobu nevzlétnou.",
     "rafinerie": "Rafinerie hoří. Ukrajina tomu říká sankce dlouhého doletu.",
     "dal": "Dál",
@@ -273,5 +280,13 @@
     "limit-uderu": "Tenhle úder už nejde opakovat.",
     "posledni-rano": "Po poslední noci už úder nemá smysl.",
     "neplatny-uder": "Neplatný cíl úderu."
+  },
+  "role": {
+    "mobilni": "Kulomety na autech. Munice nedojde, trefují se hůř. V noci je můžeš přesouvat.",
+    "zachytne": "Levná obrana proti vrtulovým dronům. Každý zásah ubere ze zásob, které kupuješ.",
+    "protidronove": "Dražší, ale stačí i na proudové drony.",
+    "reb": "Neničí, ruší signál. Každý cíl zkusí shodit jednou a pozná návnadu.",
+    "stredni": "Silná a vzácná. Střely se nedají koupit, jen dostat.",
+    "patriot": "Jediná obrana proti balistickým střelám. Vystřelí jen na tvůj rozkaz."
   }
 }

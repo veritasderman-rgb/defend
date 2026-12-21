@@ -69,7 +69,11 @@
     "patriotMesto": "Le Patriot protège désormais {mesto}.",
     "usek": "Tronçon {n}",
     "vyberJednotku": "Sélectionne d'abord une unité.",
-    "zasobyPomoc": "Moyenne portée : {stredni}, Patriot : {patriot}. Ces missiles n'arrivent que sous forme d'aide."
+    "zasobyPomoc": "Moyenne portée : {stredni}, Patriot : {patriot}. Ces missiles n'arrivent que sous forme d'aide.",
+    "dosah": "Portée",
+    "sance": "Chances de toucher",
+    "vyber": "Choisis une unité pour voir ce qu’elle sait faire.",
+    "bezMunice": "Les équipes de drones intercepteurs n’ont pas de munitions. Sans elles, elles ne tirent pas."
   },
   "noc": {
     "pauza": "Pause",
@@ -94,7 +98,10 @@
     "stihacka": "Chasseur",
     "patriot1": "Patriot ×1",
     "patriot2": "Patriot ×2",
-    "povolitPalbu": "Autoriser le tir"
+    "povolitPalbu": "Autoriser le tir",
+    "zneskodneno": "Neutralisées",
+    "proslo": "Passées",
+    "rychlost": "Vitesse du jeu"
   },
   "rano": {
     "nadpis": "Matin après la nuit {noc}",
@@ -142,7 +149,7 @@
   "odveta": {
     "nadpis": "Représailles",
     "text": "Il te reste {rozpocet}. Choisis une cible.",
-    "sklad": "Dépôt de carburant touché. Le front recevra moins de gazole.",
+    "sklad": "Dépôt de drones touché. Une partie d’entre eux ne décollera plus.",
     "letiste": "Aérodrome touché. Les bombardiers ne décolleront plus de là pendant un temps.",
     "rafinerie": "La raffinerie brûle. L'Ukraine appelle cela des sanctions à longue portée.",
     "dal": "Continuer",
@@ -268,5 +275,13 @@
     "limit-uderu": "Cette frappe ne peut plus être répétée.",
     "posledni-rano": "Après la dernière nuit, une frappe n'a plus de sens.",
     "neplatny-uder": "Cible de frappe invalide."
+  },
+  "role": {
+    "mobilni": "Des mitrailleuses sur des véhicules. Munitions illimitées, mais moins précises. Tu peux les déplacer la nuit.",
+    "zachytne": "Une défense bon marché contre les drones à hélice. Chaque tir puise dans le stock que tu achètes.",
+    "protidronove": "Plus chers, mais efficaces aussi contre les drones à réaction.",
+    "reb": "Ne détruit pas, brouille le signal. Essaie chaque cible une fois et repère les leurres.",
+    "stredni": "Puissant et rare. Ses missiles ne s’achètent pas, ils se reçoivent.",
+    "patriot": "La seule défense contre les missiles balistiques. Ne tire que sur ton ordre."
   }
 }

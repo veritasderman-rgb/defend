@@ -2,7 +2,7 @@
 
 import { preklad, t } from '../../i18n';
 import { step, visibleThreats } from '../../sim';
-import type { DruhHrozby, Unit, VisibleThreat } from '../../sim';
+import type { BojovaUdalost, DruhHrozby, Unit, VisibleThreat } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import { BARVY_HROZEB, css, ikonaHrozby } from '../ikony';
 import type { MapaView } from '../mapa/mapa';
@@ -29,6 +29,8 @@ export function nocObrazovka(r: Ridic): Uklid {
   let mapa: MapaView | null = null;
   let videne: VisibleThreat[] = [];
   let zpravaDo = 0;
+  let rychlost: 1 | 2 = 1;
+  let udalosti: BojovaUdalost[] = [];
 
   const pr = preklad();
 
@@ -46,6 +48,25 @@ export function nocObrazovka(r: Ridic): Uklid {
   );
   const pauzaPopis = el('span', { cls: 'hud-pauza-popis' });
   pauzaTl.appendChild(pauzaPopis);
+  const rychlostTl = tlacitko(
+    '1×',
+    () => {
+      rychlost = rychlost === 1 ? 2 : 1;
+      rychlostTl.textContent = `${rychlost}×`;
+      rychlostTl.classList.toggle('tl-zapnuto', rychlost === 2);
+    },
+    'tl-druhotne hud-rychlost',
+    { 'aria-label': t('noc.rychlost') },
+  );
+  const bilance = el('span', { cls: 'zasoba zasoba-bilance' });
+  const zneskodneno = el('strong', { cls: 'bilance-ok' });
+  const proslo = el('strong', { cls: 'bilance-zle' });
+  bilance.append(
+    el('span', { text: t('noc.zneskodneno') }),
+    zneskodneno,
+    el('span', { text: t('noc.proslo') }),
+    proslo,
+  );
   const zasobyEl = el('div', { cls: 'hud-zasoby' });
   const zasobaNode: Record<string, HTMLElement> = {};
   for (const k of ['zachytne', 'protidronove', 'stredni', 'patriot'] as const) {
@@ -56,12 +77,12 @@ export function nocObrazovka(r: Ridic): Uklid {
     );
   }
   const vzlety = el('span', { cls: 'zasoba zasoba-vzlety' });
-  zasobyEl.appendChild(vzlety);
+  zasobyEl.append(vzlety, bilance);
   r.horni.append(
     el(
       'div',
       { cls: 'hud' },
-      el('div', { cls: 'hud-radek' }, hodiny, postup, rozpocet, pauzaTl),
+      el('div', { cls: 'hud-radek' }, hodiny, postup, rozpocet, rychlostTl, pauzaTl),
       zasobyEl,
     ),
   );
@@ -73,16 +94,14 @@ export function nocObrazovka(r: Ridic): Uklid {
   const zprava = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
   const cipy = el('div', { cls: 'cipy' });
   const tabulka = new Tabulka(s, { naBunku: (k, u) => presunout(k, u) });
+  r.nadMapou.append(pauzaBanner, zprava);
+  r.dok.append(balistika, panel);
   r.obsah.append(
-    pauzaBanner,
-    balistika,
-    panel,
     el(
       'section',
       { cls: 'karta karta-ovladani' },
       el('p', { cls: 'poznamka', text: t('noc.napoveda') }),
       cipy,
-      zprava,
       tabulka.koren,
     ),
   );
@@ -122,11 +141,34 @@ export function nocObrazovka(r: Ridic): Uklid {
     return kandidati.find((u) => s.tick >= u.prebitiDoTicku) ?? kandidati[0] ?? null;
   }
 
+  /** Výstřel na rozkaz se vyhodnotí hned, na mapu se ale musí teprve dostat. */
+  function ukazVystrel(
+    res: ReturnType<Ridic['poslat']>,
+    h: VisibleThreat,
+    u: Unit | undefined,
+  ): void {
+    if (!res.ok || !u) return;
+    udalosti.push({
+      typ: 'vystrel',
+      druhJednotky: u.druh,
+      unitId: u.id,
+      threatId: h.id,
+      druh: h.odhalenaNavnada ? 'navnada' : h.druh,
+      odhaleno: h.odhalenaNavnada,
+      kusu: h.kusu,
+      koridor: h.koridor,
+      poloha: h.poloha,
+      zasah: res.zneskodneno === true,
+    });
+  }
+
   function vystrelPatriot(h: VisibleThreat, pocet: 1 | 2): void {
     const u = patriotPro(h);
     if (!u) return;
     cekaPatriot = null;
-    vysledek(r.poslat({ typ: 'patriot', unitId: u.id, threatId: h.id, pocet }));
+    const res = r.poslat({ typ: 'patriot', unitId: u.id, threatId: h.id, pocet });
+    ukazVystrel(res, h, u);
+    vysledek(res);
     podpisPanelu = '';
   }
 
@@ -182,7 +224,15 @@ export function nocObrazovka(r: Ridic): Uklid {
     akce.appendChild(
       tlacitko(
         t('noc.stihacka'),
-        () => vysledek(r.poslat({ typ: 'stihacka', threatId: h.id })),
+        () => {
+          const res = r.poslat({ typ: 'stihacka', threatId: h.id });
+          ukazVystrel(
+            res,
+            h,
+            s.units.find((u) => u.druh === 'stihacka'),
+          );
+          vysledek(res);
+        },
         'tl-hlavni',
         h.druh === 'balisticka' ? { disabled: '' } : {},
       ),
@@ -277,7 +327,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     cls: 'tutorial skryto',
     attrs: { role: 'dialog', 'aria-modal': 'false' },
   });
-  document.body.appendChild(tutorialEl);
+  r.dok.appendChild(tutorialEl);
   function vykresliTutorial(): void {
     r.okno.classList.remove('zv-mapa', 'zv-tabulka', 'zv-hrozby', 'zv-hud');
     if (tutorial === 0) {
@@ -343,6 +393,10 @@ export function nocObrazovka(r: Ridic): Uklid {
     vzlety.textContent = t('noc.stihackyZbyva', { n: s.stihacka.vzletyZbyva });
     pauzaPopis.textContent = `${t('noc.pauza')} · ${pr.cislo(s.pausesLeft)}`;
     pauzaTl.setAttribute('aria-label', t('noc.pauzZbyva', { n: s.pausesLeft }));
+    zneskodneno.textContent = pr.cislo(s.nightStats.kusuZneskodneno);
+    proslo.textContent = pr.cislo(s.nightStats.kusuProslo);
+    for (const k of ['zachytne', 'protidronove', 'stredni', 'patriot'] as const)
+      zasobaNode[k]!.classList.toggle('dosla', s.stock[k] < 1);
     pauzaTl.toggleAttribute('disabled', s.pausesLeft <= 0 || s.pauzaKroku > 0);
     if (s.pauzaKroku > 0) {
       pauzaBanner.classList.remove('skryto');
@@ -359,9 +413,9 @@ export function nocObrazovka(r: Ridic): Uklid {
     const delta = predchozi ? Math.min(0.25, (cas - predchozi) / 1000) : 0;
     predchozi = cas;
     if (tutorial === 0) {
-      akumulator += delta;
+      akumulator += delta * rychlost;
       while (akumulator >= dt - 1e-9 && s.phase === 'noc') {
-        step(s);
+        step(s, udalosti);
         akumulator -= dt;
       }
     }
@@ -376,8 +430,13 @@ export function nocObrazovka(r: Ridic): Uklid {
     obnovPanel();
     obnovBalistiku();
     tabulka.aktualizuj(vybranaMobilni(), videne);
+    if (udalosti.length > 0) {
+      mapa?.pridejUdalosti(udalosti, cas);
+      udalosti = [];
+    }
     mapa?.vykresli({
       state: s,
+      svitani: Math.max(0, (s.time / b.casovani.delkaNoci - 0.82) * 3),
       vybranaJednotka: vybranaJ,
       vybranaHrozba: vybranaH,
       zvyraznit: [],
@@ -400,6 +459,7 @@ export function nocObrazovka(r: Ridic): Uklid {
   void r.zajistiMapu().then((m) => {
     if (zruseno) return;
     mapa = m;
+    if (s.tick === 0) m.vycistiEfekty();
     r.zobrazMapu(true);
     const klik = (e: PointerEvent): void => {
       if (tutorial > 0) return;
@@ -410,8 +470,16 @@ export function nocObrazovka(r: Ridic): Uklid {
         podpisPanelu = '';
         return;
       }
+      const j = s.units.find((u) => u.id === m.hitJednotka(e.clientX, e.clientY));
+      if (j?.druh === 'mobilni' && j.id !== vybranaJ) {
+        vybranaJ = j.id;
+        vybranaH = null;
+        sestavCipy();
+        return;
+      }
       const hit = m.hitUsek(e.clientX, e.clientY);
       if (hit && vybranaMobilni()) presunout(hit.koridor, hit.usek);
+      else vybranaH = null;
     };
     m.platno().addEventListener('pointerdown', klik);
     odhlasit = () => m.platno().removeEventListener('pointerdown', klik);

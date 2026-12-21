@@ -7,10 +7,10 @@ import { ikonaHrozby } from '../ikony';
 import type { Ridic, Uklid } from '../ridic';
 import { horniLista, karta } from './spolecne';
 
-const CILE: { cil: DruhUderu; klic: string; popis: string }[] = [
-  { cil: 'sklad', klic: 'uderSklad', popis: 'uderSkladPopis' },
-  { cil: 'letiste', klic: 'uderLetiste', popis: 'uderLetistePopis' },
-  { cil: 'rafinerie', klic: 'uderRafinerie', popis: 'uderRafineriePopis' },
+const CILE: { cil: DruhUderu; klic: string }[] = [
+  { cil: 'sklad', klic: 'uderSklad' },
+  { cil: 'letiste', klic: 'uderLetiste' },
+  { cil: 'rafinerie', klic: 'uderRafinerie' },
 ];
 
 /** Jednoduchá silueta cíle: nádrže, hangár nebo věž rafinerie. */
@@ -60,6 +60,7 @@ export function odvetaObrazovka(r: Ridic): Uklid {
       vysledek.textContent = t(`duvody.${res.duvod}`);
       return;
     }
+    r.horni.replaceChildren(horniLista(t('odveta.nadpis'), s.budget));
     volby.classList.add('skryto');
     scena.classList.remove('skryto');
     scena.replaceChildren(silueta(cil));
@@ -85,7 +86,6 @@ export function odvetaObrazovka(r: Ridic): Uklid {
           'div',
           { cls: 'uder-popis' },
           el('strong', { text: t(`rano.${c.klic}`) }),
-          el('span', { text: t(`rano.${c.popis}`) }),
         ),
         tlacitko(
           t('odveta.provest', { cena: pr.dolary(u.cena) }),

@@ -232,6 +232,8 @@ Hra je statický web ovládaný jedním prstem: 2D radarová mapa, 3D modely jen
 - Noc: klepnutí na mobilní skupinu a na nový úsek ji přesune (přesun trvá 5 s). Klepnutí na cíl a na stíhačky nebo Patriot vydá rozkaz.
 - Ostatní jednotky střílejí samy, hráč jim může jen zakázat palbu na označenou skupinu (kvůli návnadám).
 - Na počítači totéž myší, mezerník je pauza.
+- Noc jde zrychlit na dvojnásobek. Noc trvá asi dvě minuty, při dvojnásobku asi minutu.
+- Každý výstřel, zásah a dopad je na mapě vidět. Města po zásahu energetiky ztmavnou, požáry hoří do rána.
 
 **Obrazovka noci** má čtyři stálé prvky: mapu, hodiny 18:00–06:00, rozpočet se zásobami a lištu jednotek. Nic dalšího.
 

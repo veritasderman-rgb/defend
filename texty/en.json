@@ -69,7 +69,11 @@
     "patriotMesto": "Patriot now protects {mesto}.",
     "usek": "Section {n}",
     "vyberJednotku": "Select a unit first.",
-    "zasobyPomoc": "Medium range: {stredni}, Patriot: {patriot}. These missiles only arrive as aid."
+    "zasobyPomoc": "Medium range: {stredni}, Patriot: {patriot}. These missiles only arrive as aid.",
+    "dosah": "Range",
+    "sance": "Chance to hit",
+    "vyber": "Pick a unit to see what it can do.",
+    "bezMunice": "Interceptor drone teams have no ammunition. They cannot fire without it."
   },
   "noc": {
     "pauza": "Pause",
@@ -94,7 +98,10 @@
     "stihacka": "Fighter",
     "patriot1": "Patriot ×1",
     "patriot2": "Patriot ×2",
-    "povolitPalbu": "Allow fire"
+    "povolitPalbu": "Allow fire",
+    "zneskodneno": "Stopped",
+    "proslo": "Got through",
+    "rychlost": "Game speed"
   },
   "rano": {
     "nadpis": "Morning after night {noc}",
@@ -142,7 +149,7 @@
   "odveta": {
     "nadpis": "Retaliation",
     "text": "You have {rozpocet} left. Choose a target.",
-    "sklad": "Fuel depot hit. The front will get less diesel.",
+    "sklad": "Drone depot hit. Some of those drones will never take off.",
     "letiste": "Airfield hit. The bombers will not take off from there for a while.",
     "rafinerie": "The refinery is burning. Ukraine calls it long-range sanctions.",
     "dal": "Continue",
@@ -268,5 +275,13 @@
     "limit-uderu": "This strike cannot be repeated.",
     "posledni-rano": "After the last night a strike makes no sense.",
     "neplatny-uder": "Invalid strike target."
+  },
+  "role": {
+    "mobilni": "Machine guns on trucks. They never run out, but they miss more. You can move them at night.",
+    "zachytne": "Cheap defense against propeller drones. Every shot uses stock you have to buy.",
+    "protidronove": "More expensive, but good enough for jet drones too.",
+    "reb": "Does not destroy, it jams. It tries each target once and spots decoys.",
+    "stredni": "Powerful and scarce. Its missiles cannot be bought, only received.",
+    "patriot": "The only defense against ballistic missiles. Fires only on your order."
   }
 }

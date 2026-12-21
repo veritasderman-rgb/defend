@@ -4,6 +4,7 @@ import { nahodne } from './rng';
 import { round6 } from './scenar';
 import type {
   Balance,
+  BojovaUdalost,
   DruhHrozby,
   DruhUcinnosti,
   GameState,
@@ -70,11 +71,12 @@ export function obetiZasahu(b: Balance, druh: DruhHrozby): { mrtvi: number; zran
   return obetiZaDruh(b, druh);
 }
 
-function dopad(state: GameState, t: Threat): void {
+function dopad(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const s = state.nightStats;
   odeberHrozbu(state, t);
   if (t.druh === 'navnada') return;
+  udalosti?.push({ typ: 'dopad', druh: t.druh, koridor: t.koridor, cil: t.cil, kusu: t.kusu });
   s.kusuProslo += t.kusu;
   s.skupinProslo += 1;
   const skoda = b.hrozby[t.druh].skoda;
@@ -95,8 +97,33 @@ function dopad(state: GameState, t: Threat): void {
   cil.hp = Math.max(0, cil.hp - skoda);
 }
 
+/** Popis výstřelu pro vykreslování. Neodhalená návnada se hlásí jako vrtulový Šáhed. */
+export function udalostVystrelu(
+  u: Pick<Unit, 'id' | 'druh'>,
+  t: Threat,
+  zasah: boolean,
+): BojovaUdalost {
+  return {
+    typ: 'vystrel',
+    druhJednotky: u.druh,
+    unitId: u.id,
+    threatId: t.id,
+    druh: t.druh === 'navnada' && !t.odhaleno ? 'vrtulovy' : t.druh,
+    odhaleno: t.odhaleno,
+    kusu: t.kusu,
+    koridor: t.koridor,
+    poloha: t.poloha,
+    zasah,
+  };
+}
+
 /** REB hodí jednou za cíl při vstupu do úseku a odhalí návnadu. Vrací true, když cíl zničil. */
-function vstupDoUseku(state: GameState, t: Threat, usek: number): boolean {
+function vstupDoUseku(
+  state: GameState,
+  t: Threat,
+  usek: number,
+  udalosti?: BojovaUdalost[],
+): boolean {
   const b = state.balance;
   for (const u of state.units) {
     if (u.druh !== 'reb' || u.koridor !== t.koridor || u.presun) continue;
@@ -108,6 +135,7 @@ function vstupDoUseku(state: GameState, t: Threat, usek: number): boolean {
     if (t.zakaz) continue;
     const p = ucinnost(b, 'reb', t.druh);
     if (p > 0 && nahodne(state) < p) {
+      udalosti?.push(udalostVystrelu(u, t, true));
       zneskodni(state, t);
       return true;
     }
@@ -115,7 +143,7 @@ function vstupDoUseku(state: GameState, t: Threat, usek: number): boolean {
   return false;
 }
 
-function zrod(state: GameState, index: number): void {
+function zrod(state: GameState, index: number, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const sp = state.spawnQueue.splice(index, 1)[0];
   if (!sp) return;
@@ -133,10 +161,10 @@ function zrod(state: GameState, index: number): void {
     rebHodil: [],
   };
   state.threats.push(t);
-  vstupDoUseku(state, t, 0);
+  vstupDoUseku(state, t, 0, udalosti);
 }
 
-function vystrelJednotky(state: GameState, u: Unit): void {
+function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const cfg = b.jednotky[u.druh];
   if (u.koridor === null || u.presun || state.tick < u.prebitiDoTicku) return;
@@ -160,11 +188,12 @@ function vystrelJednotky(state: GameState, u: Unit): void {
   if (cfg.zasoba) state.stock[cfg.zasoba] -= 1;
   state.nightStats.municeUSD += cfg.realnaCenaZasahu;
   u.prebitiDoTicku = state.tick + dobaVKrocich(b, cfg.prebiti);
-  if (nahodne(state) < ucinnost(b, u.druh as KlicUcinnosti, nejlepsi.druh))
-    zneskodni(state, nejlepsi);
+  const zasah = nahodne(state) < ucinnost(b, u.druh as KlicUcinnosti, nejlepsi.druh);
+  udalosti?.push(udalostVystrelu(u, nejlepsi, zasah));
+  if (zasah) zneskodni(state, nejlepsi);
 }
 
-function posun(state: GameState, t: Threat): void {
+function posun(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const predtim = usekHrozby(b, t.poloha);
   t.vek += 1;
@@ -173,9 +202,9 @@ function posun(state: GameState, t: Threat): void {
   if (t.druh === 'navnada' && t.poloha >= odhaleniPoloha) t.odhaleno = true;
   const potom = usekHrozby(b, t.poloha);
   for (let s = predtim + 1; s <= potom; s++) {
-    if (vstupDoUseku(state, t, s)) return;
+    if (vstupDoUseku(state, t, s, udalosti)) return;
   }
-  if (t.vek >= t.dobaPruletu) dopad(state, t);
+  if (t.vek >= t.dobaPruletu) dopad(state, t, udalosti);
 }
 
 function uzavriNoc(state: GameState): void {
@@ -193,8 +222,11 @@ function uzavriNoc(state: GameState): void {
   state.strikesRano = { sklad: 0, letiste: 0 };
 }
 
-/** Jeden krok 0,1 s. Funguje jen ve fázi 'noc'. */
-export function step(state: GameState): void {
+/**
+ * Jeden krok 0,1 s. Funguje jen ve fázi 'noc'. Do nepovinného pole `udalosti` zapíše výstřely a dopady
+ * pro vykreslování. Na průběh hry ani na náhodu pole nemá vliv.
+ */
+export function step(state: GameState, udalosti?: BojovaUdalost[]): void {
   if (state.phase !== 'noc') return;
   if (state.pauzaKroku > 0) {
     state.pauzaKroku -= 1;
@@ -205,11 +237,11 @@ export function step(state: GameState): void {
     state.spawnQueue.length > 0 &&
     (state.spawnQueue[0] as { tick: number }).tick <= state.tick
   )
-    zrod(state, 0);
+    zrod(state, 0, udalosti);
   for (const u of state.units) {
-    if (b.jednotky[u.druh].rezim === 'auto') vystrelJednotky(state, u);
+    if (b.jednotky[u.druh].rezim === 'auto') vystrelJednotky(state, u, udalosti);
   }
-  for (const t of [...state.threats]) posun(state, t);
+  for (const t of [...state.threats]) posun(state, t, udalosti);
   state.tick += 1;
   state.time = casZeTicku(b, state.tick);
   for (const u of state.units) {

@@ -69,7 +69,11 @@
     "patriotMesto": "Der Patriot schützt jetzt {mesto}.",
     "usek": "Abschnitt {n}",
     "vyberJednotku": "Wähle zuerst eine Einheit.",
-    "zasobyPomoc": "Mittlere Reichweite: {stredni}, Patriot: {patriot}. Diese Raketen kommen nur als Hilfe."
+    "zasobyPomoc": "Mittlere Reichweite: {stredni}, Patriot: {patriot}. Diese Raketen kommen nur als Hilfe.",
+    "dosah": "Reichweite",
+    "sance": "Trefferchance",
+    "vyber": "Wähle eine Einheit, um zu sehen, was sie kann.",
+    "bezMunice": "Die Abfangdrohnen-Teams haben keine Munition. Ohne sie können sie nicht schießen."
   },
   "noc": {
     "pauza": "Pause",
@@ -94,7 +98,10 @@
     "stihacka": "Jäger",
     "patriot1": "Patriot ×1",
     "patriot2": "Patriot ×2",
-    "povolitPalbu": "Feuer freigeben"
+    "povolitPalbu": "Feuer freigeben",
+    "zneskodneno": "Abgewehrt",
+    "proslo": "Durchgekommen",
+    "rychlost": "Spielgeschwindigkeit"
   },
   "rano": {
     "nadpis": "Morgen nach der {noc}. Nacht",
@@ -142,7 +149,7 @@
   "odveta": {
     "nadpis": "Vergeltung",
     "text": "Dir bleiben {rozpocet}. Wähle ein Ziel.",
-    "sklad": "Treibstofflager getroffen. Die Front bekommt weniger Diesel.",
+    "sklad": "Drohnenlager getroffen. Ein Teil der Drohnen wird nicht mehr starten.",
     "letiste": "Flugplatz getroffen. Die Bomber starten von dort eine Zeit lang nicht.",
     "rafinerie": "Die Raffinerie brennt. In der Ukraine nennt man das Langstrecken-Sanktionen.",
     "dal": "Weiter",
@@ -268,5 +275,13 @@
     "limit-uderu": "Dieser Schlag lässt sich nicht wiederholen.",
     "posledni-rano": "Nach der letzten Nacht ergibt ein Schlag keinen Sinn mehr.",
     "neplatny-uder": "Ungültiges Schlagziel."
+  },
+  "role": {
+    "mobilni": "Maschinengewehre auf Fahrzeugen. Munition geht nie aus, sie treffen aber seltener. Nachts kannst du sie verlegen.",
+    "zachytne": "Billige Abwehr gegen Propellerdrohnen. Jeder Schuss kostet Vorrat, den du kaufst.",
+    "protidronove": "Teurer, reichen aber auch gegen Drohnen mit Strahlantrieb.",
+    "reb": "Zerstört nicht, sondern stört das Signal. Versucht es bei jedem Ziel einmal und erkennt Täuschziele.",
+    "stredni": "Stark und selten. Die Raketen kann man nicht kaufen, nur bekommen.",
+    "patriot": "Die einzige Abwehr gegen ballistische Raketen. Schießt nur auf deinen Befehl."
   }
 }
