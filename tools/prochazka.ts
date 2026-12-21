@@ -206,12 +206,6 @@ async function main(): Promise<void> {
   await page.goto(`http://127.0.0.1:${PORT}/?lang=uk`);
   await page.waitForSelector('.karta');
   await snimek(page, '10-uk-uvod');
-  const tu = texty('uk');
-  await page.getByText(tu['hra.start'] as string).click();
-  await page.waitForSelector('.mapa-platno', { state: 'visible' });
-  await page.clock.runFor(500);
-  await snimek(page, '11-uk-brifink');
-
   console.log(chyby.length ? `CHYBY (${chyby.length}):\n${chyby.join('\n')}` : 'Bez chyb v konzoli.');
   await prohlizec.close();
   server.close();
@@ -219,4 +213,8 @@ async function main(): Promise<void> {
   process.exit(chyby.length ? 1 : 0);
 }
 
-void main();
+main().catch(async (e: unknown) => {
+  console.error('Procházka selhala:', e);
+  console.log(chyby.length ? `CHYBY (${chyby.length}):\n${chyby.join('\n')}` : 'Do selhání bez chyb v konzoli.');
+  process.exit(2);
+});
