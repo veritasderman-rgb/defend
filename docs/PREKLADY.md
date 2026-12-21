@@ -46,4 +46,8 @@ Překlad dělal model, žádný jazyk nebyl zkontrolován rodilým mluvčím. N�
 ## Obecně
 
 - Zkratka „REB" je přeložena jako „guerre électronique", „EW", „EloKa", „guerra elettronica", „РЕБ". Ověřit, že hráč pozná jednotku z ikony i bez znalosti zkratky.
-- Gramatické číslo u proměnných ({mrtvi}, {balicku}, {rozdil}) je řešeno obecným zněním. Pro přesnou plurálovou shodu je potřeba `Intl.PluralRules` v kódu.
+- Věty s počtem (oběti, zranění, balíčky pomoci, zbývající pauzy a stíhačky) jsou rozdělené na množné tvary `klíč_one/few/many/other` a kód vybírá tvar přes `Intl.PluralRules`. Čeština má one/few/other, ukrajinština one/few/many/other, ostatní jazyky one/other. Test hlídá, že každý soubor má všechny potřebné tvary. Rodilí mluvčí ať zkontrolují hlavně ukrajinské tvary `rano.obeti_*`, `rano.zranenych_*`, `sbirka.zaverPomoc_*` a `sbirka.zaverRozdil_*`.
+
+## Ukrajinština: změna závěrečného nadpisu
+
+- `sbirka.zaverNadpis`: původní znění začínalo slovem „Там". Nově zní „Це була гра. Реальність повторюється щоночі." Důvod: bez „Там" nadpis neodkazuje na konkrétní místo a nezní jako přenesení hry do reality. Rodilý mluvčí ať potvrdí, že věta zní přirozeně a respektuje oběti (žádná lehkost, žádný patos).

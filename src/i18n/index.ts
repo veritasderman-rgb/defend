@@ -45,7 +45,7 @@ function ulozenyJazyk(): string | null {
 
 /** Jazyk podle adresy, uložené volby a prohlížeče. */
 export function urciJazyk(): Jazyk {
-  let parametr: string | null = null;
+  let parametr: string | null;
   try {
     parametr = new URLSearchParams(location.search).get('lang');
   } catch {

@@ -2,15 +2,23 @@ name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # TODO(bezpečnost): připnout akce na hash commitu (gh api repos/actions/checkout/git/ref/tags/v4).
+      # V prostředí, kde vznikla tato změna, GitHub API pro cizí repozitáře nebylo dostupné, zůstaly tagy.
+      # Dependabot (github-actions) tagy hlídá a navrhuje aktualizace.
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=high
