@@ -1,6 +1,7 @@
 // Instancovaný model: jeden stroj vykreslený mnohokrát najednou.
 
 import {
+  type BufferGeometry,
   Color,
   Euler,
   InstancedMesh,
@@ -33,6 +34,12 @@ export class Kusy {
     this.sit.frustumCulled = false;
     this.sit.setColorAt(0, c.setHex(0xffffff));
     this.sit.count = 0;
+  }
+
+  /** Vymění hrubý model za detailní. */
+  vymen(geometrie: BufferGeometry, material: Material[]): void {
+    this.sit.geometry = geometrie;
+    this.sit.material = material;
   }
 
   zacni(): void {

@@ -29,7 +29,14 @@ import {
 import type { DruhHrozby, DruhJednotky, DruhUderu } from '../../sim';
 
 export type DruhModelu =
-  DruhHrozby | DruhJednotky | 'zachytnyDron' | 'raketa' | 'fp1' | `cil-${DruhUderu}` | 'energie';
+  | DruhHrozby
+  | DruhJednotky
+  | 'zachytnyDron'
+  | 'raketa'
+  | 'kulomet'
+  | 'fp1'
+  | `cil-${DruhUderu}`
+  | 'energie';
 
 interface Dil {
   geo: BufferGeometry;
@@ -39,7 +46,7 @@ interface Dil {
   svit: number;
 }
 
-interface Vrtule {
+export interface Vrtule {
   listy: number;
   r: number;
   misto: [number, number, number];
@@ -215,7 +222,7 @@ export class Stavba {
   }
 }
 
-function postavVrtuli(v: Vrtule): Group {
+export function postavVrtuli(v: Vrtule): Group {
   const g = new Group();
   const { r } = v;
   const mat = new MeshStandardMaterial({ color: 0x15171c, roughness: 0.5 });
@@ -904,6 +911,16 @@ function raketa(s: Stavba): void {
   s.trubka(0.12, 0.12, 0.05, 0xffc070, [0, 0, -2.42], { svit: 3 });
 }
 
+/** Dvojkulomet z pohledu střelce. */
+function kulomet(s: Stavba): void {
+  for (const x of [-0.17, 0.17]) {
+    s.trubka(0.02, 0.026, 1.5, 0x59636f, [x, 0, 1.35], LESK);
+    s.trubka(0.042, 0.042, 0.55, 0x4c5662, [x, 0, 0.95], LESK, 28);
+    s.kvadr(0.1, 0.13, 0.5, 0x4a535e, [x, -0.02, 0.5]);
+  }
+  s.kvadr(0.5, 0.035, 0.22, 0x434d39, [0, -0.08, 0.62]);
+}
+
 // ---------- stavby ----------
 
 function sklad(s: Stavba): void {
@@ -1050,6 +1067,7 @@ const STAVITELE: Record<DruhModelu, (s: Stavba) => void> = {
   zachytnyDron: (s) => zachytnyDron(s),
   raketa,
   fp1,
+  kulomet,
   'cil-sklad': sklad,
   'cil-letiste': letiste,
   'cil-rafinerie': rafinerie,
