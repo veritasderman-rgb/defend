@@ -3,6 +3,7 @@
 import { DRUHY_HROZEB } from './balance';
 import { michej, nahodne, nahodneCele } from './rng';
 import type {
+  Balance,
   BriefingData,
   DruhCile,
   DruhHrozby,
@@ -69,20 +70,34 @@ export function novaStatistika(noc: number, koridoru: number, rozpocet: number):
   };
 }
 
+/**
+ * Podíl cílů pro každý koridor: hlavní směry dostanou dohromady `hlavniPodil`
+ * rozdělený podle vah, ostatní zbytek rozdělený podle vah.
+ */
+export function podilyKoridoru(b: Balance, hlavni: Koridor[]): number[] {
+  const vahy = b.mapa.koridory.map((k) => k.vaha);
+  let sumH = 0;
+  let sumO = 0;
+  vahy.forEach((w, k) => {
+    if (hlavni.includes(k)) sumH += w;
+    else sumO += w;
+  });
+  return vahy.map((w, k) =>
+    hlavni.includes(k)
+      ? (b.koridory.hlavniPodil * w) / sumH
+      : ((1 - b.koridory.hlavniPodil) * w) / sumO,
+  );
+}
+
 function vyberKoridor(state: GameState): Koridor {
-  const b = state.balance;
-  const n = b.mapa.koridory.length;
-  const hlavni = state.plan.hlavni;
-  const pocetHlavnich = hlavni.length;
-  const wHlavni = b.koridory.hlavniPodil / pocetHlavnich;
-  const wOstatni = (1 - b.koridory.hlavniPodil) / (n - pocetHlavnich);
+  const podily = podilyKoridoru(state.balance, state.plan.hlavni);
   const r = nahodne(state);
   let kum = 0;
-  for (let k = 0; k < n; k++) {
-    kum += hlavni.includes(k) ? wHlavni : wOstatni;
+  for (let k = 0; k < podily.length; k++) {
+    kum += podily[k] as number;
     if (r < kum) return k;
   }
-  return n - 1;
+  return podily.length - 1;
 }
 
 /** Vygeneruje frontu zrodů noci. Používá náhodu ze stavu. */
@@ -143,12 +158,27 @@ export function vytvorFronuZrodu(state: GameState): Spawn[] {
     .map((x) => x.s);
 }
 
+/** Hlavní směry noci: vážený los bez vracení podle vah koridorů. */
 function vyberHlavniSmery(state: GameState): Koridor[] {
-  const n = state.balance.mapa.koridory.length;
-  const pocet = state.balance.koridory.pocetHlavnichSmeru;
-  const vsechny = Array.from({ length: n }, (_, i) => i);
-  michej(state, vsechny);
-  return vsechny.slice(0, pocet).sort((a, c) => a - c);
+  const vahy = state.balance.mapa.koridory.map((k) => k.vaha);
+  const zbyva = vahy.map((_, i) => i);
+  const vybrane: Koridor[] = [];
+  for (let i = 0; i < state.balance.koridory.pocetHlavnichSmeru; i++) {
+    const soucet = zbyva.reduce((a, k) => a + (vahy[k] as number), 0);
+    const r = nahodne(state) * soucet;
+    let kum = 0;
+    let idx = zbyva.length - 1;
+    for (let j = 0; j < zbyva.length; j++) {
+      kum += vahy[zbyva[j] as number] as number;
+      if (r < kum) {
+        idx = j;
+        break;
+      }
+    }
+    vybrane.push(zbyva[idx] as number);
+    zbyva.splice(idx, 1);
+  }
+  return vybrane.sort((a, c) => a - c);
 }
 
 /** Vybere hlavní směry noci a sestaví odhad rozvědky. Volá se při vstupu do brífinku. */

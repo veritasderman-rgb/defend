@@ -33,6 +33,8 @@ export function overBalance(b: Balance): string[] {
   if (b.scenare.length !== noci) chyby.push('počet scénářů neodpovídá počtu noci');
   if (b.cile.pomerObytnaPodleNoci.length !== noci) chyby.push('pomerObytnaPodleNoci');
   if (b.mapa.koridory.length !== 6) chyby.push('koridorů musí být 6');
+  if (Math.abs(b.mapa.koridory.reduce((a, k) => a + k.vaha, 0) - 1) > 1e-9)
+    chyby.push('váhy koridorů nedávají 1');
   const soucetPodilu = b.vlny.podily.reduce((a, c) => a + c, 0);
   if (Math.abs(soucetPodilu - 1) > 1e-9) chyby.push('podíly vln nedávají 1');
   if (b.vlny.delka * b.vlny.podily.length !== b.casovani.delkaNoci) chyby.push('vlny nevyplní noc');

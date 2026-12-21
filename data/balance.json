@@ -32,38 +32,44 @@
       {
         "id": "sever",
         "nazev": "Sever",
-        "odkud": "Brjanská oblast",
-        "mesto": "Kyjev"
+        "odkud": "Brjanská a Smolenská oblast (Šatalovo)",
+        "mesto": "Kyjev",
+        "vaha": 0.15
       },
       {
         "id": "severovychod",
         "nazev": "Severovýchod",
-        "odkud": "Kurská a Belgorodská oblast",
-        "mesto": "Charkov"
+        "odkud": "Orelská a Kurská oblast",
+        "mesto": "Charkov",
+        "vaha": 0.25
       },
       {
         "id": "vychod",
         "nazev": "Východ",
-        "odkud": "Voroněžská a Rostovská oblast",
-        "mesto": "Dnipro"
+        "odkud": "Rostovská oblast (Millerovo)",
+        "mesto": "Dnipro",
+        "vaha": 0.25
       },
       {
         "id": "jihovychod",
         "nazev": "Jihovýchod",
-        "odkud": "okupovaný jih",
-        "mesto": "Záporoží"
+        "odkud": "okupovaná Doněcká oblast a Primorsko-Achtarsk",
+        "mesto": "Záporoží",
+        "vaha": 0.1
       },
       {
         "id": "jih",
         "nazev": "Jih",
-        "odkud": "Černé moře",
-        "mesto": "Oděsa"
+        "odkud": "Krym (Hvardijske, Čauda) přes Černé moře",
+        "mesto": "Oděsa",
+        "vaha": 0.2
       },
       {
         "id": "zapadni",
         "nazev": "Západní obchvat",
-        "odkud": "průlet středem země",
-        "mesto": "Lvov"
+        "odkud": "dlouhý průlet ze severu nebo z jihu",
+        "mesto": "Lvov",
+        "vaha": 0.05
       }
     ]
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { step, pocetKusuNoci } from '../index';
+import { step, pocetKusuNoci, podilyKoridoru } from '../index';
 import type { DruhHrozby } from '../types';
 import {
   B,
@@ -113,6 +113,38 @@ describe('vlny a rozdělení cílů', () => {
     }
     expect(hlavni / celkem).toBeGreaterThan(0.57);
     expect(hlavni / celkem).toBeLessThan(0.63);
+  });
+
+  it('váhy koridorů dávají 15 / 25 / 25 / 10 / 20 / 5 % a podíly vždy dávají 1', () => {
+    expect(B.mapa.koridory.map((k) => k.vaha)).toEqual([0.15, 0.25, 0.25, 0.1, 0.2, 0.05]);
+    for (const hlavni of [
+      [0, 1],
+      [2, 5],
+      [3, 4],
+    ]) {
+      const p = podilyKoridoru(B, hlavni);
+      expect(p.reduce((a, c) => a + c, 0)).toBeCloseTo(1, 12);
+      expect(hlavni.reduce((a, k) => a + (p[k] as number), 0)).toBeCloseTo(
+        B.koridory.hlavniPodil,
+        12,
+      );
+    }
+    // uvnitř skupiny se dělí podle vah
+    const p = podilyKoridoru(B, [1, 2]);
+    expect(p[1]).toBeCloseTo(p[2] as number, 12);
+    expect((p[0] as number) / (p[4] as number)).toBeCloseTo(0.15 / 0.2, 12);
+  });
+
+  it('hlavní směry se losují podle vah: Severovýchod a Východ častěji než Západ', () => {
+    const cetnost = new Array<number>(6).fill(0);
+    for (let seed = 1; seed <= 600; seed++) {
+      for (const k of novaHra(seed).plan.hlavni) cetnost[k] = (cetnost[k] as number) + 1;
+    }
+    expect(cetnost.reduce((a, c) => a + c, 0)).toBe(1200);
+    expect(cetnost[1]).toBeGreaterThan(cetnost[0] as number);
+    expect(cetnost[2]).toBeGreaterThan(cetnost[3] as number);
+    expect(cetnost[5]).toBeLessThan(cetnost[4] as number);
+    expect(cetnost[5]).toBeLessThan(cetnost[3] as number);
   });
 
   it('poměr obytná / energetika je 50 % a v 5. noci 30 %', () => {

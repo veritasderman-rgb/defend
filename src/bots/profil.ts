@@ -1,8 +1,8 @@
 // Jeden společný „mozek“ robota řízený profilem. Pasivní, průměrný a optimální
 // robot se liší jen profilem: kolik toho dělají, jak rychle a s kolika chybami.
 
-import { briefing, command, visibleThreats } from '../sim';
-import type { Balance, DruhBalicku, DruhUderu, GameState, VisibleThreat } from '../sim';
+import { briefing, command, podilyKoridoru, visibleThreats } from '../sim';
+import type { DruhBalicku, DruhUderu, GameState, VisibleThreat } from '../sim';
 import { nahodne } from '../sim/rng';
 import type { Bot } from './bot';
 
@@ -46,14 +46,6 @@ function nejmensiPodil<T>(pole: T[], klic: (x: T) => number): T | undefined {
   return nej;
 }
 
-/** Vahy koridorů: hlavní směry z odhadu rozvědky dostávají podle balance větší podíl. */
-function vahyKoridoru(b: Balance, hlavni: number[]): number[] {
-  const n = b.mapa.koridory.length;
-  const wH = b.koridory.hlavniPodil / Math.max(1, hlavni.length);
-  const wO = (1 - b.koridory.hlavniPodil) / (n - hlavni.length);
-  return Array.from({ length: n }, (_, k) => (hlavni.includes(k) ? wH : wO));
-}
-
 export function vytvorBota(profil: Profil, seed: number): Bot {
   const rng = { rng: (seed ^ 0x9e3779b9) >>> 0 };
   /** Kdy robot hrozbu poprvé uviděl a kdy na ni smí reagovat. */
@@ -74,7 +66,7 @@ export function vytvorBota(profil: Profil, seed: number): Bot {
   function rozmisti(s: GameState): void {
     const b = s.balance;
     if (profil.rozmisteni === 'vychozi') return;
-    const w = vahyKoridoru(b, briefing(s).hlavniSmery);
+    const w = podilyKoridoru(b, briefing(s).hlavniSmery);
     const pocet = w.map(() => 0);
     const vyberKoridor = (): number => {
       let nej = 0;

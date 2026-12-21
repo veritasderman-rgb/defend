@@ -31,6 +31,8 @@ export interface BalanceKoridor {
   nazev: string;
   odkud: string;
   mesto: string;
+  /** herní váha koridoru při výběru hlavních směrů a rozdělení cílů */
+  vaha: number;
 }
 
 export interface BalanceHrozba {
