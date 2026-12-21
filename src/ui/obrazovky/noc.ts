@@ -2,17 +2,26 @@
 // ovládání v DOM a jeden velký pokyn, co má hráč právě udělat.
 
 import { preklad, t } from '../../i18n';
-import { step, visibleThreats } from '../../sim';
+import { obvyklyUsek, step, visibleThreats } from '../../sim';
 import type { BojovaUdalost, DruhHrozby, DruhJednotky, Unit, VisibleThreat } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
-import { BARVY_HROZEB, css, ikonaHrozby } from '../ikony';
+import { BARVY_HROZEB, css, ikonaHrozby, ikonaJednotky } from '../ikony';
 import type { MapaView } from '../mapa/mapa';
 import type { Ridic, Uklid } from '../ridic';
-import { povolPretahovani } from './pretahovani';
-import { naDostrel, stoji, ukolNoci, ukolStrelce, type Ukol } from '../ukol';
+import {
+  cileStihacek,
+  muzeVzletnout,
+  naDostrel,
+  navrhPresunu,
+  stoji,
+  ukolNoci,
+  ukolStrelce,
+  type Ukol,
+} from '../ukol';
+import { jednaZ, povel } from '../zvuk/hlas';
 import { zvuk, type Zvuk } from '../zvuk/zvuk';
 import { PruhUkolu, nazevHrozby, nazevMesta, tlZvuk } from './spolecne';
-import { Tabulka, cipJednotky } from './tabulka';
+import { MestaNoci } from './mesta';
 
 const DRONY: DruhHrozby[] = ['vrtulovy', 'proudovy', 'navnada'];
 
@@ -97,13 +106,33 @@ export function nocObrazovka(r: Ridic): Uklid {
   const balistika = el('div', { cls: 'baner baner-balisticka skryto', attrs: { role: 'alert' } });
   const panel = el('section', { cls: 'panel-hrozby skryto' });
   const zprava = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
-  const cipy = el('div', { cls: 'cipy' });
-  const tabulka = new Tabulka(s, { naBunku: (k, u) => presunout(k, u) });
+  const pokynMest = el('p', { cls: 'poznamka', text: t('noc.napoveda') });
+  const mesta = new MestaNoci(s, (k) => klepnutiNaMesto(k));
+  // hráč ručně posílá auto: nejdřív odkud, potom kam
+  let presunKrok: 'odkud' | 'kam' | null = null;
+  const rucniPresunTl = tlacitko(
+    t('noc.presunAuto'),
+    () => {
+      if (uvodNoci) return;
+      presunKrok = presunKrok ? null : 'odkud';
+      vybranaJ = null;
+    },
+    'tl-druhotne tl-velke tl-presun-rucne',
+  );
   const pruh = new PruhUkolu();
   // u kulometu: zaměřovač, šipka k cíli a návrat
   const krizek = el('div', { cls: 'zamerovac', attrs: { 'aria-hidden': 'true' } });
   const sipka = el('div', { cls: ['sipka-cile', 'skryto'], attrs: { 'aria-hidden': 'true' } });
   const strelecTl = tlacitko(t('noc.strelec'), () => keKulometu(), 'tl-hlavni tl-strelec');
+  const stihackyTl = tlacitko('', () => vysliStihacky(), 'tl-druhotne tl-stihacky');
+  const stihackyPocet = el('strong');
+  stihackyTl.append(
+    ikonaJednotky('stihacka', 22),
+    el('span', { text: t('kratce.stihacka') }),
+    stihackyPocet,
+  );
+  const posliAutoTl = tlacitko('', () => posliAuto(), ['tl-hlavni', 'tl-posli-auto', 'skryto']);
+  const akceMapy = el('div', { cls: 'akce-mapy' }, strelecTl, stihackyTl, posliAutoTl);
   const jinaTl = tlacitko(t('noc.jinaSkupina'), () => keKulometu(true), 'tl-druhotne');
   const strelecVrstva = el(
     'div',
@@ -118,16 +147,10 @@ export function nocObrazovka(r: Ridic): Uklid {
     ),
   );
   r.nadMapou.append(pruh.koren, pauzaBanner, zprava);
-  r.mapaHost.append(strelecVrstva, strelecTl);
+  r.mapaHost.append(strelecVrstva, akceMapy);
   r.dok.append(balistika, panel);
   r.obsah.append(
-    el(
-      'section',
-      { cls: 'karta karta-ovladani' },
-      el('p', { cls: 'poznamka', text: t('noc.napoveda') }),
-      cipy,
-      tabulka.koren,
-    ),
+    el('section', { cls: 'karta karta-ovladani' }, pokynMest, mesta.koren, rucniPresunTl),
   );
 
   function hlas(text: string): void {
@@ -143,24 +166,88 @@ export function nocObrazovka(r: Ridic): Uklid {
   function presunout(koridor: number, usek: number): void {
     if (uvodNoci) return;
     const u = vybranaMobilni();
-    if (!u) {
-      hlas(t('noc.vyberSkupinu'));
-      return;
-    }
+    if (!u) return;
     const res = r.poslat({ typ: 'presunout', unitId: u.id, koridor, usek });
     if (res.ok) {
       vybranaJ = null;
       zvuk.hraj('potvrzeni');
-      hlas(t('noc.presunZahajen'));
+      povel('vyrazime', 0, { odstup: 2000 });
+      hlas(t('noc.presunZahajen', { mesto: nazevMesta(koridor) }));
     } else hlas(t(`duvody.${res.duvod}`));
-    sestavCipy();
+  }
+
+  /** Jedním klepnutím pošle nejbližší volné auto tam, kde nemá kdo střílet. */
+  function posliAuto(): void {
+    const n = navrhPresunu(s, videne);
+    if (!n) return;
+    vybranaJ = n.unitId;
+    presunout(n.koridor, n.usek);
+  }
+
+  const volneAuto = (k: number): Unit | undefined =>
+    s.units.find((u) => stoji(u) && u.koridor === k);
+
+  /** Řádek města pod mapou: nasvítí nejbližší drony, nebo vybere, odkud a kam pojede auto. */
+  function klepnutiNaMesto(k: number): void {
+    if (uvodNoci) return;
+    if (presunKrok === 'odkud') {
+      const u = volneAuto(k);
+      if (!u) {
+        zvuk.hraj('chyba');
+        hlas(t('noc.zadneAuto', { mesto: nazevMesta(k) }));
+        return;
+      }
+      vybranaJ = u.id;
+      presunKrok = 'kam';
+      zvuk.hraj('vyber');
+      return;
+    }
+    if (vybranaMobilni()) {
+      presunout(k, obvyklyUsek(s, 'mobilni'));
+      presunKrok = null;
+      return;
+    }
+    const cil = videne
+      .filter((h) => h.koridor === k && DRONY.includes(h.druh) && !h.odhalenaNavnada)
+      .sort((x, y) => y.poloha - x.poloha)[0];
+    if (cil) nasvitRucne(cil);
+    mapa?.soustred(k, true);
+  }
+
+  function vysliStihacky(): void {
+    if (uvodNoci) return;
+    if (!muzeVzletnout(s)) {
+      hlas(t(s.stihacka.vzletyZbyva > 0 ? 'duvody.letka-se-pripravuje' : 'duvody.zadne-vzlety'));
+      return;
+    }
+    const cile = cileStihacek(s, videne);
+    if (cile.length === 0) {
+      hlas(t('noc.stihackyBezCile'));
+      return;
+    }
+    const letka = s.units.find((u) => u.druh === 'stihacka');
+    let zasahu = 0;
+    let poslano = 0;
+    for (const h of cile) {
+      const res = r.poslat({ typ: 'stihacka', threatId: h.id });
+      if (!res.ok) break;
+      poslano++;
+      if (res.zneskodneno) zasahu++;
+      ukazVystrel(res, h, letka);
+    }
+    povel('startuji', 1, { odstup: 1500 });
+    hlas(t('noc.stihackyVysledek', { zasahu, poslano }));
+    podpisPanelu = '';
   }
 
   function vysledek(res: ReturnType<Ridic['poslat']>): void {
     if (!res.ok) {
       zvuk.hraj('chyba');
       hlas(t(`duvody.${res.duvod}`));
-    } else hlas(res.zneskodneno === true ? t('noc.zasah') : t('noc.minulo'));
+    } else {
+      hlas(res.zneskodneno === true ? t('noc.zasah') : t('noc.minulo'));
+      povel(res.zneskodneno === true ? 'zasah1' : 'vedle', 1, { odstup: 800 });
+    }
   }
 
   function patriotPro(h: VisibleThreat): Unit | null {
@@ -195,6 +282,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     cekaPatriot = null;
     const res = r.poslat({ typ: 'patriot', unitId: u.id, threatId: h.id, pocet });
     ukazVystrel(res, h, u);
+    if (res.ok) povel('odpalen', 2, { odstup: 800 });
     vysledek(res);
     podpisPanelu = '';
   }
@@ -343,30 +431,13 @@ export function nocObrazovka(r: Ridic): Uklid {
     }
   }
 
-  function sestavCipy(): void {
-    vyprazdni(cipy);
-    for (const u of s.units) {
-      if (u.druh !== 'mobilni') continue;
-      const c = cipJednotky(u, u.id === vybranaJ, () => {
-        if (uvodNoci) return;
-        vybranaJ = vybranaJ === u.id ? null : u.id;
-        sestavCipy();
-      });
-      povolPretahovani(c, u.druh, (x, y) => {
-        const bunka = document.elementFromPoint(x, y)?.closest('[data-k]') as HTMLElement | null;
-        vybranaJ = u.id;
-        if (bunka) presunout(Number(bunka.dataset['k']), Number(bunka.dataset['u']));
-        else {
-          const hit = mapa?.hitUsek(x, y);
-          if (hit) presunout(hit.koridor, hit.usek);
-        }
-      });
-      cipy.appendChild(c);
-    }
-  }
-  sestavCipy();
-
   // ---------- vysvětlení před první nocí ----------
+  /** Začátek noci: siréna, hudba a rozkaz na pozice. */
+  function vyhlasPoplach(): void {
+    zvuk.hraj('sirena');
+    zvuk.hudba('poplach');
+    povel('poplach', 2, { odstup: 0 });
+  }
   const uvodEl = el('div', {
     cls: ['tutorial', uvodNoci ? '' : 'skryto'],
     attrs: { role: 'dialog', 'aria-modal': 'false' },
@@ -383,6 +454,7 @@ export function nocObrazovka(r: Ridic): Uklid {
         bod('bod2'),
         bod('bod3', { s: b.hrozby.balisticka.casPruletu }),
         bod('bod4'),
+        bod('bod5'),
       ),
       tlacitko(
         t('tutorial.hotovo'),
@@ -390,13 +462,13 @@ export function nocObrazovka(r: Ridic): Uklid {
           uvodNoci = false;
           r.tutorialHotovo = true;
           uvodEl.remove();
-          zvuk.hraj('sirena');
+          vyhlasPoplach();
         },
         'tl-hlavni tl-velke',
       ),
     );
     r.dok.appendChild(uvodEl);
-  } else zvuk.hraj('sirena');
+  } else vyhlasPoplach();
 
   // ---------- u kulometu ----------
   /** Skupina, u které se právě něco děje. `jina` přeskočí tu současnou. */
@@ -428,6 +500,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     strelecVrstva.classList.remove('skryto');
     strelecTl.classList.add('skryto');
     r.okno.classList.add('u-kulometu');
+    window.scrollTo(0, 0);
     zvuk.hraj('potvrzeni');
     hlas(nazevMesta(u.koridor as number));
   }
@@ -442,7 +515,20 @@ export function nocObrazovka(r: Ridic): Uklid {
     strelecVrstva.classList.add('skryto');
     strelecTl.classList.remove('skryto');
     r.okno.classList.remove('u-kulometu');
-    sestavCipy();
+  }
+
+  /** Hráč ukázal na drony: světlomet, zvuk a zpráva, jestli na ně kulomety dosáhnou. */
+  function nasvitRucne(cil: VisibleThreat): void {
+    vybranaH = cil.id;
+    cekaPatriot = null;
+    podpisPanelu = '';
+    if (!DRONY.includes(cil.druh) || !nasvit(cil.id)) {
+      zvuk.hraj('vyber');
+      return;
+    }
+    zvuk.hraj('svetlomet', { pan: mapa?.panorama(cil.koridor, cil.poloha) ?? 0 });
+    const dosah = s.units.some((u) => stoji(u) && u.koridor === cil.koridor && u.usek === cil.usek);
+    hlas(t(dosah ? 'noc.nasviceno' : 'noc.nasvicenoDaleko'));
   }
 
   function nasvit(id: number): boolean {
@@ -461,9 +547,17 @@ export function nocObrazovka(r: Ridic): Uklid {
     patriot: 'patriot',
   };
   const bezProudu = new Set<number>();
+  const dosla = new Set<string>();
+  let sestrelu = 0;
   function ozvuc(nove: BojovaUdalost[]): void {
     for (const u of nove) {
-      if (u.typ !== 'vystrel') continue;
+      if (u.typ === 'dopad') {
+        povel('prosel', 1, { odstup: 9000, mesto: u.koridor });
+        continue;
+      }
+      // hlášení o zásahu jen občas, ať se velitel neopakuje
+      if (u.zasah && u.druhJednotky !== 'patriot' && u.druhJednotky !== 'stihacka')
+        if (++sestrelu % 3 === 1) povel(jednaZ('zasah1', 'zasah2', 'zasah3'), 0, { odstup: 4000 });
       zvuk.hraj(ZVUK_JEDNOTKY[u.druhJednotky], {
         pan: strelec ? 0 : (mapa?.panorama(u.koridor, u.poloha) ?? 0),
         sila: u.druhJednotky === 'mobilni' ? 0.7 : 1,
@@ -472,8 +566,18 @@ export function nocObrazovka(r: Ridic): Uklid {
     for (const c of s.targets) {
       if (c.druh !== 'energeticky') continue;
       const tma = c.hp < b.konce.odolnostMin;
-      if (tma && !bezProudu.has(c.koridor) && s.tick > 5) zvuk.hraj('vypadek');
+      if (tma && !bezProudu.has(c.koridor) && s.tick > 5) {
+        zvuk.hraj('vypadek');
+        povel('bezproudu', 1, { mesto: c.koridor });
+      }
       if (tma) bezProudu.add(c.koridor);
+    }
+    for (const k of ['zachytne', 'protidronove', 'stredni', 'patriot'] as const) {
+      if (s.stock[k] >= 1) dosla.delete(k);
+      else if (!dosla.has(k)) {
+        dosla.add(k);
+        if (s.tick > 5) povel('dosla', 1);
+      }
     }
     if (videne.some((h) => h.druh === 'balisticka')) zvuk.hraj('poplach');
     const nej = videne.reduce<VisibleThreat | null>(
@@ -506,6 +610,12 @@ export function nocObrazovka(r: Ridic): Uklid {
     zasobaNode['stredni']!.textContent = pr.cislo(s.stock.stredni);
     zasobaNode['patriot']!.textContent = pr.cislo(s.stock.patriot);
     vzlety.textContent = t('noc.stihackyZbyva', { n: s.stihacka.vzletyZbyva });
+    stihackyPocet.textContent = `×${pr.cislo(s.stihacka.vzletyZbyva)}`;
+    stihackyTl.setAttribute(
+      'aria-label',
+      `${t('noc.vysliStihacky')}. ${t('noc.stihackyZbyva', { n: s.stihacka.vzletyZbyva })}`,
+    );
+    stihackyTl.setAttribute('aria-disabled', String(!muzeVzletnout(s)));
     pauzaPopis.textContent = `${t('noc.pauza')} · ${pr.cislo(s.pausesLeft)}`;
     pauzaTl.setAttribute('aria-label', t('noc.pauzZbyva', { n: s.pausesLeft }));
     zneskodneno.textContent = pr.cislo(s.nightStats.kusuZneskodneno);
@@ -570,6 +680,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     }
     if (s.phase !== 'noc') {
       zruseno = true;
+      zvuk.hudba(null);
       zvuk.hraj('konecPoplachu');
       r.poFazi();
       return;
@@ -579,12 +690,32 @@ export function nocObrazovka(r: Ridic): Uklid {
     aktualizujHud();
     obnovPanel();
     obnovBalistiku();
-    tabulka.aktualizuj(vybranaMobilni(), videne);
+    if (presunKrok === 'kam' && !vybranaMobilni()) presunKrok = null;
+    mesta.aktualizuj(
+      videne,
+      presunKrok === 'odkud'
+        ? (k) => volneAuto(k) !== undefined
+        : vybranaMobilni()
+          ? () => true
+          : null,
+    );
+    const pokyn = t(
+      presunKrok === 'odkud'
+        ? 'ukol.odkudPresun'
+        : vybranaMobilni()
+          ? 'ukol.kamPresun'
+          : 'noc.napoveda',
+    );
+    if (pokynMest.textContent !== pokyn) pokynMest.textContent = pokyn;
+    pokynMest.classList.toggle('upozorneni', presunKrok !== null || vybranaMobilni() !== null);
+    rucniPresunTl.textContent = t(presunKrok ? 'noc.zrusit' : 'noc.presunAuto');
     const nove = udalosti;
     udalosti = [];
     ozvuc(nove);
     const u = strelec ? s.units.find((x) => x.id === strelec) : null;
-    let ukol = ukolNoci(s, videne, { vybranaJednotka: vybranaJ, vybranaHrozba: vybranaH });
+    let ukol = ukolNoci(s, videne, { vybranaJednotka: vybranaJ });
+    if (presunKrok === 'odkud' && ukol.uroven !== 'poplach')
+      ukol = { klic: 'odkudPresun', koridor: null, uroven: 'akce', ukazatel: null };
     if (u && mapa) ukol = snimekStrelce(u, mapa, nove, cas, ukol);
     else if (mapa) {
       if (strelec) zpetNaMapu();
@@ -593,7 +724,7 @@ export function nocObrazovka(r: Ridic): Uklid {
       const poplach = ukol.uroven === 'poplach';
       const svitim = videne.find((h) => h.nasviceno);
       const blizko =
-        ukol.klic === 'nasvit' || ukol.klic === 'stihacka' || poplach
+        ukol.klic === 'nasvit' || ukol.klic === 'stihacka' || ukol.klic === 'presun' || poplach
           ? ukol.koridor
           : ukol.klic === 'strili'
             ? (svitim?.koridor ?? null)
@@ -611,7 +742,15 @@ export function nocObrazovka(r: Ridic): Uklid {
       });
     }
     if (!uvodNoci) pruh.ukaz(ukol, true);
-    panel.classList.toggle('zv-stihacka', ukol.prvek === 'stihacka');
+    stihackyTl.classList.toggle('pulzuje', ukol.prvek === 'stihacka');
+    stihackyTl.classList.toggle('tl-hlavni', ukol.prvek === 'stihacka');
+    const posli = ukol.klic === 'presun' && ukol.koridor !== null;
+    posliAutoTl.classList.toggle('skryto', !posli);
+    if (posli) {
+      const popis = t('noc.posliAuto', { mesto: nazevMesta(ukol.koridor as number) });
+      if (posliAutoTl.textContent !== popis) posliAutoTl.textContent = popis;
+      posliAutoTl.classList.add('pulzuje');
+    }
     jinaTl.classList.toggle('pulzuje', ukol.prvek === 'jina');
     strelecTl.classList.toggle('pulzuje', !strelec && ukol.klic === 'nasvit');
     raf = requestAnimationFrame(snimek);
@@ -648,19 +787,10 @@ export function nocObrazovka(r: Ridic): Uklid {
         naDostrel(s, videne).map((x) => x.id),
       );
       if (h !== null) {
-        vybranaH = h;
-        vybranaJ = null;
-        cekaPatriot = null;
-        podpisPanelu = '';
         const cil = videne.find((x) => x.id === h);
-        if (cil && DRONY.includes(cil.druh) && nasvit(h)) {
-          zvuk.hraj('svetlomet', { pan: m.panorama(cil.koridor, cil.poloha) });
-          const dosah = s.units.some(
-            (u) => stoji(u) && u.koridor === cil.koridor && u.usek === cil.usek,
-          );
-          hlas(t(dosah ? 'noc.nasviceno' : 'noc.nasvicenoDaleko'));
-        } else zvuk.hraj('vyber');
-        sestavCipy();
+        vybranaJ = null;
+        presunKrok = null;
+        if (cil) nasvitRucne(cil);
         return true;
       }
       const j = s.units.find((u) => u.id === m.hitJednotka(cx, cy));
@@ -668,13 +798,17 @@ export function nocObrazovka(r: Ridic): Uklid {
         vybranaJ = j.id;
         vybranaH = null;
         zvuk.hraj('vyber');
-        sestavCipy();
         return true;
       }
-      const hit = m.hitUsek(cx, cy);
-      if (hit && vybranaMobilni()) {
-        presunout(hit.koridor, hit.usek);
-        return true;
+      if (vybranaMobilni()) {
+        const k = m.mestoPod(cx, cy);
+        const hit = k === null ? m.hitUsek(cx, cy) : null;
+        if (k !== null) presunout(k, obvyklyUsek(s, 'mobilni'));
+        else if (hit) presunout(hit.koridor, hit.usek);
+        if (k !== null || hit) {
+          presunKrok = null;
+          return true;
+        }
       }
       vybranaH = null;
       return false;
@@ -687,7 +821,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     cancelAnimationFrame(raf);
     document.removeEventListener('keydown', klavesa);
     strelecVrstva.remove();
-    strelecTl.remove();
+    akceMapy.remove();
     if (mapa) {
       mapa.naEfekt = null;
       mapa.zem.naEfekt = null;

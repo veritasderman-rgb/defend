@@ -3,9 +3,9 @@ import { ROBOTI } from '../../bots/roboti';
 import { command, createGame, step, visibleThreats, vychoziBalance as b } from '../../sim';
 import type { DruhHrozby, VisibleThreat } from '../../sim';
 import cs from '../../../texty/cs.json';
-import { ukolNoci, ukolRozmisteni, ukolStrelce } from '../ukol';
+import { cileStihacek, ukolNoci, ukolRozmisteni, ukolStrelce } from '../ukol';
 
-const PRAZDNY = { vybranaJednotka: null, vybranaHrozba: null };
+const PRAZDNY = { vybranaJednotka: null };
 
 function hrozba(druh: DruhHrozby, koridor: number, poloha: number, id = 1): VisibleThreat {
   return {
@@ -58,7 +58,7 @@ describe('pokyn pro hráče', () => {
     const h = [hrozba('vrtulovy', 5, 0.3)];
     const u = ukolNoci(s, h, PRAZDNY);
     expect(u).toMatchObject({ klic: 'presun', koridor: 5 });
-    expect(ukolNoci(s, h, { ...PRAZDNY, vybranaJednotka: auto.id }).ukazatel).toMatchObject({
+    expect(ukolNoci(s, h, { vybranaJednotka: auto.id }).ukazatel).toMatchObject({
       typ: 'usek',
       koridor: 5,
     });
@@ -67,10 +67,33 @@ describe('pokyn pro hráče', () => {
   it('před nocí nejdřív nákup, pak start', () => {
     const s = createGame(1, b);
     command(s, { typ: 'dokoncitBrifink' });
-    expect(ukolRozmisteni(s, null).prvek).toBe('nakup');
+    expect(ukolRozmisteni(s).prvek).toBe('nakup');
     command(s, { typ: 'koupit', druh: 'zachytne', pocetZasahu: 5 });
-    expect(ukolRozmisteni(s, null).prvek).toBe('start');
-    expect(ukolRozmisteni(s, 'mobilni-1').klic).toBe('umisti');
+    expect(ukolRozmisteni(s).prvek).toBe('start');
+    command(s, { typ: 'stahnout', unitId: 'mobilni-1' });
+    expect(ukolRozmisteni(s).klic).toBe('zaloha');
+  });
+
+  it('stíhačky pošle na řízenou střelu, pak na drony nejblíž u města, balistiku vynechá', () => {
+    const s = noc();
+    const h = [
+      hrozba('vrtulovy', 0, 1, 1),
+      hrozba('balisticka', 0, 3, 2),
+      hrozba('plocha', 1, 0.5, 3),
+      hrozba('vrtulovy', 2, 3.1, 4),
+      { ...hrozba('vrtulovy', 2, 3.5, 5), odhalenaNavnada: true },
+      hrozba('vrtulovy', 3, 0.2, 6),
+    ];
+    expect(cileStihacek(s, h).map((x) => x.id)).toEqual([3, 4, 1]);
+    expect(ukolNoci(s, [h[2]!], PRAZDNY)).toMatchObject({ klic: 'stihacka', prvek: 'stihacka' });
+  });
+
+  it('když je dronů u měst moc, poradí stíhačky, dokud mají vzlet', () => {
+    const s = noc();
+    const h = [1, 2, 3].map((id) => hrozba('vrtulovy', id, 2.5, id));
+    expect(ukolNoci(s, h, PRAZDNY).klic).toBe('stihackyPomoc');
+    s.stihacka.vzletyZbyva = 0;
+    expect(ukolNoci(s, h, PRAZDNY).klic).not.toBe('stihackyPomoc');
   });
 
   it('v celé hře vždy existuje pokyn s textem a cíl ukazatele je na mapě', () => {

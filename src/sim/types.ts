@@ -315,6 +315,7 @@ export type Command =
   | { typ: 'dokoncitBrifink' }
   | { typ: 'koupit'; druh: DruhNakupu; pocetZasahu: number }
   | { typ: 'rozmistit'; unitId: string; koridor: Koridor; usek: number }
+  | { typ: 'stahnout'; unitId: string }
   | { typ: 'zacitNoc' }
   | { typ: 'presunout'; unitId: string; koridor: Koridor; usek: number }
   | { typ: 'stihacka'; threatId: number }

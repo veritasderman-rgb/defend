@@ -281,6 +281,15 @@ export function command(state: GameState, cmd: Command): CommandResult {
       u.usek = u.druh === 'patriot' ? b.mapa.pocetUseku - 1 : cmd.usek;
       return OK;
     }
+    case 'stahnout': {
+      if (!vFazi(state, 'rozmisteni')) return odmitni('spatna-faze');
+      const u = najdiJednotku(state, cmd.unitId);
+      if (!u) return odmitni('neznama-jednotka');
+      if (u.druh === 'stihacka') return odmitni('nelze-rozmistit');
+      if (u.koridor === null) return odmitni('nerozmistena');
+      u.koridor = null;
+      return OK;
+    }
     case 'zacitNoc':
       return zacitNoc(state);
     case 'presunout': {

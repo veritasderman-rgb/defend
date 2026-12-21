@@ -19,7 +19,7 @@ Základní rozhodnutí: **hra je jen statické soubory.** Žádný server, žád
 ## Pravidla pro kód
 
 1. **Žádný serverový kód v první verzi.** Žebříček se nestaví. Je to jediná část, která by potřebovala databázi a přijímala data od cizích lidí.
-2. **Žádné zdroje z cizích domén.** Písma, knihovny i obrázky jsou v repu. Zvuky vznikají kódem a mluvené pokyny čte jen hlas nainstalovaný v zařízení (`localService`), text se nikam neposílá.
+2. **Žádné zdroje z cizích domén.** Písma, knihovny i obrázky jsou v repu. Hlášky, hudba a zvuky jsou soubory v repu (vyrobené v ElevenLabs předem), hra za běhu žádnou cizí službu nevolá.
 3. **CSP bez `unsafe-inline` a `unsafe-eval`** (`public/_headers`). Soubor `_headers` čte jen Cloudflare, Vercel ho ignoruje. Stejné hlavičky proto drží i `vercel.json` a shodu hlídá test. Three.js je nepotřebuje. Navíc platí Trusted Types (`require-trusted-types-for 'script'; trusted-types 'none'`): prohlížeč, který je umí, odmítne vložit HTML z řetězce, i kdyby se to do kódu dostalo. Žádná cizí doména není povolená. Kdyby se zapínalo měření Cloudflare, musí se jeho doména přidat vědomě a ve vlastním pull requestu. Styly jen v souborech CSS, žádné atributy `style` skládané z dat.
 4. **Text do stránky jen přes `textContent`.** Překlady ani hodnoty z adresy se nikdy nevkládají jako HTML.
 5. **Uložená hra je nedůvěryhodný vstup.** Po načtení z `localStorage` se ověří tvar a rozsahy, při chybě se zahodí. Nastavení zvuku se čte jen jako zapnuto, nebo vypnuto. Parametr `?lang=` se porovná se seznamem šesti jazyků.

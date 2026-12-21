@@ -23,4 +23,19 @@ Reliéf, řeky, světla měst a záře na mapě kreslí kód v `src/ui/svet/tere
 
 ## Modely a zvuky
 
-Modely v `src/ui/svet/modely.ts` a `ukazky/3d` jsou napsané kódem podle veřejně známých celkových rozměrů. Detailní verze v `src/ui/svet/blender/` vznikly z týchž dílů skriptem v Blenderu. Žádná cizí fotka, model ani textura v nich není. Zvuky skládá kód za běhu, žádná cizí nahrávka se nepoužívá.
+Modely v `src/ui/svet/modely.ts` a `ukazky/3d` jsou napsané kódem podle veřejně známých celkových rozměrů. Detailní verze v `src/ui/svet/blender/` vznikly z týchž dílů skriptem v Blenderu. Žádná cizí fotka, model ani textura v nich není. Krátké zvuky skládá kód za běhu.
+
+## Hlasy, hudba a velké zvuky
+
+Soubory v `src/ui/zvuk/nahravky/` vznikly 21. 12. 2026 v ElevenLabs na placeném účtu autora (tarif Creator). Hlasy jsou z veřejné knihovny ElevenLabs:
+
+| Jazyk | Hlas |
+| --- | --- |
+| čeština | Jirka - Deep & Warm Commercial Voice |
+| ukrajinština | Ostap - Grim Monster Hunter |
+| angličtina | Jerry B. - Military Commander |
+| francouzština | Roland Lescalde - Epic Narrator |
+| němčina | Commander Brake |
+| italština | MarcoTrox - Italian Pro Voice Actor |
+
+Hudba (2 smyčky) a zvuky (siréna, klakson, stíhačka, Patriot, výbuch) jsou z téhož nástroje. Podmínky užití pro veřejnou hru se sbírkou má autor ověřit v aktuálních podmínkách ElevenLabs.

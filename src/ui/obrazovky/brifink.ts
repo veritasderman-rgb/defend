@@ -3,6 +3,7 @@ import { briefing, type DruhHrozby } from '../../sim';
 import { el, tlacitko } from '../dom';
 import { BARVY_HROZEB, css, ikonaHrozby } from '../ikony';
 import type { Ridic, Uklid } from '../ridic';
+import { povel } from '../zvuk/hlas';
 import { otevriPomoc } from './pomoc';
 import { horniLista, karta, modelHost, nazevHrozby, smerSMestem } from './spolecne';
 
@@ -32,6 +33,8 @@ export function brifinkObrazovka(r: Ridic): Uklid {
   let zruseno = false;
   let raf = 0;
 
+  if (s.night === 1) povel('uvod', 1, { odstup: 60000 });
+  povel('rozvedka', 1, { odstup: 30000 });
   r.horni.appendChild(horniLista(t('brifink.nadpis', { noc: s.night }), s.budget));
 
   const smery = preklad().seznam(br.hlavniSmery.map((k) => smerSMestem(s, k)));

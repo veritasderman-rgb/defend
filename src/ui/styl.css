@@ -166,8 +166,6 @@ p {
 .tl,
 .jazyk-tl,
 .odkaz-tl,
-.cip,
-.bunka,
 .balicek,
 .vyber-jazyka {
   font-family: inherit;
@@ -239,8 +237,6 @@ p {
 .tl:focus-visible,
 .jazyk-tl:focus-visible,
 .odkaz-tl:focus-visible,
-.cip:focus-visible,
-.bunka:focus-visible,
 .balicek:focus-visible,
 .vyber-jazyka:focus-visible {
   outline: 3px solid var(--akcent);
@@ -339,137 +335,6 @@ p {
   color: var(--text-tlumeny);
 }
 
-.cipy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-
-.cip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  min-height: 52px;
-  padding: 2px;
-  background: var(--panel-2);
-  border: 1px solid var(--okraj);
-  border-radius: 8px;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.cip-vybrany {
-  border-color: #fff;
-  box-shadow: 0 0 0 2px var(--akcent);
-}
-
-.cip-ikona {
-  display: flex;
-}
-
-.cip-poloha {
-  font-size: 0.72rem;
-  color: var(--text);
-}
-
-.duch {
-  position: fixed;
-  z-index: 1000;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 0 4px #000);
-}
-
-.tabulka {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.radek {
-  display: grid;
-  grid-template-columns: 96px repeat(4, minmax(0, 1fr));
-  gap: 3px;
-}
-
-.radek-popis {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 0.8rem;
-  line-height: 1.15;
-  position: relative;
-  padding-left: 22px;
-}
-
-.radek-cislo {
-  position: absolute;
-  left: 2px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  line-height: 18px;
-  text-align: center;
-  border-radius: 50%;
-  background: #23375a;
-  border: 1px solid #8fb4e6;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.radek-mesto {
-  font-weight: 700;
-}
-
-.radek-smer {
-  color: var(--text-tlumeny);
-  font-size: 0.7rem;
-}
-
-.radek-popis.s-patriot .radek-mesto::after {
-  content: ' ◆';
-  color: #ef9a9a;
-}
-
-.bunka {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 2px;
-  background: var(--panel-2);
-  border: 1px solid var(--okraj);
-  border-radius: 6px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.bunka.kryte {
-  background: #24497c;
-  border-color: #8cc4ff;
-}
-
-.bunka.s-hrozbou {
-  border-color: var(--nebezpeci);
-}
-
-.bunka-jednotky {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-}
-
 .znak {
   display: inline-flex;
   line-height: 0;
@@ -481,15 +346,6 @@ p {
 
 .znak-vybrany {
   filter: drop-shadow(0 0 3px #fff);
-}
-
-.bunka-hrozby {
-  position: absolute;
-  top: 1px;
-  right: 3px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #ff8a80;
 }
 
 /* ---------- noc: lišta ---------- */
@@ -863,9 +719,6 @@ p {
 }
 
 @media (max-width: 380px) {
-  .radek {
-    grid-template-columns: 82px repeat(4, minmax(0, 1fr));
-  }
   .hud-hodiny {
     font-size: 1.3rem;
   }
@@ -931,45 +784,6 @@ p {
 
 /* ---------- jednotky ---------- */
 
-.skupiny {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
-}
-
-.skupina:first-child {
-  grid-column: 1 / -1;
-}
-
-.skupina:nth-child(2) {
-  grid-column: 1 / -1;
-}
-
-.skupina-nazev {
-  font-size: 0.82rem;
-  color: var(--text-tlumeny);
-}
-
-.skupina .cipy {
-  margin: 3px 0 0;
-}
-
-.skupina .cip,
-.karta-ovladani .cip {
-  width: 48px;
-}
-
-.jednotka-info {
-  margin-top: 10px;
-  padding: 10px;
-  border-radius: 8px;
-  background: var(--panel-2);
-}
-
-.jednotka-info .poznamka {
-  margin: 0;
-}
-
 .info-hlava {
   display: flex;
   gap: 10px;
@@ -993,22 +807,6 @@ p {
   margin: 0 0 4px;
   font-size: 0.84rem;
   color: var(--text-tlumeny);
-}
-
-.info-dosah {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.info-dosah i {
-  width: 22px;
-  height: 7px;
-  border-radius: 2px;
-  background: #0c1729;
-}
-
-.info-dosah i.ano {
-  background: #8cc4ff;
 }
 
 .info-sance {
@@ -1289,10 +1087,6 @@ p {
   outline: 2px solid var(--akcent);
 }
 
-.zv-stihacka .panel-akce .tl-hlavni {
-  animation: vyzva 0.6s ease-in-out infinite alternate;
-}
-
 @keyframes vyzva {
   from {
     outline: 0 solid rgba(255, 208, 70, 0.9);
@@ -1526,5 +1320,319 @@ p {
   .hud-zasoby {
     gap: 1px 8px;
     font-size: 0.74rem;
+  }
+}
+
+/* ---------- rozmístění po městech ---------- */
+
+.zalozky {
+  display: flex;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 4px 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zalozka {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 102px;
+  padding: 6px 3px 7px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: 600 0.76rem/1.15 var(--pisma);
+  cursor: pointer;
+}
+
+.zalozka[aria-selected='true'] {
+  border-color: var(--akcent);
+}
+
+.zalozka:focus-visible,
+.mesto-tl:focus-visible {
+  outline: 3px solid var(--akcent);
+  outline-offset: 2px;
+}
+
+.zalozka-ikona {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
+
+.zalozka-nazev {
+  display: flex;
+  align-items: center;
+  min-height: 2.3em;
+}
+
+.zalozka-pocet {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--akcent);
+  color: var(--hlavni-text);
+  font-weight: 800;
+  line-height: 22px;
+}
+
+.zalozka-role {
+  margin: 4px 0 6px;
+}
+
+.zaloha {
+  margin: 0 0 8px;
+  color: var(--text-tlumeny);
+  font-size: 0.88rem;
+}
+
+.zaloha.ceka {
+  color: var(--akcent);
+  font-weight: 700;
+}
+
+.mesta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mesto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 10px;
+  border: 0;
+  border-left: 4px solid #41597f;
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.mesto[data-sila='2'] {
+  border-left-color: #ffb03a;
+}
+
+.mesto[data-sila='3'] {
+  border-left-color: #ff4a3d;
+}
+
+.mesto-popis {
+  flex: 1;
+  min-width: 0;
+}
+
+.mesto-hlava {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.mesto-sila,
+.mesto-nic {
+  color: var(--text-tlumeny);
+  font-size: 0.8rem;
+}
+
+[data-sila='3'] .mesto-sila,
+.mesto-nic {
+  color: #ff8272;
+  font-weight: 600;
+}
+
+.mesto-obrana {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 22px;
+}
+
+.obrana-druh {
+  display: inline-flex;
+  opacity: 0.75;
+}
+
+.obrana-druh.zv {
+  opacity: 1;
+  border-bottom: 2px solid var(--akcent);
+}
+
+.pocitadlo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pocitadlo output {
+  min-width: 1.5em;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.krok {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.krok-plus {
+  background: #2c5cab;
+  border-color: #4f86df;
+}
+
+.co-umi {
+  margin-top: 10px;
+}
+
+.co-umi summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--text-tlumeny);
+  cursor: pointer;
+}
+
+/* ---------- noc: města a tlačítka na mapě ---------- */
+
+.mesta-noc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mesto-tl {
+  position: relative;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 8px;
+  min-height: 74px;
+  padding-bottom: 16px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mesto-tl .mesto-obrana {
+  gap: 2px 4px;
+}
+
+.mesto-tl[data-stav='leti'] {
+  border-left-color: #ffb03a;
+}
+
+.mesto-tl[data-stav='blizko'] {
+  border-left-color: #ff4a3d;
+  background: #3a1a26;
+}
+
+.mesto-tl.vyber {
+  outline: 2px dashed var(--akcent);
+  outline-offset: -2px;
+}
+
+.mesto-tl.nejde {
+  opacity: 0.45;
+}
+
+.draha {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  height: 4px;
+  border-radius: 2px;
+  background: #0c1729;
+}
+
+.draha i {
+  position: absolute;
+  top: -3px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #ff5a4d;
+}
+
+.draha .bod-balisticka {
+  background: #fff;
+  box-shadow: 0 0 0 3px #ff1f3d;
+}
+
+.draha .bod-navnada {
+  background: #7f8ca3;
+}
+
+.tl-presun-rucne {
+  margin-top: 8px;
+}
+
+.akce-mapy {
+  position: absolute;
+  left: 8px;
+  right: 64px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 6px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.akce-mapy .tl {
+  pointer-events: auto;
+  min-height: 48px;
+}
+
+.akce-mapy .tl-strelec {
+  position: static;
+}
+
+.tl-stihacky {
+  gap: 7px;
+  padding: 8px 12px;
+  background: rgba(24, 42, 74, 0.95);
+  border-color: #7ea6e6;
+  font-weight: 700;
+}
+
+.tl-stihacky.tl-hlavni {
+  background: var(--hlavni);
+  border-color: var(--hlavni);
+}
+
+.u-kulometu .akce-mapy {
+  left: auto;
+  right: 8px;
+  bottom: 64px;
+}
+
+.stitek-cislo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 900px) {
+  .zalozky {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 }

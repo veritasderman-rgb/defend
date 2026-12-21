@@ -1,7 +1,7 @@
 // Doporučené rozmístění a nákup podle brífinku. Používá ho tlačítko „Připravit za mě“ i roboti.
 
 import { podilyKoridoru } from './scenar';
-import type { DruhNakupu, GameState } from './types';
+import type { DruhJednotky, DruhNakupu, GameState } from './types';
 
 export interface Misto {
   unitId: string;
@@ -9,8 +9,14 @@ export interface Misto {
   usek: number;
 }
 
+/** Úsek, kde jednotka u svého města obvykle stojí. Hráč vybírá jen město. */
+export function obvyklyUsek(state: GameState, druh: DruhJednotky): number {
+  if (druh === 'reb') return 0;
+  return state.balance.mapa.pocetUseku - (druh === 'patriot' ? 1 : 2);
+}
+
 /** Patriot na hlavní směry, ostatní jednotky podle vah koridorů (D'Hondtovo rozdělení). */
-export function doporuceneRozmisteni(state: GameState, usek = 2): Misto[] {
+export function doporuceneRozmisteni(state: GameState, usek?: number): Misto[] {
   const b = state.balance;
   const w = podilyKoridoru(b, state.brief.hlavniSmery);
   const pocet = w.map(() => 0);
@@ -37,7 +43,10 @@ export function doporuceneRozmisteni(state: GameState, usek = 2): Misto[] {
       out.push({
         unitId: `${druh}-${i}`,
         koridor: k,
-        usek: druh === 'reb' ? 0 : druh === 'patriot' ? b.mapa.pocetUseku - 1 : usek,
+        usek:
+          druh === 'reb' || druh === 'patriot'
+            ? obvyklyUsek(state, druh)
+            : (usek ?? obvyklyUsek(state, druh)),
       });
     }
   }
@@ -55,4 +64,18 @@ export function doporucenyNakup(state: GameState): Record<DruhNakupu, number> {
     protidronove,
     zachytne: Math.floor((castka - protidronove * cenaR) / b.jednotky.zachytne.cenaZasahu),
   };
+}
+
+/** Jednotky, které zůstaly v záloze, a města, kde je jich nejvíc potřeba. */
+export function doplneniZalohy(state: GameState): Misto[] {
+  const w = podilyKoridoru(state.balance, state.brief.hlavniSmery);
+  const pocet = w.map((_, k) => state.units.filter((u) => u.koridor === k).length);
+  return state.units
+    .filter((u) => u.koridor === null && u.druh !== 'stihacka')
+    .map((u) => {
+      const potreba = w.map((vaha, k) => vaha / (1 + (pocet[k] as number)));
+      const k = potreba.indexOf(Math.max(...potreba));
+      pocet[k] = (pocet[k] as number) + 1;
+      return { unitId: u.id, koridor: k, usek: obvyklyUsek(state, u.druh) };
+    });
 }

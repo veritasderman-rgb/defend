@@ -59,3 +59,7 @@ Přibyly klíče `noc.zneskodneno`, `noc.proslo`, `noc.rychlost`, `rozmisteni.do
 ## Nové texty 3D verze z 21. 12. 2026
 
 Přibyly skupiny `ukol.*` (pokyny v pruhu, čtou se i nahlas), `hrozbyPopis.*` a `zvuk.*`, klíče `tutorial.bod1` až `tutorial.bod4` a texty u světlometu a kulometu. Psal je model, rodilý mluvčí je neviděl. U `ukol.*` záleží hlavně na tom, aby byl pokyn krátký a jednoznačný i při poslechu.
+
+## Hlášky a texty z noci na 22. 12. 2026
+
+Přibyly skupiny `kratce.*`, `rozmisteni.sila*`, texty u stíhaček a přesunu aut a 41 namluvených hlášek v každém jazyce. Text psal model, namluvil ho umělý hlas. Rodilý mluvčí má poslechnout hlavně ukrajinštinu.

@@ -4,6 +4,7 @@ import { preklad, t } from '../../i18n';
 import type { DruhUderu } from '../../sim';
 import { el, tlacitko } from '../dom';
 import type { Ridic, Uklid } from '../ridic';
+import { povel } from '../zvuk/hlas';
 import { zvuk } from '../zvuk/zvuk';
 import { horniLista, karta } from './spolecne';
 
@@ -53,6 +54,7 @@ export function odvetaObrazovka(r: Ridic): Uklid {
     r.mapa.zem.spustOdvetu(cil, performance.now());
     r.mapaHost.scrollIntoView({ block: 'start' });
     zvuk.hraj('raketa', { sila: 0.6 });
+    povel('odveta', 1, { odstup: 0 });
     poLetu = hotovo;
   }
 

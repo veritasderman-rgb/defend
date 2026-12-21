@@ -57,6 +57,7 @@ Příkazy:
 | --- | --- | --- |
 | `zadostOPomoc(balicek)` | brífink | jednou za noc, dorazí další ráno |
 | `koupit(druh, pocetZasahu)` | rozmístění | záchytné drony po 30 000 $, protidronové rakety po 125 000 $ za zásah na skupinu |
+| `stahnout(unitId)` | rozmístění | vrátí jednotku do zálohy; co zůstane v záloze, rozešle při startu noci `doplneniZalohy` |
 | `rozmistit(unitId, koridor, usek)` | rozmístění | Patriot se místo úseku váže na město |
 | `zacitNoc()` | rozmístění | vygeneruje `spawnQueue` |
 | `presunout(unitId, koridor, usek)` | noc | jen mobilní skupina, přesun 5 s |
@@ -98,7 +99,9 @@ Cílová pásma: průměrný robot 70–85 % zneškodněných cílů, optimáln�
 - `svet/` drží všechno ostatní ve 3D: `platno.ts` (jeden vykreslovač pro mapu i pozemní scény, rozlišení se samo snižuje podle plynulosti), `zemni.ts` (úvod, pohled střelce, odveta), `modely.ts` (stroje napsané kódem), `prohlizec.ts` (karty a náhledy), `castice.ts` a `kusy.ts` (hromadné kreslení).
 - **Dvě úrovně modelů.** Jednoduchý model z kódu je vidět hned. Detailní z `svet/blender/*.json` se stáhne až ve chvíli, kdy je potřeba, a vymění ho (`detailni.ts`). Vyrábí je `tools/blender/`: `export-dily.ts` vypíše díly z `modely.ts`, `detaily.py` jim v Blenderu přidá zkosené hrany, detaily a zapečené stíny. Soubory JSON se ručně neupravují.
 - `ukol.ts` vybírá jediný pokyn pro hráče (co teď udělat a kam ukázat). Je to čistá funkce nad stavem a má testy.
-- `zvuk/zvuk.ts` skládá zvuky za běhu přes Web Audio, žádné zvukové soubory nejsou. `zvuk/hlas.ts` čte pokyny hlasem zařízení.
+- `zvuk/zvuk.ts` skládá krátké zvuky za běhu přes Web Audio a pouští nahrávky (`zvuk/nahravky/`): hudbu pro přípravu a poplach, sirény, stíhačky. Hudba v noci sílí s počtem a blízkostí cílů.
+- `zvuk/hlas.ts` pouští hlášky velitele v jazyce hry. Každý jazyk má složku se stejnými 41 soubory (hlídá test), stahuje se jen ten zvolený.
+- `obrazovky/mesta.ts` je seznam šesti měst: v rozmístění počítadla + a −, v noci vzdálenost nejbližších cílů. Úsek koridoru hráč nevybírá, určuje ho `obvyklyUsek` v simulaci.
 - Náhoda v efektech je jen v `src/ui/`, do simulace se nikdy nedostane.
 - `step(state, udalosti?)` umí do pole zapsat výstřely, zásahy a dopady. Slouží jen k vykreslení efektů, hru neovlivní. Hlídá to `udalosti.test.ts`.
 - `npm run zkusebni` sestaví hru do jednoho souboru na vyzkoušení. Na produkci se nenasazuje, má vložený skript.

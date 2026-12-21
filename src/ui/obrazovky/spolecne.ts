@@ -6,10 +6,10 @@ import type { DruhHrozby, DruhJednotky, GameState } from '../../sim';
 import { el, svg } from '../dom';
 import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
 import type { DruhModelu } from '../svet/modely';
-import { rekni } from '../zvuk/hlas';
+import { povel } from '../zvuk/hlas';
 import { zvuk } from '../zvuk/zvuk';
 import type { Ukol } from '../ukol';
-import { MESTA, POCET_USEKU } from '../mapa/geometrie';
+import { MESTA } from '../mapa/geometrie';
 
 const KLIC_JEDNOTKY: Record<DruhJednotky, string> = {
   mobilni: 'jednotky.mobilni',
@@ -33,9 +33,9 @@ export function nazevMesta(koridor: number): string {
   return t(`mesta.${MESTA[koridor]?.id ?? 'kyjev'}`);
 }
 
-/** Například „2 Charkov“. */
-export function popisKoridoru(koridor: number): string {
-  return `${koridor + 1} ${nazevMesta(koridor)}`;
+/** Krátký název jednotky pro záložky a tlačítka. */
+export function nazevKratky(druh: DruhJednotky): string {
+  return t(`kratce.${druh}`);
 }
 
 export function nazevSmeru(state: GameState, koridor: number): string {
@@ -62,13 +62,9 @@ export function procento(a: number, b: number): number {
 
 const HROZBY_V_KARTE: DruhHrozby[] = ['vrtulovy', 'proudovy', 'plocha', 'balisticka'];
 
-/** Co jednotka umí: k čemu je, dosah v úsecích a šance na zásah podle balance.json. */
+/** Co jednotka umí: k čemu je a jaká je šance na zásah podle balance.json. */
 export function kartaJednotky(state: GameState, druh: DruhJednotky): HTMLElement {
   const b = state.balance;
-  const cfg = b.jednotky[druh];
-  const dosah = el('span', { cls: 'info-dosah', attrs: { 'aria-hidden': 'true' } });
-  for (let i = 0; i < POCET_USEKU; i++)
-    dosah.appendChild(el('i', { cls: i < cfg.dosah ? 'ano' : '' }));
   const sance = el('dl', { cls: 'info-sance' });
   const klic = druh === 'patriot' ? 'patriot2' : druh;
   for (const h of HROZBY_V_KARTE) {
@@ -98,9 +94,6 @@ export function kartaJednotky(state: GameState, druh: DruhJednotky): HTMLElement
         el('p', { text: t(`role.${druh}`) }),
       ),
     ),
-    druh === 'patriot'
-      ? null
-      : el('p', { cls: 'info-radek' }, el('span', { text: t('rozmisteni.dosah') }), dosah),
     el('p', { cls: 'info-radek', text: t('rozmisteni.sance') }),
     sance,
   );
@@ -155,6 +148,25 @@ export function tlZvuk(): HTMLButtonElement {
   return tl;
 }
 
+/** Která nahraná hláška patří ke kterému pokynu. */
+const HLASKA_UKOLU: Record<string, string> = {
+  patriot: 'balistika',
+  patriotNabiji: 'nabiji',
+  bezPatriotu: 'bezpatriotu',
+  nasvit: 'nasvit',
+  strili: 'strili',
+  stihacka: 'strela',
+  stihackyPomoc: 'hodne',
+  presun: 'presun',
+  cekej: 'kontakt',
+  strelecMir: 'zamer',
+  strelecPal: 'pal',
+  strelecPrazdno: 'cisto',
+  nakup: 'nakup',
+  zaloha: 'zaloha',
+  zacni: 'zacni',
+};
+
 /** Jeden velký pokyn, co teď udělat. Důležité pokyny hra i řekne. */
 export class PruhUkolu {
   readonly koren = el('p', { cls: 'ukol', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -170,9 +182,18 @@ export class PruhUkolu {
     this.koren.dataset['uroven'] = u.uroven;
     // každý pokyn zazní nahlas nejvýš dvakrát, poplach pokaždé
     const n = this.receno.get(u.klic) ?? 0;
-    if (!mluvit || (u.uroven === 'klid' && n > 0) || (u.uroven === 'akce' && n > 1)) return;
+    if (!mluvit) return;
+    if ((u.uroven === 'klid' && n > 0) || (u.uroven === 'akce' && n > 1)) {
+      // pokyn už hráč zná, stačí zakřičet jméno města
+      if (u.uroven === 'akce' && u.koridor !== null) povel(null, 0, { mesto: u.koridor });
+      return;
+    }
     this.receno.set(u.klic, n + 1);
-    rekni(text, u.uroven === 'poplach');
+    const naleh = u.uroven === 'poplach' ? 2 : 1;
+    povel(HLASKA_UKOLU[u.klic] ?? null, naleh, {
+      mesto: u.uroven === 'klid' ? null : u.koridor,
+      odstup: 2500,
+    });
   }
 }
 
