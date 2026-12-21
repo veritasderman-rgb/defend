@@ -1508,3 +1508,23 @@ p {
 .faze-odveta .karta:not(:has(> :not(.skryto):not(:empty))) {
   display: none;
 }
+
+/* ---------- úzký telefon: lišta noci se musí vejít na 360 px ---------- */
+
+@media (max-width: 420px) {
+  .hud-radek {
+    gap: 6px;
+  }
+  .hud-hodiny {
+    min-width: 0;
+  }
+  .hud-pauza {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+  .hud-zasoby {
+    gap: 1px 8px;
+    font-size: 0.74rem;
+  }
+}
