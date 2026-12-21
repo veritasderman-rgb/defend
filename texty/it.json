@@ -6,7 +6,8 @@
     "start": "Assumi il comando",
     "pokracovat": "Riprendi la partita in corso",
     "uvod": "Sono le 18:00. Fino al mattino droni e missili voleranno verso le città ucraine. Hai meno unità dei corridoi da coprire e meno soldi di quanti ne servirebbero. Ogni notte va così.",
-    "novaHra": "Inizia una nuova partita"
+    "novaHra": "Inizia una nuova partita",
+    "bez3d": "Questo browser non mostra il 3D. Puoi giocare nella tabella sotto la mappa."
   },
   "brifink": {
     "nadpis": "Briefing, notte {noc} di 5",
@@ -17,7 +18,9 @@
     "pomocPozde": "Questa richiesta non farà più in tempo. Un aiuto che arriva tardi non aiuta.",
     "dal": "Al dispiegamento",
     "typy": "Aspettati: {typy}.",
-    "ucime": "Questa notte insegna: {text}."
+    "ucime": "Questa notte insegna: {text}.",
+    "technika": "Che cosa arriva stanotte",
+    "prulet": "Raggiunge la città in {s} s"
   },
   "pomoc": {
     "nadpis": "Aiuti dall'estero",
@@ -73,7 +76,9 @@
     "dosah": "Portata",
     "sance": "Probabilità di colpire",
     "vyber": "Scegli un’unità per vedere cosa sa fare.",
-    "bezMunice": "Le squadre di droni intercettori non hanno munizioni. Senza, non possono sparare."
+    "bezMunice": "Le squadre di droni intercettori non hanno munizioni. Senza, non possono sparare.",
+    "pripravit": "Prepara per me",
+    "pripraveno": "Le unità sono disposte secondo il briefing e le munizioni sono acquistate."
   },
   "noc": {
     "pauza": "Pausa",
@@ -87,7 +92,7 @@
     "stihackyZbyva_other": "{n} decolli rimasti",
     "pauzaBezi": "Pausa, ancora {s} s",
     "hodiny": "Ora della notte",
-    "napoveda": "Tocca un gruppo mobile, poi un tratto. Tocca un bersaglio in volo sulla mappa per dare un ordine.",
+    "napoveda": "Trascina per spostare la mappa, usa due dita per ingrandire e ruotare. Puoi comandare le unità anche in questa tabella.",
     "vyberSkupinu": "Tocca prima un gruppo mobile.",
     "presunZahajen": "Spostamento iniziato. Dura cinque secondi.",
     "zasah": "Neutralizzato.",
@@ -101,7 +106,13 @@
     "povolitPalbu": "Consenti il fuoco",
     "zneskodneno": "Neutralizzati",
     "proslo": "Passati",
-    "rychlost": "Velocità di gioco"
+    "rychlost": "Velocità di gioco",
+    "strelec": "Alla mitragliatrice",
+    "zpetMapa": "Torna alla mappa",
+    "jinaSkupina": "Altro gruppo",
+    "celaMapa": "Tutta la mappa",
+    "nasviceno": "Il riflettore tiene il bersaglio.",
+    "nasvicenoDaleko": "Illuminati. Le mitragliatrici non arrivano ancora."
   },
   "rano": {
     "nadpis": "Mattina dopo la notte {noc}",
@@ -222,18 +233,12 @@
     "patriot": "Patriot"
   },
   "tutorial": {
-    "krok": "Passo {n} di {z}",
-    "preskocit": "Salta",
-    "dalsi": "Avanti",
-    "hotovo": "Capito",
-    "k1Nadpis": "La mappa",
-    "k1Text": "Droni e missili volano dal confine alle città lungo sei corridoi. Ogni città ha un quartiere residenziale e un nodo elettrico. Quando un bersaglio arriva, perdono resistenza.",
-    "k2Nadpis": "Unità",
-    "k2Text": "La maggior parte delle unità spara da sola ai bersagli a portata. Sposti un gruppo mobile toccandolo e poi toccando un tratto nella tabella.",
-    "k3Nadpis": "Ordini",
-    "k3Text": "Tocca un bersaglio in volo sulla mappa. Puoi mandare un caccia, lanciare un Patriot o vietare il fuoco. Un'esca segnalata costa poco, non sprecare buoni missili.",
-    "k4Nadpis": "Tempo e scorte",
-    "k4Text": "La notte va dalle 18:00 alle 06:00. In alto vedi budget e scorte. Hai tre pause a notte, di dieci secondi ciascuna."
+    "nadpis": "La tua prima notte",
+    "bod1": "I droni seguono le rotte blu dai punti rossi alle città.",
+    "bod2": "Tocca i droni. Il riflettore li mostra alle mitragliatrici, che così colpiscono più spesso.",
+    "bod3": "Un missile balistico impiega {s} secondi. Quando suona l'allarme rapido, lancia Patriot.",
+    "bod4": "Vuoi sparare tu? Il pulsante Alla mitragliatrice ti mette dietro l'arma.",
+    "hotovo": "Si comincia"
   },
   "predlohy": {
     "n1": "1° dicembre 2026: 105 droni",
@@ -274,7 +279,8 @@
     "pauza-bezi": "Una pausa è già in corso.",
     "limit-uderu": "Questo colpo non può essere ripetuto.",
     "posledni-rano": "Dopo l'ultima notte un colpo non ha più senso.",
-    "neplatny-uder": "Bersaglio del colpo non valido."
+    "neplatny-uder": "Bersaglio del colpo non valido.",
+    "svetlomet-nedosahne": "Questo bersaglio è troppo veloce per le mitragliatrici."
   },
   "role": {
     "mobilni": "Mitragliatrici su veicoli. Le munizioni non finiscono, ma sono meno precise. Di notte puoi spostarle.",
@@ -283,5 +289,35 @@
     "reb": "Non distrugge, disturba il segnale. Prova una volta con ogni bersaglio e riconosce le esche.",
     "stredni": "Potente e raro. I suoi missili non si comprano, si possono solo ricevere.",
     "patriot": "L’unica difesa contro i missili balistici. Spara solo su tuo ordine."
+  },
+  "hrozbyPopis": {
+    "vrtulovy": "Lento ed economico, è il più frequente. Bastano una mitragliatrice o un drone intercettore.",
+    "proudovy": "Due volte più veloce. La mitragliatrice lo colpisce di rado, servono i razzi.",
+    "navnada": "Innocuo, somiglia soltanto a uno Shahed. Serve a farti sprecare munizioni.",
+    "plocha": "Veloce e potente. Manda un caccia o un missile a medio raggio.",
+    "balisticka": "Cade dall'alto. Lo ferma solo Patriot, e solo su tuo ordine."
+  },
+  "zvuk": {
+    "zapnout": "Attiva l'audio",
+    "vypnout": "Disattiva l'audio"
+  },
+  "ukol": {
+    "patriot": "Missile balistico! Bersaglio: {mesto}. Lancia Patriot!",
+    "patriotNabiji": "{mesto}: Patriot sta ancora ricaricando.",
+    "bezPatriotu": "{mesto}: arriva un missile balistico e qui non c'è Patriot.",
+    "nasvit": "{mesto}: tocca i droni per illuminarli.",
+    "strili": "Il riflettore tiene il bersaglio. Le mitragliatrici sparano.",
+    "stihacka": "{mesto}: tocca il missile e manda un caccia.",
+    "stihackaPosli": "Manda il caccia!",
+    "presun": "{mesto} è senza mitragliatrici. Tocca il veicolo sotto la freccia.",
+    "kamPresun": "Tocca un cerchio giallo per mandarci il veicolo.",
+    "cekej": "I droni sono in arrivo. Tra poco saranno a tiro.",
+    "klid": "Per ora è tutto calmo. I droni arriveranno dai punti rossi.",
+    "strelecMir": "Mira ai droni. Trascina con il dito o con il mouse.",
+    "strelecPal": "Bersaglio nel mirino. Tieni premuto e spara!",
+    "strelecPrazdno": "Qui non vola nulla. Passa a un altro gruppo.",
+    "nakup": "Compra droni intercettori. Senza, le squadre non sparano.",
+    "umisti": "Tocca un cerchio giallo per piazzare l'unità.",
+    "zacni": "La difesa è pronta. Puoi iniziare la notte."
   }
 }

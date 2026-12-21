@@ -6,7 +6,8 @@
     "start": "Kommando übernehmen",
     "pokracovat": "Laufendes Spiel fortsetzen",
     "uvod": "Es ist 18:00 Uhr. Bis zum Morgen fliegen Drohnen und Raketen auf ukrainische Städte zu. Du hast weniger Einheiten, als es Korridore gibt, und weniger Geld, als nötig wäre. So läuft es jede Nacht.",
-    "novaHra": "Neues Spiel beginnen"
+    "novaHra": "Neues Spiel beginnen",
+    "bez3d": "Dieser Browser kann kein 3D anzeigen. Du kannst in der Tabelle unter der Karte spielen."
   },
   "brifink": {
     "nadpis": "Lagebesprechung, Nacht {noc} von 5",
@@ -17,7 +18,9 @@
     "pomocPozde": "Diese Anfrage kommt nicht mehr rechtzeitig an. Hilfe, die zu spät kommt, hilft nicht.",
     "dal": "Zur Aufstellung",
     "typy": "Erwarte: {typy}.",
-    "ucime": "Diese Nacht lehrt: {text}."
+    "ucime": "Diese Nacht lehrt: {text}.",
+    "technika": "Was heute Nacht kommt",
+    "prulet": "Erreicht die Stadt in {s} s"
   },
   "pomoc": {
     "nadpis": "Hilfe aus dem Ausland",
@@ -73,7 +76,9 @@
     "dosah": "Reichweite",
     "sance": "Trefferchance",
     "vyber": "Wähle eine Einheit, um zu sehen, was sie kann.",
-    "bezMunice": "Die Abfangdrohnen-Teams haben keine Munition. Ohne sie können sie nicht schießen."
+    "bezMunice": "Die Abfangdrohnen-Teams haben keine Munition. Ohne sie können sie nicht schießen.",
+    "pripravit": "Für mich vorbereiten",
+    "pripraveno": "Die Einheiten stehen nach dem Briefing, Munition ist gekauft."
   },
   "noc": {
     "pauza": "Pause",
@@ -87,7 +92,7 @@
     "stihackyZbyva_other": "{n} Jägerstarts übrig",
     "pauzaBezi": "Pause, noch {s} s",
     "hodiny": "Uhrzeit der Nacht",
-    "napoveda": "Tippe auf eine mobile Gruppe und dann auf einen Abschnitt. Tippe auf ein fliegendes Ziel auf der Karte, um einen Befehl zu geben.",
+    "napoveda": "Ziehen verschiebt die Karte, mit zwei Fingern zoomst und drehst du. Einheiten kannst du auch in dieser Tabelle steuern.",
     "vyberSkupinu": "Tippe zuerst auf eine mobile Gruppe.",
     "presunZahajen": "Verlegung begonnen. Sie dauert fünf Sekunden.",
     "zasah": "Neutralisiert.",
@@ -101,7 +106,13 @@
     "povolitPalbu": "Feuer freigeben",
     "zneskodneno": "Abgewehrt",
     "proslo": "Durchgekommen",
-    "rychlost": "Spielgeschwindigkeit"
+    "rychlost": "Spielgeschwindigkeit",
+    "strelec": "Ans Maschinengewehr",
+    "zpetMapa": "Zurück zur Karte",
+    "jinaSkupina": "Andere Gruppe",
+    "celaMapa": "Ganze Karte",
+    "nasviceno": "Scheinwerfer hält das Ziel.",
+    "nasvicenoDaleko": "Angestrahlt. Die Maschinengewehre reichen noch nicht so weit."
   },
   "rano": {
     "nadpis": "Morgen nach der {noc}. Nacht",
@@ -222,18 +233,12 @@
     "patriot": "Patriot"
   },
   "tutorial": {
-    "krok": "Schritt {n} von {z}",
-    "preskocit": "Überspringen",
-    "dalsi": "Weiter",
-    "hotovo": "Verstanden",
-    "k1Nadpis": "Die Karte",
-    "k1Text": "Drohnen und Raketen fliegen auf sechs Korridoren von der Grenze zu den Städten. Jede Stadt hat ein Wohnviertel und einen Energieknoten. Kommt ein Ziel durch, verlieren sie an Widerstandskraft.",
-    "k2Nadpis": "Einheiten",
-    "k2Text": "Die meisten Einheiten schießen selbstständig auf Ziele in Reichweite. Eine mobile Gruppe verlegst du, indem du sie antippst und dann einen Abschnitt in der Tabelle.",
-    "k3Nadpis": "Befehle",
-    "k3Text": "Tippe auf ein fliegendes Ziel auf der Karte. Du kannst einen Jäger schicken, einen Patriot abfeuern oder das Feuer verbieten. Ein markierter Köder ist billig, verschwende keine guten Raketen darauf.",
-    "k4Nadpis": "Zeit und Vorräte",
-    "k4Text": "Die Nacht dauert von 18:00 bis 06:00 Uhr. Oben siehst du Budget und Vorräte. Du hast drei Pausen pro Nacht, jeweils zehn Sekunden."
+    "nadpis": "Deine erste Nacht",
+    "bod1": "Drohnen fliegen auf den blauen Bahnen von den roten Punkten zu den Städten.",
+    "bod2": "Tippe auf die Drohnen. Der Scheinwerfer zeigt sie den Maschinengewehren, die dann öfter treffen.",
+    "bod3": "Eine ballistische Rakete braucht {s} Sekunden. Beim schnellen Alarm feuerst du Patriot ab.",
+    "bod4": "Willst du selbst schießen? Der Knopf Ans Maschinengewehr setzt dich hinter die Waffe.",
+    "hotovo": "Los geht’s"
   },
   "predlohy": {
     "n1": "1. Dezember 2026: 105 Drohnen",
@@ -274,7 +279,8 @@
     "pauza-bezi": "Eine Pause läuft bereits.",
     "limit-uderu": "Dieser Schlag lässt sich nicht wiederholen.",
     "posledni-rano": "Nach der letzten Nacht ergibt ein Schlag keinen Sinn mehr.",
-    "neplatny-uder": "Ungültiges Schlagziel."
+    "neplatny-uder": "Ungültiges Schlagziel.",
+    "svetlomet-nedosahne": "Dieses Ziel ist für Maschinengewehre zu schnell."
   },
   "role": {
     "mobilni": "Maschinengewehre auf Fahrzeugen. Munition geht nie aus, sie treffen aber seltener. Nachts kannst du sie verlegen.",
@@ -283,5 +289,35 @@
     "reb": "Zerstört nicht, sondern stört das Signal. Versucht es bei jedem Ziel einmal und erkennt Täuschziele.",
     "stredni": "Stark und selten. Die Raketen kann man nicht kaufen, nur bekommen.",
     "patriot": "Die einzige Abwehr gegen ballistische Raketen. Schießt nur auf deinen Befehl."
+  },
+  "hrozbyPopis": {
+    "vrtulovy": "Langsam und billig, davon kommen die meisten. Maschinengewehr oder Abfangdrohne reichen.",
+    "proudovy": "Doppelt so schnell. Das Maschinengewehr trifft kaum, hier helfen Raketen.",
+    "navnada": "Harmlos, sieht nur aus wie eine Shahed. Sie soll deine Munition verbrauchen.",
+    "plocha": "Schnell und stark. Schicke ein Kampfflugzeug oder eine Mittelstreckenrakete.",
+    "balisticka": "Stürzt von oben herab. Nur Patriot stoppt sie, und nur auf deinen Befehl."
+  },
+  "zvuk": {
+    "zapnout": "Ton einschalten",
+    "vypnout": "Ton ausschalten"
+  },
+  "ukol": {
+    "patriot": "Ballistische Rakete! Ziel: {mesto}. Patriot abfeuern!",
+    "patriotNabiji": "{mesto}: Patriot lädt noch nach.",
+    "bezPatriotu": "{mesto}: Eine ballistische Rakete kommt, hier steht kein Patriot.",
+    "nasvit": "{mesto}: Tippe auf die Drohnen und strahle sie an.",
+    "strili": "Scheinwerfer hält das Ziel. Die Maschinengewehre feuern.",
+    "stihacka": "{mesto}: Tippe auf den Marschflugkörper und schicke ein Kampfflugzeug.",
+    "stihackaPosli": "Schick das Kampfflugzeug los!",
+    "presun": "{mesto} hat keine Maschinengewehre. Tippe auf das Fahrzeug unter dem Pfeil.",
+    "kamPresun": "Tippe auf einen gelben Kreis, dorthin fährt das Fahrzeug.",
+    "cekej": "Drohnen im Anflug. Gleich sind sie in Reichweite.",
+    "klid": "Noch ist es ruhig. Drohnen kommen von den roten Punkten.",
+    "strelecMir": "Ziele auf die Drohnen. Ziehe mit Finger oder Maus.",
+    "strelecPal": "Ziel im Visier. Halten und feuern!",
+    "strelecPrazdno": "Hier fliegt nichts. Wechsle zu einer anderen Gruppe.",
+    "nakup": "Kaufe Abfangdrohnen. Ohne sie können die Teams nicht feuern.",
+    "umisti": "Tippe auf einen gelben Kreis, dort steht dann die Einheit.",
+    "zacni": "Die Verteidigung steht. Du kannst die Nacht beginnen."
   }
 }

@@ -116,7 +116,7 @@ function sum2(x: number, y: number): number {
 }
 
 /** Výška terénu: zvlněná rovina, Karpaty a Krymské hory. */
-function vyska(lon: number, lat: number): number {
+export function vyska(lon: number, lat: number): number {
   let h = 0;
   let amp = 0.5;
   let f = 0.55;

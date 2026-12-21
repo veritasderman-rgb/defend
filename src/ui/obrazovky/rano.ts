@@ -147,7 +147,7 @@ export function ranoObrazovka(r: Ridic): Uklid {
   let raf = 0;
   // mapa za svítání: kde hoří a která města jsou bez proudu
   void r.zajistiMapu().then((m) => {
-    if (zruseno) return;
+    if (zruseno || !m) return;
     r.zobrazMapu(true);
     const smyc = (cas: number): void => {
       m.vykresli({

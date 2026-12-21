@@ -1,27 +1,37 @@
-// Mapa v PixiJS: noční podklad, koridory, jednotky, letící cíle a všechno, co se kolem nich děje
-// (střely, sestřely, dopady, požáry, výpadky proudu). Stav jen čte, nic v něm nemění.
+// Bojiště ve 3D (Three.js): krajina, města, technika, letící cíle a všechno, co se kolem nich děje.
+// Stav hry jen čte, nic v něm nemění.
 
-import 'pixi.js/unsafe-eval';
-import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
-import { visibleThreats } from '../../sim';
-import type { BojovaUdalost, DruhHrozby, DruhJednotky, GameState, Unit } from '../../sim';
-import { BARVY_HROZEB, BARVY_JEDNOTEK, IKONY_HROZEB, IKONY_JEDNOTEK, type Tvar } from '../ikony';
 import {
-  MESTA,
-  POCET_USEKU,
-  VH,
-  VW,
-  ZACATKY,
-  bodHrozby,
-  bodKoridoru,
-  kolmice,
-  smerKoridoru,
-  stredUseku,
-  uhelKoridoru,
-} from './geometrie';
-import { podkladMapy, texturaKoure, texturaMesta, texturaZare } from './podklad';
-
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  CanvasTexture,
+  Color,
+  DirectionalLight,
+  HemisphereLight,
+  MathUtils,
+  PerspectiveCamera,
+  PointLight,
+  Scene,
+  Vector3,
+} from 'three';
+import { visibleThreats } from '../../sim';
+import type {
+  BojovaUdalost,
+  DruhHrozby,
+  DruhJednotky,
+  GameState,
+  Unit,
+  VisibleThreat,
+} from '../../sim';
+import { el } from '../dom';
+import type { CilUkazatele } from '../ukol';
+import { BARVY_HROZEB, BARVY_JEDNOTEK } from '../ikony';
+import { Castice3D } from '../svet/castice';
+import { Cary, Kruhy, Zare } from '../svet/kresby';
+import { Kusy } from '../svet/kusy';
+import { Platno } from '../svet/platno';
+import { Mesto3D, jeUkrajina, krajina, naSvet, texturaOken, vyskaZeme } from '../svet/teren';
+import { ZemniScena } from '../svet/zemni';
+import { MESTA, POCET_USEKU, bodKoridoru, kolmice, smerKoridoru, stredUseku } from './geometrie';
+import { texturaKoure, texturaZare } from './podklad';
 
 export interface StavMapy {
   state: GameState;
@@ -36,290 +46,450 @@ export interface StavMapy {
   svitani?: number;
   /** skryje jednotky (ranní pohled na škody) */
   bezJednotek?: boolean;
+  ukazatel?: CilUkazatele | null;
 }
 
 export interface PopiskyMapy {
   mesta: string[];
 }
 
+type Vystrel = Extract<BojovaUdalost, { typ: 'vystrel' }>;
+type Bod = [number, number, number];
+
 interface Strela {
-  u: Extract<BojovaUdalost, { typ: 'vystrel' }>;
-  od: [number, number];
+  u: Vystrel;
+  od: Bod;
+  kam: Bod;
   start: number;
   let: number;
-  /** poslední známé místo cíle */
-  kam: [number, number];
-  boule: number;
-}
-
-interface Vybuch {
-  x: number;
-  y: number;
-  start: number;
-  druh: 'sestrel' | 'minuti' | 'dopad' | 'ruseni';
-  sila: number;
+  bok: number;
+  hotova: boolean;
 }
 
 interface Pozar {
-  koridor: number;
-  dx: number;
-  dy: number;
+  x: number;
+  y: number;
+  z: number;
   start: number;
   sila: number;
 }
 
-/** Doba letu efektu v ms a barva střely podle jednotky. */
-const STRELY: Record<DruhJednotky, { ms: number; barva: number; stopa: number }> = {
-  mobilni: { ms: 420, barva: 0xffe082, stopa: 0 },
-  zachytne: { ms: 620, barva: 0x7fe9ff, stopa: 0.35 },
-  protidronove: { ms: 460, barva: 0xffc27a, stopa: 0.55 },
-  reb: { ms: 260, barva: 0xd6a4ff, stopa: 0 },
-  stredni: { ms: 560, barva: 0xb7d8ff, stopa: 0.8 },
-  stihacka: { ms: 700, barva: 0xffffff, stopa: 0.7 },
-  patriot: { ms: 560, barva: 0xffffff, stopa: 1 },
+interface Vrak {
+  druh: DruhHrozby;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  kurz: number;
+  toceni: number;
+}
+
+/** Doba letu v ms a barva střely podle jednotky. */
+const STRELY: Record<DruhJednotky, { ms: number; barva: number }> = {
+  mobilni: { ms: 520, barva: 0xffd27a },
+  zachytne: { ms: 900, barva: 0x7fe9ff },
+  protidronove: { ms: 620, barva: 0xffc27a },
+  reb: { ms: 420, barva: 0xd6a4ff },
+  stredni: { ms: 780, barva: 0xcfe2ff },
+  stihacka: { ms: 1500, barva: 0xffffff },
+  patriot: { ms: 800, barva: 0xffffff },
 };
 
-/** Sestava skupiny pěti dronů (na mřížce ve směru letu). */
 const SESTAVA: [number, number][] = [
-  [0, -7],
-  [-7, 0],
-  [7, 0],
-  [-3.6, 7.5],
-  [3.8, 7.5],
+  [0, 1.7],
+  [-1.7, 0],
+  [1.7, 0],
+  [-3.2, -1.7],
+  [3.2, -1.7],
 ];
 
-class Zasobnik {
-  readonly vrstva = new Container();
-  private kusy: Sprite[] = [];
-  private n = 0;
-  constructor(
-    private readonly textura: Texture,
-    pricist: boolean,
-  ) {
-    if (pricist) this.vrstva.blendMode = 'add';
-  }
-  zacni(): void {
-    this.n = 0;
-  }
-  dej(x: number, y: number, prumer: number, barva: number, alfa: number, uhel = 0): void {
-    if (alfa <= 0.004 || prumer <= 0) return;
-    let s = this.kusy[this.n];
-    if (!s) {
-      s = new Sprite(this.textura);
-      s.anchor.set(0.5);
-      this.kusy.push(s);
-      this.vrstva.addChild(s);
-    }
-    this.n += 1;
-    s.visible = true;
-    s.position.set(x, y);
-    s.width = s.height = prumer;
-    s.tint = barva;
-    s.alpha = Math.min(1, alfa);
-    s.rotation = uhel;
-  }
-  skonci(): void {
-    for (let i = this.n; i < this.kusy.length; i++) (this.kusy[i] as Sprite).visible = false;
-  }
-}
-
-function kresliTvar(
-  g: Graphics,
-  tvar: Tvar,
-  cx: number,
-  cy: number,
-  velikost: number,
-  uhel: number,
-  barva: number,
-  alfa = 1,
-): void {
-  const k = velikost / 24;
-  const c = Math.cos(uhel);
-  const s = Math.sin(uhel);
-  for (const poly of tvar) {
-    const pts: number[] = [];
-    for (let i = 0; i < poly.length; i += 2) {
-      const px = ((poly[i] as number) - 12) * k;
-      const py = ((poly[i + 1] as number) - 12) * k;
-      pts.push(cx + px * c - py * s, cy + px * s + py * c);
-    }
-    g.poly(pts).fill({ color: barva, alpha: alfa });
-  }
-}
-
-const DUM: Tvar = [[1, 12, 12, 2, 23, 12, 20, 12, 20, 22, 4, 22, 4, 12]];
-const BLESK: Tvar = [[14, 1, 4, 14, 11, 14, 9, 23, 20, 9, 13, 9]];
-
-function barvaOdolnosti(hp: number, max: number, hranice: number): number {
-  if (hp <= 0) return 0x8d2b2b;
-  if (hp < hranice) return 0xff5a4d;
-  if (hp < max * 0.8) return 0xffc44d;
-  return 0x8fd6a4;
-}
+const VYSKA_LETU: Record<DruhHrozby, number> = {
+  vrtulovy: 5,
+  proudovy: 6,
+  navnada: 5,
+  plocha: 3.6,
+  balisticka: 5,
+};
 
 const meziNulouAJednou = (v: number): number => Math.max(0, Math.min(1, v));
 
 export class MapaView {
-  private app!: Application;
-  private readonly host: HTMLElement;
-  private podklad = new Sprite();
-  private mestaSvetla: Sprite[] = [];
-  private pod = new Graphics();
-  private zare!: Zasobnik;
-  private kour!: Zasobnik;
-  private dyn = new Graphics();
-  private popiskyVrstva = new Container();
-  private texty: Text[] = [];
-  private sirka = 0;
-  private vyska = 0;
-  private pomer = 1;
-  /** násobek velikosti ikon a písma proti telefonu */
-  private k = 1;
-  private popisky: PopiskyMapy = { mesta: [] };
-  private ro: ResizeObserver | null = null;
-  private pozice: { id: number; x: number; y: number }[] = [];
-  private poziceJednotek = new Map<string, [number, number]>();
+  private readonly platno3d: Platno;
+  private readonly scena = new Scene();
+  private readonly kamera = new PerspectiveCamera(38, 1, 1, 900);
+  private readonly mesta: Mesto3D[] = [];
+  private readonly nebe = new HemisphereLight(0x9db8ee, 0x2a3040, 1.7);
+  private readonly mesic = new DirectionalLight(0xbcd2ff, 2.1);
+  private readonly blesky = [new PointLight(0xffa050, 0, 40), new PointLight(0xffa050, 0, 40)];
+  private bleskIndex = 0;
+  private readonly zare: Zare;
+  private readonly kour: Zare;
+  private readonly cary = new Cary(900, true);
+  private readonly koridory = new Cary(260, true);
+  private readonly kruhy = new Kruhy(160);
+  private readonly castice = new Castice3D();
+  private readonly hrozby: Record<DruhHrozby, Kusy>;
+  private readonly jednotky: Record<DruhJednotky, Kusy>;
+  private readonly zachytny = new Kusy('zachytnyDron', 3.4, 40);
+  private readonly rakety = new Kusy('raketa', 0.42, 40);
+  /** pohled ze země: úvod, střelec, odveta */
+  readonly zem: ZemniScena;
+
+  private readonly stitky: HTMLElement;
+  private readonly stitkyMest: {
+    koren: HTMLElement;
+    nazev: HTMLElement;
+    dum: HTMLElement;
+    blesk: HTMLElement;
+  }[] = [];
+  private readonly cisla: HTMLElement[] = [];
+  private readonly tlCele: HTMLButtonElement;
+
+  private pozice: { id: number; x: number; y: number; bod: Bod }[] = [];
+  private poziceJednotek = new Map<string, Bod>();
   private strely: Strela[] = [];
-  private vybuchy: Vybuch[] = [];
   private pozary: Pozar[] = [];
-  private hotovo = false;
-  private posledni: StavMapy | null = null;
-  private dpr = 1;
-  private omezPohyb = false;
+  private vraky: Vrak[] = [];
+  private readonly stanoviste = new Map<number, number>();
+  private posledniCas = 0;
+  private otres = 0;
+  private zvetseni = 1;
+  private readonly v = new Vector3();
+
+  // kamera: kam se dívá, z jaké dálky a pod jakým úhlem
+  private pohled = { x: 0, z: 0, d: 150, az: 0, el: 0.95 };
+  private cilPohledu = { ...this.pohled };
+  private rucni = false;
+  private soustredeni: number | null = null;
+  /** město vybral hráč klepnutím, režie ho nemění */
+  private pevne = false;
+  private drzDo = 0;
+
+  /** klepnutí na plátno (ne tažení), souřadnice v okně */
+  naKlepnuti: ((cx: number, cy: number) => boolean) | null = null;
+  /** zvuk nebo jiná reakce na to, co je právě vidět */
+  naEfekt: ((druh: 'zasah' | 'minuti' | 'dopad', pan: number, sila: number) => void) | null = null;
 
   private constructor(host: HTMLElement) {
-    this.host = host;
-  }
-
-  static async vytvor(host: HTMLElement): Promise<MapaView> {
-    const m = new MapaView(host);
-    m.dpr = Math.min(2, window.devicePixelRatio || 1);
-    m.omezPohyb = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    m.app = new Application();
-    await m.app.init({
-      width: Math.max(300, host.clientWidth || 360),
-      height: 300,
-      backgroundColor: 0x0a1730,
-      antialias: true,
-      resolution: m.dpr,
-      autoDensity: true,
-      preference: 'webgl',
-      autoStart: false,
-    });
-    m.app.canvas.classList.add('mapa-platno');
-    m.app.canvas.setAttribute('aria-hidden', 'true');
-    host.prepend(m.app.canvas);
-    m.zare = new Zasobnik(Texture.from(texturaZare()), true);
-    m.kour = new Zasobnik(Texture.from(texturaKoure()), false);
-    const svetla = new Container();
-    svetla.blendMode = 'add';
+    this.platno3d = new Platno(host);
+    const tz = new CanvasTexture(texturaZare());
+    const tk = new CanvasTexture(texturaKoure());
+    this.zare = new Zare(700, tz, true);
+    this.kour = new Zare(400, tk, false);
+    const lambert = (druh: DruhHrozby, m: number, n: number): Kusy => new Kusy(druh, m, n);
+    this.hrozby = {
+      vrtulovy: lambert('vrtulovy', 0.62, 260),
+      proudovy: lambert('proudovy', 0.62, 260),
+      navnada: lambert('navnada', 0.72, 160),
+      plocha: lambert('plocha', 0.5, 40),
+      balisticka: lambert('balisticka', 0.62, 12),
+    };
+    this.jednotky = {
+      mobilni: new Kusy('mobilni', 0.62, 16),
+      zachytne: new Kusy('zachytne', 0.62, 12),
+      protidronove: new Kusy('protidronove', 0.62, 8),
+      reb: new Kusy('reb', 0.5, 8),
+      stredni: new Kusy('stredni', 0.44, 8),
+      patriot: new Kusy('patriot', 0.36, 6),
+      stihacka: new Kusy('stihacka', 0.42, 6),
+    };
+    const s = this.scena;
+    s.background = new Color(0x050b18);
+    this.mesic.position.set(-40, 60, -30);
+    s.add(this.nebe, this.mesic, ...this.blesky, krajina());
+    const okna = texturaOken(4, 6, 0.55);
     for (let i = 0; i < MESTA.length; i++) {
-      const s = new Sprite(Texture.from(texturaMesta(i + 1)));
-      s.anchor.set(0.5);
-      m.mestaSvetla.push(s);
-      svetla.addChild(s);
+      const m = new Mesto3D(i, okna);
+      this.mesta.push(m);
+      s.add(m.skupina);
     }
-    m.app.stage.addChild(
-      m.podklad,
-      svetla,
-      m.pod,
-      m.kour.vrstva,
-      m.zare.vrstva,
-      m.dyn,
-      m.popiskyVrstva,
-    );
-    m.hotovo = true;
-    m.zmenVelikost();
-    m.ro = new ResizeObserver(() => m.zmenVelikost());
-    m.ro.observe(host);
-    return m;
+    for (const k of [
+      ...Object.values(this.hrozby),
+      ...Object.values(this.jednotky),
+      this.zachytny,
+      this.rakety,
+    ])
+      s.add(k.sit);
+    this.koridory.sit.renderOrder = 1;
+    this.kruhy.sit.renderOrder = 2;
+    this.kour.sit.renderOrder = 3;
+    this.cary.sit.renderOrder = 4;
+    this.zare.sit.renderOrder = 5;
+    s.add(this.koridory.sit, this.kruhy.sit, this.kour.sit, this.cary.sit, this.zare.sit);
+
+    // popisky měst jsou obyčejný text nad plátnem: ostré v každém jazyce
+    this.stitky = el('div', { cls: 'stitky' });
+    MESTA.forEach((_, i) => {
+      const nazev = el('span', { cls: 'stitek-nazev' });
+      const dum = el('i', { cls: 'stitek-dum' });
+      const blesk = el('i', { cls: 'stitek-blesk' });
+      const koren = el(
+        'div',
+        { cls: 'stitek' },
+        nazev,
+        el('span', { cls: 'stitek-stav' }, dum, blesk),
+      );
+      this.stitkyMest.push({ koren, nazev, dum, blesk });
+      this.stitky.appendChild(koren);
+      const c = el('span', { cls: 'stitek-cislo', text: String(i + 1) });
+      this.cisla.push(c);
+      this.stitky.appendChild(c);
+    });
+    this.tlCele = el('button', {
+      cls: ['tl', 'cela-mapa', 'skryto'],
+      text: '⤢',
+      attrs: { type: 'button' },
+      on: { click: () => this.celaMapa() },
+    });
+    host.append(this.stitky, this.tlCele);
+    this.zem = new ZemniScena(this.platno3d, tz, tk);
+    this.mapaDotyk();
   }
 
-  platno(): HTMLCanvasElement {
-    return this.app.canvas;
+  static vytvor(host: HTMLElement): Promise<MapaView> {
+    return Promise.resolve(new MapaView(host));
   }
 
-  nastavPopisky(p: PopiskyMapy): void {
-    this.popisky = p;
-    if (this.hotovo) this.sestavPopisky();
+  /** Vrátí ovládání plátna mapě (po pohledu střelce, úvodu nebo odvetě). */
+  mapaDotyk(): void {
+    this.platno3d.dotyk = {
+      klepnuti: (x, y) => {
+        const r = this.platno3d.canvas.getBoundingClientRect();
+        if (this.naKlepnuti?.(x + r.left, y + r.top)) return;
+        // klepnutí na město ho přiblíží, druhé vrátí celou mapu
+        const k = this.hitMesto(x, y);
+        if (k !== null) this.prepniSoustredeni(k);
+      },
+      tah: (dx, dy, prstu) => {
+        const c = this.cilPohledu;
+        this.rucni = true;
+        if (prstu >= 2) {
+          c.az -= dx * 0.006;
+          c.el = MathUtils.clamp(c.el + dy * 0.005, 0.35, 1.35);
+          return;
+        }
+        const k = (c.d * 1.25) / Math.max(300, this.platno3d.vyska);
+        const cos = Math.cos(c.az);
+        const sin = Math.sin(c.az);
+        const nahoru = (dy * k) / Math.max(0.5, Math.sin(c.el));
+        c.x = MathUtils.clamp(c.x - dx * k * cos - nahoru * sin, -46, 46);
+        c.z = MathUtils.clamp(c.z + dx * k * sin - nahoru * cos, -40, 40);
+      },
+      priblizeni: (n) => {
+        this.rucni = true;
+        this.cilPohledu.d = MathUtils.clamp(this.cilPohledu.d / n, 32, this.vzdalenostCele() * 1.1);
+      },
+    };
+    this.stitky.classList.remove('skryto');
+  }
+
+  /** Předá plátno střelci: tah míří, držení střílí, myš míří pohybem. */
+  strelecDotyk(naStrelbu: (ano: boolean) => void): void {
+    let mys = false;
+    this.platno3d.dotyk = {
+      tah: (dx, dy) => {
+        if (!mys) this.zem.otoc(dx, dy);
+      },
+      najeti: (x, y) => {
+        mys = true;
+        this.zem.mirNa(x, y);
+      },
+      drzeni: (ano, x, y) => {
+        if (mys) this.zem.mirNa(x, y);
+        naStrelbu(ano);
+      },
+    };
+  }
+
+  /** Schová popisky mapy, když plátno ukazuje pohled ze země. */
+  zemniRezim(ano: boolean): void {
+    this.stitky.classList.toggle('skryto', ano);
+    if (ano) this.tlCele.classList.add('skryto');
+    else this.mapaDotyk();
+  }
+
+  nastavPopisky(p: PopiskyMapy, celaMapa = ''): void {
+    this.stitkyMest.forEach((s, i) => {
+      s.nazev.textContent = p.mesta[i] ?? '';
+    });
+    if (celaMapa) this.tlCele.setAttribute('aria-label', celaMapa);
   }
 
   /** Nová noc nebo jiná hra: zapomenout rozletěné střely a požáry. */
   vycistiEfekty(): void {
     this.strely = [];
-    this.vybuchy = [];
     this.pozary = [];
+    this.vraky = [];
+    this.castice.vycisti();
   }
 
-  private zmenVelikost(): void {
-    const w = Math.round(this.host.clientWidth);
-    if (w < 60 || w === this.sirka) return;
-    this.sirka = w;
-    this.pomer = w / VW;
-    this.vyska = Math.round(VH * this.pomer);
-    this.k = Math.max(0.92, Math.min(1.9, w / 390));
-    this.app.renderer.resize(this.sirka, this.vyska);
-    const stara = this.podklad.texture;
-    this.podklad.texture = Texture.from(podkladMapy(this.sirka, this.vyska, this.dpr));
-    this.podklad.width = this.sirka;
-    this.podklad.height = this.vyska;
-    if (stara !== Texture.EMPTY) stara.destroy(true);
-    this.sestavPopisky();
-    if (this.posledni) this.vykresli(this.posledni);
+  // ---------- kamera ----------
+
+  private vzdalenostCele(): number {
+    const pomer = this.platno3d.sirka / Math.max(1, this.platno3d.vyska);
+    const tan = Math.tan(MathUtils.degToRad(19));
+    return Math.max(42 / (tan * Math.max(0.3, pomer)), pomer > 1 ? 112 : 0);
   }
 
-  private bod(x: number, y: number): [number, number] {
-    return [x * this.pomer, y * this.pomer];
+  private celaMapa(): void {
+    this.rucni = false;
+    this.pevne = false;
+    this.soustredeni = null;
   }
 
-  private stredStitku(koridor: number): [number, number] {
-    const m = MESTA[koridor]!;
-    const [x, y] = this.bod(m.x, m.y);
-    return [x + m.stitek[0] * this.k, y + m.stitek[1] * this.k];
+  private prepniSoustredeni(k: number): void {
+    this.rucni = false;
+    this.soustredeni = this.pevne && this.soustredeni === k ? null : k;
+    this.pevne = this.soustredeni !== null;
   }
 
-  private sestavPopisky(): void {
-    for (const c of this.texty) c.destroy();
-    this.texty = [];
-    const text = (obsah: string, x: number, y: number, px: number, barva: number): void => {
-      const o = new Text({
-        text: obsah,
-        style: {
-          fontFamily: FONT,
-          fontSize: px,
-          fontWeight: '700',
-          fill: barva,
-          stroke: { color: 0x050b18, width: 3, join: 'round' },
-        },
-        resolution: this.dpr,
-      });
-      o.anchor.set(0.5);
-      o.position.set(x, y);
-      this.popiskyVrstva.addChild(o);
-      this.texty.push(o);
-    };
-    for (let i = 0; i < MESTA.length; i++) {
-      const [x, y] = this.stredStitku(i);
-      text(this.popisky.mesta[i] ?? '', x, y - 6 * this.k, 11.5 * this.k, 0xf3f7ff);
-      const [zx, zy] = this.bod(...(ZACATKY[i] as [number, number]));
-      text(String(i + 1), zx, zy, 11 * this.k, 0xffc9bd);
+  private hitMesto(x: number, y: number): number | null {
+    let nej: number | null = null;
+    let nejD = 34;
+    this.mesta.forEach((m, i) => {
+      const [mx, my] = this.naObrazovku(m.x, m.y + 0.5, m.z + 1);
+      const d = Math.hypot(mx - x, my - y);
+      if (d < nejD) {
+        nejD = d;
+        nej = i;
+      }
+    });
+    return nej;
+  }
+
+  /**
+   * Režie kamery: přiblíží koridor, kde se právě něco děje, a chvíli u něj zůstane.
+   * `hned` přeruší i ruční ovládání (balistický poplach). null vrátí celou mapu.
+   */
+  soustred(k: number | null, hned = false, cas = this.posledniCas): void {
+    if (!hned && (this.rucni || this.pevne || cas < this.drzDo)) return;
+    if (hned) this.rucni = false;
+    if (k !== this.soustredeni) this.drzDo = cas + (k === null ? 1500 : 4200);
+    this.soustredeni = k;
+  }
+
+  private nastavKameru(dt: number, cas: number): void {
+    const { cilPohledu: c, pohled: p } = this;
+    const cele = this.vzdalenostCele();
+    const navysku = this.platno3d.vyska > this.platno3d.sirka;
+    if (!this.rucni) {
+      if (this.soustredeni !== null) {
+        const m = this.mesta[this.soustredeni] as Mesto3D;
+        const [sx, sz] = smerKoridoru(this.soustredeni);
+        c.x = m.x - sx * 10;
+        c.z = m.z - sz * 10 + (navysku ? 3 : 0);
+        c.d = navysku ? 92 : 66;
+        c.el = 0.66;
+        c.az = 0;
+      } else {
+        c.x = 0.5;
+        c.z = navysku ? 4 : 3;
+        c.d = cele;
+        c.el = navysku ? 1.02 : 0.88;
+        c.az = 0;
+      }
     }
+    const f = this.platno3d.klid ? 1 : 1 - Math.exp(-dt * 2.6);
+    p.x += (c.x - p.x) * f;
+    p.z += (c.z - p.z) * f;
+    p.d += (c.d - p.d) * f;
+    p.az += (c.az - p.az) * f;
+    p.el += (c.el - p.el) * f;
+    this.tlCele.classList.toggle('skryto', !this.rucni && this.soustredeni === null);
+    const k = this.kamera;
+    const kyv = this.platno3d.klid || this.rucni ? 0 : Math.sin(cas / 9000) * 0.035;
+    k.aspect = this.platno3d.sirka / Math.max(1, this.platno3d.vyska);
+    k.updateProjectionMatrix();
+    const v = Math.cos(p.el) * p.d;
+    k.position.set(
+      p.x + Math.sin(p.az + kyv) * v,
+      Math.sin(p.el) * p.d,
+      p.z + Math.cos(p.az + kyv) * v,
+    );
+    if (this.otres > 0.01 && !this.platno3d.klid) {
+      const o = this.otres * p.d * 0.004;
+      k.position.x += Math.sin(cas / 23) * o;
+      k.position.y += Math.sin(cas / 17) * o;
+      this.otres *= Math.exp(-dt * 5);
+    }
+    // z velké dálky se stroje kreslí větší, aby byly na telefonu vidět
+    this.zvetseni = MathUtils.clamp(p.d / 105, 1, 1.75);
+    k.lookAt(p.x, 0, p.z);
+    k.updateMatrixWorld();
+  }
+
+  /** Bod světa → pixely plátna. */
+  private naObrazovku(x: number, y: number, z: number): [number, number] {
+    this.v.set(x, y, z).project(this.kamera);
+    return [((this.v.x + 1) / 2) * this.platno3d.sirka, ((1 - this.v.y) / 2) * this.platno3d.vyska];
+  }
+
+  /** −1 vlevo až 1 vpravo, pro prostorový zvuk. */
+  panorama(koridor: number, poloha: number): number {
+    const [x] = this.naObrazovku(...this.bodLetu(koridor, poloha, 'vrtulovy'));
+    return MathUtils.clamp((x / Math.max(1, this.platno3d.sirka)) * 2 - 1, -1, 1);
+  }
+
+  // ---------- místa ----------
+
+  private bodKoridoruSvet(koridor: number, t: number): [number, number] {
+    return naSvet(...bodKoridoru(koridor, t));
+  }
+
+  private bodLetu(koridor: number, poloha: number, druh: DruhHrozby): Bod {
+    const f = meziNulouAJednou(poloha / POCET_USEKU);
+    const [x, z] = this.bodKoridoruSvet(koridor, f);
+    let y = VYSKA_LETU[druh];
+    if (druh === 'balisticka') y = 34 * Math.sin(Math.PI * Math.min(1, 0.28 + f * 0.72)) + 0.6;
+    else if (f > 0.93) y *= Math.max(0.1, 1 - (f - 0.93) / 0.075);
+    return [x, vyskaZeme(x, z) + y, z];
+  }
+
+  /**
+   * Kde na koridoru jednotka opravdu stojí. Začátek koridoru bývá za hranicí nebo nad mořem,
+   * stroj se proto kreslí na nejbližším místě ukrajinské země směrem k městu.
+   */
+  private pevnaZem(koridor: number, usek: number): number {
+    const klic = koridor * POCET_USEKU + usek;
+    let t = this.stanoviste.get(klic);
+    if (t === undefined) {
+      const [nx, nz] = kolmice(koridor);
+      t = (usek + 0.5) / POCET_USEKU;
+      for (; t < 0.86; t += 0.02) {
+        const [x, z] = this.bodKoridoruSvet(koridor, t);
+        if (jeUkrajina(x, z) && jeUkrajina(x + nx * 4, z + nz * 4)) break;
+      }
+      this.stanoviste.set(klic, t);
+    }
+    return t;
+  }
+
+  private mistoJednotky(koridor: number, usek: number, poradi: number): Bod {
+    const [nx, nz] = kolmice(koridor);
+    const d = 3.4 + poradi * 4.2;
+    const t = this.pevnaZem(koridor, usek);
+    const [x, z] = this.bodKoridoruSvet(koridor, t);
+    const px = x + nx * d;
+    const pz = z + nz * d;
+    return [px, vyskaZeme(px, pz) + 0.05, pz];
   }
 
   // ---------- dotyk ----------
 
-  private lokalni(cx: number, cy: number): [number, number] {
-    const r = this.app.canvas.getBoundingClientRect();
+  private mistni(cx: number, cy: number): [number, number] {
+    const r = this.platno3d.canvas.getBoundingClientRect();
     return [cx - r.left, cy - r.top];
   }
 
-  /** Nejbližší letící hrozba v okruhu dotyku. */
-  hitHrozba(cx: number, cy: number): number | null {
-    const [x, y] = this.lokalni(cx, cy);
+  /** Nejbližší letící hrozba v okruhu dotyku. Cíle z `prednost` vyhrají, i když jsou o kousek dál. */
+  hitHrozba(cx: number, cy: number, prednost: number[] = []): number | null {
+    const [x, y] = this.mistni(cx, cy);
     let nej: number | null = null;
-    let nejD = 30 * Math.min(1.3, this.k);
+    let nejD = 36;
     for (const p of this.pozice) {
-      const d = Math.hypot(p.x - x, p.y - y);
+      const d = Math.hypot(p.x - x, p.y - y) - (prednost.includes(p.id) ? 14 : 0);
       if (d < nejD) {
         nejD = d;
         nej = p.id;
@@ -330,10 +500,11 @@ export class MapaView {
 
   /** Jednotka přímo pod prstem. */
   hitJednotka(cx: number, cy: number): string | null {
-    const [x, y] = this.lokalni(cx, cy);
+    const [x, y] = this.mistni(cx, cy);
     let nej: string | null = null;
-    let nejD = 14 * this.k;
-    for (const [id, [px, py]] of this.poziceJednotek) {
+    let nejD = 20;
+    for (const [id, b] of this.poziceJednotek) {
+      const [px, py] = this.naObrazovku(b[0], b[1] + 0.8, b[2]);
       const d = Math.hypot(px - x, py - y);
       if (d < nejD) {
         nejD = d;
@@ -345,19 +516,19 @@ export class MapaView {
 
   /** Nejbližší úsek koridoru. */
   hitUsek(cx: number, cy: number): { koridor: number; usek: number } | null {
-    const [x, y] = this.lokalni(cx, cy);
+    const [x, y] = this.mistni(cx, cy);
     let nej: { koridor: number; usek: number } | null = null;
-    let nejD = 34 * this.k;
-    for (let k = 0; k < MESTA.length; k++) {
+    let nejD = 46;
+    for (let k = 0; k < MESTA.length; k++)
       for (let u = 0; u < POCET_USEKU; u++) {
-        const [px, py] = this.bod(...stredUseku(k, u));
+        const [wx, wz] = naSvet(...stredUseku(k, u));
+        const [px, py] = this.naObrazovku(wx, vyskaZeme(wx, wz), wz);
         const d = Math.hypot(px - x, py - y);
         if (d < nejD) {
           nejD = d;
           nej = { koridor: k, usek: u };
         }
       }
-    }
     return nej;
   }
 
@@ -367,527 +538,797 @@ export class MapaView {
   pridejUdalosti(udalosti: BojovaUdalost[], cas: number): void {
     for (const u of udalosti) {
       if (u.typ === 'dopad') {
-        const m = MESTA[u.koridor]!;
-        const [cx, cy] = this.bod(m.x, m.y);
-        const n = this.pozary.length + 1;
-        const dx = ((((n * 37) % 17) - 8) / 8) * 9 * this.k;
-        const dy = ((((n * 53) % 13) - 6) / 6) * 6 * this.k;
-        const sila = u.druh === 'balisticka' ? 1.5 : u.druh === 'plocha' ? 1.25 : 0.9;
-        this.vybuchy.push({ x: cx + dx, y: cy + dy, start: cas, druh: 'dopad', sila });
-        this.pozary.push({ koridor: u.koridor, dx, dy, start: cas, sila });
-        if (this.pozary.length > 26) this.pozary.shift();
+        this.dopad(u, cas);
         continue;
       }
-      const kam = this.bod(...bodHrozby(u.koridor, u.poloha));
+      const kam = this.bodLetu(u.koridor, u.poloha, u.druh);
       let od = this.poziceJednotek.get(u.unitId);
-      if (u.druhJednotky === 'stihacka' || !od) od = [-10, kam[1] + 60 * this.k];
+      if (u.druhJednotky === 'stihacka' || !od) od = [kam[0] - 58, 12, kam[2] + 26];
       this.strely.push({
         u,
-        od: [od[0], od[1]],
+        od: [od[0], od[1] + (u.druhJednotky === 'stihacka' ? 0 : 1.2), od[2]],
+        kam,
         start: cas,
         let: STRELY[u.druhJednotky].ms,
-        kam,
-        boule: (u.threatId % 2 ? 1 : -1) * (u.druhJednotky === 'zachytne' ? 0.22 : 0.1),
+        bok: u.threatId % 2 ? 1 : -1,
+        hotova: false,
       });
     }
+  }
+
+  private dopad(u: Extract<BojovaUdalost, { typ: 'dopad' }>, cas: number): void {
+    const m = this.mesta[u.koridor] as Mesto3D;
+    const n = this.pozary.length + 1;
+    const naUzel = u.cil === 'energeticky';
+    const x = m.x + (naUzel ? m.uzel[0] : 0) + ((((n * 37) % 17) - 8) / 8) * (naUzel ? 0.9 : 2.2);
+    const z = m.z + (naUzel ? m.uzel[1] : 0) + ((((n * 53) % 13) - 6) / 6) * (naUzel ? 0.7 : 1.8);
+    const y = vyskaZeme(x, z) + 0.4;
+    const sila = u.druh === 'balisticka' ? 1.7 : u.druh === 'plocha' ? 1.35 : 1;
+    this.castice.vybuch(x, y, z, 1.25 * sila, true, this.platno3d.klid);
+    this.zablesk(x, y + 2, z, 260 * sila);
+    this.otres = Math.max(this.otres, sila);
+    this.pozary.push({ x, y, z, start: cas, sila });
+    if (this.pozary.length > 26) this.pozary.shift();
+    this.naEfekt?.('dopad', this.panorama(u.koridor, POCET_USEKU), sila);
+  }
+
+  private zablesk(x: number, y: number, z: number, sila: number): void {
+    const b = this.blesky[this.bleskIndex++ % this.blesky.length] as PointLight;
+    b.position.set(x, y, z);
+    b.intensity = this.platno3d.klid ? 0 : sila;
   }
 
   // ---------- kreslení ----------
 
   vykresli(st: StavMapy): void {
-    this.posledni = st;
-    if (!this.hotovo || this.sirka === 0) return;
-    const { k } = this;
-    const pulz = this.omezPohyb ? 0.5 : 0.5 + 0.5 * Math.sin(st.cas / 260);
-    this.pod.clear();
-    this.dyn.clear();
-    this.zare.zacni();
-    this.kour.zacni();
+    const dt = MathUtils.clamp((st.cas - this.posledniCas) / 1000, 0, 0.1);
+    this.posledniCas = st.cas;
+    this.nastavKameru(dt, st.cas);
+    const davky = [this.zare, this.kour, this.cary, this.koridory, this.kruhy];
+    const kusy = [
+      ...Object.values(this.hrozby),
+      ...Object.values(this.jednotky),
+      this.zachytny,
+      this.rakety,
+    ];
+    for (const d of davky) d.zacni();
+    for (const k of kusy) k.zacni();
+    this.koridory.cas(this.platno3d.klid ? 0 : st.cas / 900);
 
     const svitani = meziNulouAJednou(st.svitani ?? 0);
-    if (svitani > 0) {
-      this.pod.rect(0, 0, this.sirka, this.vyska).fill({ color: 0x8fb0d8, alpha: 0.2 * svitani });
-      this.zare.dej(
-        this.sirka * 1.02,
-        this.vyska * 0.42,
-        this.sirka * 1.5,
-        0xff9d5c,
-        0.42 * svitani,
-      );
-    }
-    this.kresliMesta(st, svitani);
-    this.kresliKoridory(st, pulz);
-    if (st.bezJednotek) this.poziceJednotek.clear();
-    else this.kresliJednotky(st, pulz);
-    this.kresliPozary(st);
-    this.kresliHrozby(st, pulz);
-    this.kresliStrely(st);
-    this.kresliVybuchy(st.cas);
-    this.kresliStitky(st, k);
+    this.nebe.intensity = 1.7 + 0.8 * svitani;
+    this.mesic.color.setHex(svitani > 0.3 ? 0xffb98a : 0xbcd2ff);
+    this.mesic.position.set(svitani > 0.3 ? 70 : -40, 60 - 30 * svitani, -20);
+    this.mesic.intensity = 2.1 + 1.2 * svitani;
+    for (const b of this.blesky) b.intensity *= Math.exp(-dt * 9);
 
-    this.zare.skonci();
-    this.kour.skonci();
-    this.app.render();
+    const hrozby = st.zobrazHrozby ? visibleThreats(st.state) : [];
+    this.kresliMesta(st, svitani);
+    this.kresliKoridory(st);
+    this.poziceJednotek.clear();
+    if (!st.bezJednotek) this.kresliJednotky(st, hrozby);
+    this.kresliHrozby(st, hrozby);
+    this.kresliStrely(st, dt);
+    this.kresliVraky(dt);
+    this.kresliPozary(st);
+    if (st.ukazatel) this.kresliUkazatel(st.ukazatel, st.cas);
+    else delete this.platno3d.canvas.dataset['cil'];
+    this.castice.krok(dt);
+    this.castice.kresli(this.zare, this.kour, this.cary);
+
+    for (const d of davky) d.skonci();
+    for (const k of kusy) k.skonci();
+    this.kresliStitky(st);
+    this.platno3d.vykresli(this.scena, this.kamera, st.cas);
+  }
+
+  private hp(st: StavMapy, i: number, druh: 'obytna' | 'energeticky'): number {
+    const t = st.state.targets.find((x) => x.koridor === i && x.druh === druh);
+    return t ? t.hp : st.state.balance.cile.odolnost;
   }
 
   private kresliMesta(st: StavMapy, svitani: number): void {
     const b = st.state.balance;
-    for (let i = 0; i < MESTA.length; i++) {
-      const m = MESTA[i]!;
-      const s = this.mestaSvetla[i] as Sprite;
-      const [x, y] = this.bod(m.x, m.y);
-      s.position.set(x, y);
-      s.width = s.height = (i === 0 ? 86 : 70) * this.k;
-      const e = st.state.targets.find((t) => t.koridor === i && t.druh === 'energeticky');
-      const hp = e ? e.hp / b.cile.odolnost : 1;
-      const tma = e !== undefined && e.hp < b.konce.odolnostMin;
-      // pod hranicí odolnosti město zhasne, těsně nad ní světla blikají
-      let jas = tma ? 0.1 : 0.55 + 0.45 * hp;
-      if (!tma && hp < 0.8 && !this.omezPohyb)
-        jas *= 0.86 + 0.14 * Math.sin(st.cas / 90 + i * 2) * Math.sin(st.cas / 37);
-      s.alpha = jas * (1 - 0.55 * svitani);
-    }
+    this.mesta.forEach((m, i) => {
+      const hpE = this.hp(st, i, 'energeticky');
+      const f = hpE / b.cile.odolnost;
+      const tma = hpE < b.konce.odolnostMin;
+      let jas = tma ? 0.06 : 0.6 + 0.55 * f;
+      // těsně nad hranicí odolnosti světla kolísají, pod ní město zhasne
+      if (!tma && f < 0.8 && !this.platno3d.klid)
+        jas *= 0.85 + 0.15 * Math.sin(st.cas / 140 + i * 2) * Math.sin(st.cas / 61);
+      m.nastav(jas, f, svitani);
+      const g = jas * (1 - 0.7 * svitani);
+      this.zare.dej(m.x, m.y + 0.8, m.z, i === 0 ? 8.5 : 7, 0xffb163, 0.5 * g);
+      this.zare.dej(m.x, m.y + 0.6, m.z, 3.4, 0xffdca6, 0.4 * g);
+    });
   }
 
-  private kresliKoridory(st: StavMapy, pulz: number): void {
-    const g = this.pod;
-    const { k } = this;
+  private kresliKoridory(st: StavMapy): void {
     const b = st.state.balance;
-    // kolik jednotek kryje který úsek
-    const kryti = MESTA.map(() => new Array<number>(POCET_USEKU).fill(0));
-    if (!st.bezJednotek)
-      for (const u of st.state.units) {
-        if (u.koridor === null || u.druh === 'stihacka' || u.presun) continue;
-        const cfg = b.jednotky[u.druh];
-        if (cfg.zasoba !== null && st.state.stock[cfg.zasoba] < 1) continue;
-        const radek = kryti[u.koridor] as number[];
-        if (u.druh === 'patriot') radek[POCET_USEKU - 1]! += 1;
-        else
-          for (let i = u.usek; i < Math.min(POCET_USEKU, u.usek + cfg.dosah); i++)
-            radek[i] = (radek[i] as number) + 1;
-      }
+    const pulz = this.platno3d.klid ? 0.5 : 0.5 + 0.5 * Math.sin(st.cas / 260);
+    const vybrana = st.state.units.find((u) => u.id === st.vybranaJednotka) ?? null;
     for (let i = 0; i < MESTA.length; i++) {
       const hlavni = st.zvyraznit.includes(i);
-      const [zx, zy] = this.bod(...(ZACATKY[i] as [number, number]));
-      const [mx, my] = this.bod(MESTA[i]!.x, MESTA[i]!.y);
-      if (hlavni) {
-        g.moveTo(zx, zy)
-          .lineTo(mx, my)
-          .stroke({ width: 12 * k, color: 0xff5a3c, alpha: 0.12 + 0.16 * pulz, cap: 'round' });
-        this.zare.dej(zx, zy, (56 + 16 * pulz) * k, 0xff5a3c, 0.7);
-      }
+      const kryti = new Array<number>(POCET_USEKU).fill(0);
+      if (!st.bezJednotek)
+        for (const u of st.state.units) {
+          if (u.koridor !== i || u.druh === 'stihacka' || u.presun) continue;
+          const cfg = b.jednotky[u.druh];
+          if (cfg.zasoba !== null && st.state.stock[cfg.zasoba] < 1) continue;
+          const od = u.druh === 'patriot' ? POCET_USEKU - 1 : u.usek;
+          for (let k = od; k < Math.min(POCET_USEKU, od + cfg.dosah); k++)
+            kryti[k] = (kryti[k] as number) + 1;
+        }
+      const [zx, zz] = this.bodKoridoruSvet(i, 0);
       for (let u = 0; u < POCET_USEKU; u++) {
-        const [ax, ay] = this.bod(...bodKoridoru(i, (u + 0.05) / POCET_USEKU));
-        const [bx, by] = this.bod(...bodKoridoru(i, (u + (u === 3 ? 0.78 : 0.95)) / POCET_USEKU));
-        const n = (kryti[i] as number[])[u] as number;
-        g.moveTo(ax, ay)
-          .lineTo(bx, by)
-          .stroke({
-            width: (n > 0 ? 1.3 + 0.5 * Math.min(4, n) : 1) * k,
-            color: n > 0 ? 0x7fc4ff : 0xb9c6da,
-            alpha: n > 0 ? 0.26 + 0.07 * Math.min(4, n) : 0.28,
-            cap: 'round',
-          });
+        const [ax, az] = this.bodKoridoruSvet(i, (u + 0.05) / POCET_USEKU);
+        const [bx, bz] = this.bodKoridoruSvet(i, (u + (u === 3 ? 0.8 : 0.95)) / POCET_USEKU);
+        const n = kryti[u] as number;
+        // pásy se kreslí po kouscích, aby kopírovaly terén
+        const dilu = 4;
+        for (let d = 0; d < dilu; d++) {
+          const x0 = ax + ((bx - ax) * d) / dilu;
+          const z0 = az + ((bz - az) * d) / dilu;
+          const x1 = ax + ((bx - ax) * (d + 1)) / dilu;
+          const z1 = az + ((bz - az) * (d + 1)) / dilu;
+          const y0 = vyskaZeme(x0, z0) + 0.35;
+          const y1 = vyskaZeme(x1, z1) + 0.35;
+          const w = n > 0 ? 0.3 + 0.1 * Math.min(4, n) : 0.2;
+          this.koridory.dej(
+            x0,
+            y0,
+            z0,
+            x1,
+            y1,
+            z1,
+            w,
+            w,
+            n > 0 ? 0x6fbcff : 0xb9c6da,
+            n > 0 ? 0.75 : 0.32,
+            1,
+            1.5,
+          );
+          if (hlavni)
+            this.koridory.dej(
+              x0,
+              y0 + 0.2,
+              z0,
+              x1,
+              y1 + 0.2,
+              z1,
+              1.5,
+              1.5,
+              0xff5a3c,
+              0.25 + 0.3 * pulz,
+            );
+        }
+        // kam jde vybraná jednotka postavit
+        if (vybrana && (vybrana.druh !== 'patriot' || u === POCET_USEKU - 1)) {
+          const [sx, sz] = naSvet(...stredUseku(i, u));
+          const tady = vybrana.koridor === i && vybrana.usek === u;
+          this.kruhy.dej(
+            sx,
+            vyskaZeme(sx, sz) + 0.4,
+            sz,
+            1.8 + 0.25 * pulz,
+            tady ? 0xffffff : 0xffd046,
+            0.95,
+            0.72,
+            1,
+            0.22,
+          );
+        }
       }
-      g.circle(zx, zy, 8.5 * k)
-        .fill({ color: 0x3a1118, alpha: 0.92 })
-        .stroke({ width: 1.3 * k, color: 0xff6b57, alpha: hlavni ? 1 : 0.75 });
+      this.zare.dej(
+        zx,
+        vyskaZeme(zx, zz) + 1,
+        zz,
+        hlavni ? 5 + 1.5 * pulz : 2.6,
+        0xff5a3c,
+        hlavni ? 0.8 : 0.4,
+      );
     }
   }
 
-  private mistoJednotky(koridor: number, usek: number, poradi: number): [number, number] {
-    const [x, y] = this.bod(...stredUseku(koridor, usek));
-    const [nx, ny] = kolmice(koridor);
-    const d = (13 + poradi * 17) * this.k;
-    return [x + nx * d, y + ny * d];
-  }
-
-  private kresliJednotky(st: StavMapy, pulz: number): void {
-    const g = this.dyn;
-    const { k } = this;
+  private kresliJednotky(st: StavMapy, hrozby: VisibleThreat[]): void {
     const b = st.state.balance;
-    this.poziceJednotek.clear();
     const naUseku = new Map<string, number>();
     const vybrana = st.state.units.find((u) => u.id === st.vybranaJednotka) ?? null;
-    if (vybrana && vybrana.koridor !== null) this.kresliDosah(st, vybrana, pulz);
+    if (vybrana && vybrana.koridor !== null) this.kresliDosah(st, vybrana);
     for (const u of st.state.units) {
       if (u.koridor === null || u.druh === 'stihacka') continue;
       const cfg = b.jednotky[u.druh];
       const usek = u.druh === 'patriot' ? POCET_USEKU - 1 : u.usek;
-      const klic = `${u.koridor}:${usek}`;
+      const klic = `${u.koridor}:${Math.round(this.pevnaZem(u.koridor, usek) * 12)}`;
       const poradi = naUseku.get(klic) ?? 0;
       naUseku.set(klic, poradi + 1);
       const barva = BARVY_JEDNOTEK[u.druh];
-      let [px, py] = this.mistoJednotky(u.koridor, usek, poradi);
+      let [px, py, pz] = this.mistoJednotky(u.koridor, usek, poradi);
+      const [sx, sz] = smerKoridoru(u.koridor);
+      let kurz = Math.atan2(-sx, -sz);
       if (u.presun) {
         const celkem = Math.max(1, Math.round(b.casovani.presunMobilni / b.casovani.dt));
         const f = 1 - meziNulouAJednou((u.presun.doTicku - st.state.tick) / celkem);
-        const [qx, qy] = this.mistoJednotky(u.presun.koridor, u.presun.usek, 0);
-        g.moveTo(px, py)
-          .lineTo(qx, qy)
-          .stroke({ width: 1.4 * k, color: barva, alpha: 0.45 });
-        g.circle(qx, qy, 8 * k).stroke({ width: 1.4 * k, color: barva, alpha: 0.7 });
+        const [qx, qy, qz] = this.mistoJednotky(u.presun.koridor, u.presun.usek, 0);
+        this.koridory.dej(px, py + 0.4, pz, qx, qy + 0.4, qz, 0.25, 0.25, barva, 0.8, 1, 1.2);
+        this.kruhy.dej(qx, qy + 0.3, qz, 1.9, barva, 0.9, 0.8);
+        kurz = Math.atan2(qx - px, qz - pz);
         px += (qx - px) * f;
-        py += (qy - py) * f;
+        pz += (qz - pz) * f;
+        py = vyskaZeme(px, pz) + 0.05;
+        // světla a prach za jedoucím autem
+        if (this.castice.r() < 0.3)
+          this.castice.pridej({
+            druh: 'kour',
+            x: px,
+            y: py + 0.2,
+            z: pz,
+            vy: 0.4,
+            zivot: 1.2,
+            r0: 0.3,
+            r1: 1,
+            barva: 0x8a8678,
+            alfa: 0.3,
+          });
       }
-      this.poziceJednotek.set(u.id, [px, py]);
+      this.poziceJednotek.set(u.id, [px, py, pz]);
       const prazdna = cfg.zasoba !== null && st.state.stock[cfg.zasoba] < 1;
       const je = u.id === st.vybranaJednotka;
-      const alfa = prazdna ? 0.4 : 1;
-      if (je) this.zare.dej(px, py, 46 * k, barva, 0.55 + 0.25 * pulz);
-      g.circle(px, py, 8.2 * k)
-        .fill({ color: 0x0b1526, alpha: 0.94 })
-        .stroke({ width: (je ? 2 : 1.1) * k, color: je ? 0xffffff : barva, alpha: alfa });
-      kresliTvar(g, IKONY_JEDNOTEK[u.druh], px, py, 10.5 * k, 0, barva, alfa);
-      // přebíjení: oblouk, který se zaplňuje
+      // na zemi stojí stroj natočený ke směru útoku
+      this.jednotky[u.druh].dej(
+        px,
+        py,
+        pz,
+        kurz,
+        0,
+        0,
+        (je ? 1.2 : 1) * Math.min(1.45, this.zvetseni),
+        prazdna ? 0x59606b : 0xffffff,
+      );
       const zbyva = u.prebitiDoTicku - st.state.tick;
-      if (st.state.phase === 'noc' && zbyva > 0 && cfg.prebiti > 0) {
-        const f = 1 - meziNulouAJednou((zbyva * b.casovani.dt) / cfg.prebiti);
-        const r = 10.6 * k;
-        g.moveTo(px, py - r)
-          .arc(px, py, r, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2)
-          .stroke({ width: 1.6 * k, color: barva, alpha: 0.95 });
-      }
-      if (prazdna)
-        g.moveTo(px - 6 * k, py + 6 * k)
-          .lineTo(px + 6 * k, py - 6 * k)
-          .stroke({ width: 1.8 * k, color: 0xff6b57 });
+      const nabito =
+        st.state.phase === 'noc' && zbyva > 0 && cfg.prebiti > 0
+          ? 1 - meziNulouAJednou((zbyva * b.casovani.dt) / cfg.prebiti)
+          : 1;
+      this.kruhy.dej(
+        px,
+        py + 0.12,
+        pz,
+        2,
+        prazdna ? 0xff6b57 : je ? 0xffffff : barva,
+        prazdna ? 0.7 : 1,
+        0.84,
+        nabito,
+        0.2,
+      );
+      if (je) this.zare.dej(px, py + 1, pz, 3.4, barva, 0.5);
+      if (u.druh === 'mobilni' && !u.presun) this.kresliSvetlomet(st, u, [px, py, pz], hrozby);
     }
   }
 
-  private kresliDosah(st: StavMapy, u: Unit, pulz: number): void {
-    const g = this.pod;
-    const { k } = this;
+  /** Kužel světlometu: hledá, a když je cíl v úseku, drží se ho. */
+  private kresliSvetlomet(st: StavMapy, u: Unit, od: Bod, hrozby: VisibleThreat[]): void {
+    if (st.state.phase !== 'noc') return;
+    const cile = hrozby.filter(
+      (h) =>
+        h.koridor === u.koridor &&
+        h.usek === u.usek &&
+        h.druh !== 'balisticka' &&
+        h.druh !== 'plocha',
+    );
+    const c = cile.find((h) => h.nasviceno) ?? cile[0];
+    if (!c) {
+      const a = st.cas / 1700 + u.id.charCodeAt(u.id.length - 1) * 1.7;
+      const kl = this.platno3d.klid ? 0 : 1;
+      this.cary.dej(
+        od[0],
+        od[1] + 1.2,
+        od[2],
+        od[0] + Math.sin(a * kl) * 5,
+        od[1] + 11,
+        od[2] + Math.cos(a * 0.8 * kl) * 4,
+        0.12,
+        1.1,
+        0xbfd8ff,
+        0.16,
+        0,
+      );
+      return;
+    }
+    const k = this.bodLetu(c.koridor, c.poloha, c.druh);
+    const sila = c.nasviceno ? 0.75 : 0.32;
+    this.cary.dej(
+      od[0],
+      od[1] + 1.2,
+      od[2],
+      k[0],
+      k[1],
+      k[2],
+      0.15,
+      c.nasviceno ? 2.4 : 1.2,
+      0xe6f0ff,
+      sila,
+      0.55,
+    );
+  }
+
+  private kresliDosah(st: StavMapy, u: Unit): void {
     const barva = BARVY_JEDNOTEK[u.druh];
-    const m = MESTA[u.koridor as number]!;
+    const m = this.mesta[u.koridor as number] as Mesto3D;
     if (u.druh === 'patriot') {
-      const [x, y] = this.bod(m.x, m.y);
-      const r = 34 * k;
-      g.circle(x, y, r)
-        .fill({ color: barva, alpha: 0.1 })
-        .stroke({ width: 1.6 * k, color: barva, alpha: 0.7 + 0.3 * pulz });
+      this.kruhy.dej(m.x, m.y + 0.5, m.z, 8, barva, 0.9, 0.93, 1, 0.12);
       return;
     }
     const cfg = st.state.balance.jednotky[u.druh];
-    const [ax, ay] = this.bod(...bodKoridoru(u.koridor as number, u.usek / POCET_USEKU));
-    const [bx, by] = this.bod(
-      ...bodKoridoru(u.koridor as number, Math.min(1, (u.usek + cfg.dosah) / POCET_USEKU)),
-    );
-    g.moveTo(ax, ay)
-      .lineTo(bx, by)
-      .stroke({ width: 13 * k, color: barva, alpha: 0.24 + 0.12 * pulz, cap: 'round' });
+    for (let i = u.usek; i < Math.min(POCET_USEKU, u.usek + cfg.dosah); i++) {
+      const [ax, az] = this.bodKoridoruSvet(u.koridor as number, i / POCET_USEKU);
+      const [bx, bz] = this.bodKoridoruSvet(u.koridor as number, (i + 1) / POCET_USEKU);
+      this.koridory.dej(
+        ax,
+        vyskaZeme(ax, az) + 0.8,
+        az,
+        bx,
+        vyskaZeme(bx, bz) + 0.8,
+        bz,
+        1.7,
+        1.7,
+        barva,
+        0.55,
+      );
+    }
   }
 
-  private kresliCil(
+  private skupina(
     druh: DruhHrozby,
     kusu: number,
-    x: number,
-    y: number,
-    uhel: number,
+    [x, y, z]: Bod,
+    koridor: number,
+    poloha: number,
     cas: number,
     seminko: number,
-    alfa = 1,
+    barva = 0xffffff,
   ): void {
-    const g = this.dyn;
-    const { k } = this;
-    const barva = BARVY_HROZEB[druh];
-    if (druh === 'plocha' || druh === 'balisticka') {
-      kresliTvar(
-        g,
-        IKONY_HROZEB[druh],
-        x,
-        y,
-        (druh === 'balisticka' ? 21 : 19) * k,
-        uhel,
-        barva,
-        alfa,
-      );
+    const [sx, sz] = smerKoridoru(koridor);
+    const kurz = Math.atan2(sx, sz);
+    const kusy = this.hrozby[druh];
+    if (druh === 'balisticka' || druh === 'plocha') {
+      let sklon = 0;
+      if (druh === 'balisticka') {
+        const a = this.bodLetu(koridor, poloha, druh);
+        const b = this.bodLetu(koridor, poloha + 0.12, druh);
+        sklon = Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2]) + 1e-4);
+      }
+      kusy.dej(x, y, z, kurz, sklon, 0, this.zvetseni * 1.15, barva);
       return;
     }
     const n = Math.max(1, Math.min(SESTAVA.length, kusu));
-    const c = Math.cos(uhel);
-    const s = Math.sin(uhel);
     for (let i = 0; i < n; i++) {
-      const [ox, oy] = SESTAVA[i] as [number, number];
-      const hou = this.omezPohyb ? 0 : Math.sin(cas / 420 + i * 1.9 + seminko) * 0.8;
-      const lx = (ox + hou) * k;
-      const ly = oy * k;
-      kresliTvar(
-        g,
-        IKONY_HROZEB[druh],
-        x + lx * c - ly * s,
-        y + lx * s + ly * c,
-        8.6 * k,
-        uhel,
+      const [ox, oz] = SESTAVA[i] as [number, number];
+      const hou = this.platno3d.klid ? 0 : Math.sin(cas / 420 + i * 1.9 + seminko);
+      kusy.dej(
+        x + (ox * Math.cos(kurz) + oz * Math.sin(kurz)) * this.zvetseni,
+        y + hou * 0.25,
+        z + (oz * Math.cos(kurz) - ox * Math.sin(kurz)) * this.zvetseni,
+        kurz,
+        0,
+        hou * 0.12,
+        this.zvetseni,
         barva,
-        alfa,
       );
     }
   }
 
-  private kresliHrozby(st: StavMapy, pulz: number): void {
+  private kresliHrozby(st: StavMapy, hrozby: VisibleThreat[]): void {
     this.pozice = [];
-    if (!st.zobrazHrozby) return;
-    const g = this.dyn;
-    const { k } = this;
-    for (const v of visibleThreats(st.state)) {
-      const [x, y] = this.bod(...bodHrozby(v.koridor, v.poloha));
-      this.pozice.push({ id: v.id, x, y });
+    const pulz = this.platno3d.klid ? 0.5 : 0.5 + 0.5 * Math.sin(st.cas / 200);
+    for (const v of hrozby) {
       const druh: DruhHrozby = v.odhalenaNavnada ? 'navnada' : v.druh;
+      const b = this.bodLetu(v.koridor, v.poloha, druh);
+      const [x, y, z] = b;
+      const [ox, oy] = this.naObrazovku(x, y, z);
+      this.pozice.push({ id: v.id, x: ox, y: oy, bod: b });
       const barva = BARVY_HROZEB[druh];
-      const [dx, dy] = smerKoridoru(v.koridor);
-      // stopa za cílem: čím rychlejší, tím delší
-      const delka =
-        (druh === 'balisticka' ? 90 : druh === 'plocha' ? 54 : druh === 'proudovy' ? 42 : 20) * k;
-      const [zx, zy] = this.bod(...(ZACATKY[v.koridor] as [number, number]));
-      const uletel = Math.hypot(x - zx, y - zy);
-      const dil = 5;
-      for (let i = 0; i < dil; i++) {
-        const a = Math.min(uletel, (delka * i) / dil + 6 * k);
-        const c = Math.min(uletel, (delka * (i + 1)) / dil + 6 * k);
-        g.moveTo(x - dx * a, y - dy * a)
-          .lineTo(x - dx * c, y - dy * c)
-          .stroke({ width: (3 - i * 0.45) * k, color: barva, alpha: 0.5 * (1 - i / dil) });
+      const zem = vyskaZeme(x, z);
+      this.skupina(
+        druh,
+        v.kusu,
+        b,
+        v.koridor,
+        v.poloha,
+        st.cas,
+        v.id,
+        v.nasviceno ? 0xffffff : 0xd5dcec,
+      );
+      // svislá čára a kruh na zemi: je poznat, nad čím přesně letí
+      this.cary.dej(x, y, z, x, zem + 0.3, z, 0.08, 0.08, barva, 0.45);
+      this.kruhy.dej(x, zem + 0.25, z, v.kusu > 1 ? 2.4 : 1.4, barva, 0.65, 0.8, 1, 0.14);
+      const [sx, sz] = smerKoridoru(v.koridor);
+      const delka = druh === 'balisticka' ? 0 : druh === 'plocha' ? 9 : druh === 'proudovy' ? 6 : 3;
+      if (delka > 0)
+        this.cary.dej(
+          x - sx,
+          y,
+          z - sz,
+          x - sx * delka,
+          y,
+          z - sz * delka,
+          0.35,
+          0.02,
+          barva,
+          0.7,
+          0,
+        );
+      if (druh === 'balisticka') {
+        const a = this.bodLetu(v.koridor, v.poloha - 0.7, druh);
+        this.cary.dej(x, y, z, a[0], a[1], a[2], 0.7, 0.05, 0xffb070, 0.95, 0);
+        const m = this.mesta[v.koridor] as Mesto3D;
+        this.kruhy.dej(m.x, m.y + 0.5, m.z, 4.5 + 3 * pulz, 0xff2d4a, 1 - 0.6 * pulz, 0.88, 1, 0.1);
       }
       this.zare.dej(
         x,
         y,
-        (druh === 'balisticka' ? 74 : 44) * k,
+        z,
+        druh === 'balisticka' ? 4 : v.kusu > 1 ? 3.6 : 2.4,
         barva,
-        druh === 'navnada' ? 0.16 : 0.42,
+        druh === 'navnada' ? 0.2 : 0.5,
       );
-      if (druh === 'balisticka')
-        g.circle(x, y, (15 + 9 * pulz) * k).stroke({
-          width: 2 * k,
-          color: 0xff2d4a,
-          alpha: 0.95 - 0.6 * pulz,
-        });
-      if (v.id === st.vybranaHrozba) {
-        const r = 17 * k;
+      if (v.nasviceno) this.zare.dej(x, y, z, 5, 0xdfeaff, 0.45);
+      if (v.id === st.vybranaHrozba || v.nasviceno) {
+        // zaměřovač drží velikost na obrazovce
+        const r = this.pohled.d * 0.03;
         for (let i = 0; i < 4; i++) {
-          const a = (i * Math.PI) / 2 + Math.PI / 4;
-          g.moveTo(x + Math.cos(a - 0.38) * r, y + Math.sin(a - 0.38) * r)
-            .arc(x, y, r, a - 0.38, a + 0.38)
-            .stroke({ width: 2.2 * k, color: 0xffffff });
+          const a = (i * Math.PI) / 2 + Math.PI / 4 + (this.platno3d.klid ? 0 : st.cas / 1400);
+          this.cary.dej(
+            x + Math.cos(a) * r,
+            y,
+            z + Math.sin(a) * r,
+            x + Math.cos(a) * r * 1.5,
+            y,
+            z + Math.sin(a) * r * 1.5,
+            0.22,
+            0.22,
+            0xffffff,
+            1,
+          );
         }
       }
-      this.kresliCil(druh, v.kusu, x, y, uhelKoridoru(v.koridor), st.cas, v.id);
-      if (v.zakazPalby)
-        g.circle(x, y, 15 * k).stroke({ width: 1.8 * k, color: 0x9ccaff, alpha: 0.95 });
+      if (v.zakazPalby) this.kruhy.dej(x, y, z, 3.6, 0x9ccaff, 0.95, 0.9);
     }
   }
 
-  private kresliStrely(st: StavMapy): void {
-    const g = this.dyn;
-    const { k } = this;
+  private kresliStrely(st: StavMapy, dt: number): void {
     const dal: Strela[] = [];
     for (const s of this.strely) {
       const f = (st.cas - s.start) / s.let;
-      const def = STRELY[s.u.druhJednotky];
-      // cíl mezitím letí dál: buď ještě existuje, nebo ho dolétáváme jako „ducha“
       const zivy = this.pozice.find((p) => p.id === s.u.threatId);
-      if (zivy) s.kam = [zivy.x, zivy.y];
+      if (zivy) s.kam = zivy.bod;
       if (f >= 1) {
-        this.vybuchy.push({
-          x: s.kam[0],
-          y: s.kam[1],
-          start: st.cas,
-          druh: s.u.druhJednotky === 'reb' ? 'ruseni' : s.u.zasah ? 'sestrel' : 'minuti',
-          sila: s.u.druhJednotky === 'patriot' ? 1.35 : 1,
-        });
+        this.konecStrely(s);
         continue;
       }
       dal.push(s);
+      // zasažený cíl v simulaci už není, na obrazovce letí, dokud k němu střela nedoletí
       if (s.u.zasah && !zivy)
-        this.kresliCil(
-          s.u.druh,
-          s.u.kusu,
-          s.kam[0],
-          s.kam[1],
-          uhelKoridoru(s.u.koridor),
-          st.cas,
-          s.u.threatId,
-        );
-      const [ax, ay] = s.od;
-      const [bx, by] = s.kam;
-      const kx = (ax + bx) / 2 - (by - ay) * s.boule;
-      const ky = (ay + by) / 2 + (bx - ax) * s.boule;
-      const na = (t: number): [number, number] => {
-        const q = 1 - t;
-        return [q * q * ax + 2 * q * t * kx + t * t * bx, q * q * ay + 2 * q * t * ky + t * t * by];
-      };
-      if (s.u.druhJednotky === 'mobilni') {
-        // svítící střely: krátké čárky v dávce
-        for (let i = 0; i < 7; i++) {
-          const t = f * 1.5 - i * 0.09;
-          if (t < 0 || t > 1) continue;
-          const [x, y] = na(t);
-          const [x2, y2] = na(Math.max(0, t - 0.07));
-          g.moveTo(x2, y2)
-            .lineTo(x, y)
-            .stroke({ width: 1.5 * k, color: def.barva, alpha: 0.95 });
-        }
-        this.zare.dej(ax, ay, 20 * k, def.barva, 0.6 * (1 - f));
-        continue;
-      }
-      if (s.u.druhJednotky === 'reb') {
-        for (let i = 0; i < 3; i++) {
-          const r = ((f + i / 3) % 1) * 26 * k;
-          g.circle(ax, ay, r).stroke({
-            width: 1.4 * k,
-            color: def.barva,
-            alpha: 0.8 * (1 - r / (26 * k)),
-          });
-        }
-        continue;
-      }
-      const e = f * f * (1.6 - 0.6 * f);
-      const [x, y] = na(e);
-      if (def.stopa > 0) {
-        const dilu = 9;
-        for (let i = 0; i < dilu; i++) {
-          const t1 = (e * i) / dilu;
-          const t2 = (e * (i + 1)) / dilu;
-          const [x1, y1] = na(t1);
-          const [x2, y2] = na(t2);
-          g.moveTo(x1, y1)
-            .lineTo(x2, y2)
-            .stroke({
-              width: (0.8 + 1.5 * def.stopa) * k,
-              color: def.barva,
-              alpha: (def.stopa * 0.75 * (i + 1)) / dilu,
-            });
-        }
-      }
-      this.zare.dej(x, y, (18 + 16 * def.stopa) * k, def.barva, 0.95);
-      if (def.stopa > 0.5) this.zare.dej(ax, ay, 34 * k, 0xffb46b, 0.8 * (1 - f) ** 2);
-      g.circle(x, y, 1.7 * k).fill({ color: 0xffffff });
+        this.skupina(s.u.druh, s.u.kusu, s.kam, s.u.koridor, s.u.poloha, st.cas, s.u.threatId);
+      this.kresliStrelu(s, f, dt, st.cas);
     }
     this.strely = dal;
   }
 
-  private kresliVybuchy(cas: number): void {
-    const g = this.dyn;
-    const { k } = this;
-    const dal: Vybuch[] = [];
-    for (const v of this.vybuchy) {
-      const doba = v.druh === 'dopad' ? 1500 : v.druh === 'sestrel' ? 850 : 380;
-      const f = (cas - v.start) / doba;
-      if (f >= 1) continue;
-      dal.push(v);
-      const z = 1 - f;
-      const r = v.sila * k;
-      if (v.druh === 'minuti') {
-        g.circle(v.x, v.y, (3 + 8 * f) * r).stroke({
-          width: 1.2 * k,
-          color: 0xaab6c8,
-          alpha: 0.6 * z,
+  private kresliStrelu(s: Strela, f: number, dt: number, cas: number): void {
+    const { barva } = STRELY[s.u.druhJednotky];
+    const [ax, ay, az] = s.od;
+    const [bx, by, bz] = s.kam;
+    const na = (t: number, oblouk: number, bok: number): Bod => {
+      const o = Math.sin(Math.PI * t);
+      return [
+        ax + (bx - ax) * t + (bz - az) * bok * o,
+        ay + (by - ay) * t + oblouk * o,
+        az + (bz - az) * t - (bx - ax) * bok * o,
+      ];
+    };
+    switch (s.u.druhJednotky) {
+      case 'mobilni': {
+        // dávky svítících střel
+        for (let i = 0; i < 10; i++) {
+          const t = f * 1.6 - i * 0.075;
+          if (t < 0 || t > 1) continue;
+          const r = ((i * 7) % 5) * 0.12 - 0.24;
+          const p = na(t, 0, r * 0.12);
+          const q = na(Math.max(0, t - 0.08), 0, r * 0.12);
+          this.cary.dej(p[0], p[1], p[2], q[0], q[1], q[2], 0.12, 0.05, barva, 1, 0.2);
+        }
+        if (Math.sin(cas / 18) > 0) this.zare.dej(ax, ay + 0.3, az, 1.3, 0xffcf7a, 0.9 * (1 - f));
+        return;
+      }
+      case 'reb': {
+        for (let i = 0; i < 4; i++) {
+          const r = ((f + i / 4) % 1) * 1;
+          this.kruhy.dej(ax, ay + 2.5, az, 1 + r * 9, barva, 0.9 * (1 - r), 0.93);
+        }
+        this.cary.dej(ax, ay + 2, az, bx, by, bz, 0.3, 1.6, barva, 0.4, 0.8, 0.8);
+        return;
+      }
+      case 'zachytne': {
+        for (let i = 0; i < 3; i++) {
+          const t = f * f * (1.7 - 0.7 * f);
+          const bok = s.bok * (0.16 + i * 0.05);
+          const p = na(t, 2.2 + i, bok);
+          const q = na(Math.min(1, t + 0.04), 2.2 + i, bok);
+          this.zachytny.dej(
+            p[0],
+            p[1],
+            p[2],
+            Math.atan2(q[0] - p[0], q[2] - p[2]),
+            Math.atan2(q[1] - p[1], Math.hypot(q[0] - p[0], q[2] - p[2])),
+          );
+          const o = na(Math.max(0, t - 0.12), 2.2 + i, bok);
+          this.cary.dej(p[0], p[1], p[2], o[0], o[1], o[2], 0.14, 0.02, barva, 0.8, 0);
+        }
+        return;
+      }
+      default: {
+        const letoun = s.u.druhJednotky === 'stihacka';
+        if (letoun) {
+          // stíhačka přiletí, odpálí a odlétne obloukem pryč
+          const sx = bx - ax;
+          const sz = bz - az;
+          const t = f * 1.15;
+          const x = ax + sx * t * 0.8;
+          const z = az + sz * t * 0.8 - f * f * 22;
+          const kurz = Math.atan2(sx * 0.92, sz * 0.8 - 44 * f);
+          this.jednotky.stihacka.dej(x, 12 + 3 * f, z, kurz, 0.1, 0.9 * f);
+          this.cary.dej(
+            x,
+            12 + 3 * f,
+            z,
+            x - Math.sin(kurz) * 12,
+            11.5,
+            z - Math.cos(kurz) * 12,
+            0.45,
+            0.02,
+            0xffb070,
+            0.8,
+            0,
+          );
+          if (f < 0.45) return;
+        }
+        const g = letoun ? (f - 0.45) / 0.55 : f;
+        const t = g * g * (1.6 - 0.6 * g);
+        const oblouk = s.u.druhJednotky === 'patriot' ? 9 : letoun ? 0 : 5;
+        const start: Bod = letoun ? [ax + (bx - ax) * 0.41, 13, az + (bz - az) * 0.41 - 4.5] : s.od;
+        const bod = (k: number): Bod => {
+          const o = Math.sin(Math.PI * k);
+          return [
+            start[0] + (bx - start[0]) * k,
+            start[1] + (by - start[1]) * k + oblouk * o,
+            start[2] + (bz - start[2]) * k,
+          ];
+        };
+        const pocet = s.u.druhJednotky === 'protidronove' ? 3 : 1;
+        for (let i = 0; i < pocet; i++) {
+          const o = (i - (pocet - 1) / 2) * 1.2 * Math.sin(Math.PI * t);
+          const p = bod(t);
+          const q = bod(Math.min(1, t + 0.03));
+          const px = p[0] + o;
+          this.rakety.dej(
+            px,
+            p[1],
+            p[2],
+            Math.atan2(q[0] - p[0], q[2] - p[2]),
+            Math.atan2(q[1] - p[1], Math.hypot(q[0] - p[0], q[2] - p[2])),
+            0,
+            oblouk > 6 ? 1.3 : 0.9,
+          );
+          this.zare.dej(px, p[1], p[2], oblouk > 6 ? 2.6 : 1.7, 0xffd9a0, 1);
+          const o2 = bod(Math.max(0, t - 0.1));
+          this.cary.dej(
+            px,
+            p[1],
+            p[2],
+            o2[0] + o * 0.9,
+            o2[1],
+            o2[2],
+            0.4,
+            0.05,
+            0xffb468,
+            0.95,
+            0,
+          );
+          if (dt > 0)
+            this.castice.pridej({
+              druh: 'kour',
+              x: px,
+              y: p[1],
+              z: p[2],
+              vy: 0.2,
+              zivot: 1.1,
+              r0: 0.35,
+              r1: 1.2,
+              barva: 0xb8c2d2,
+              alfa: 0.4,
+            });
+        }
+        if (!letoun && f < 0.25) this.zare.dej(ax, ay, az, 3.6, 0xffb060, 1 - f * 4);
+      }
+    }
+  }
+
+  private konecStrely(s: Strela): void {
+    const [x, y, z] = s.kam;
+    const pan = MathUtils.clamp(
+      (this.naObrazovku(x, y, z)[0] / Math.max(1, this.platno3d.sirka)) * 2 - 1,
+      -1,
+      1,
+    );
+    if (!s.u.zasah) {
+      for (let i = 0; i < 4; i++)
+        this.castice.pridej({
+          druh: 'kour',
+          x: x + (this.castice.r() - 0.5) * 5,
+          y: y + 1 + this.castice.r() * 2,
+          z: z + (this.castice.r() - 0.5) * 5,
+          zivot: 0.9,
+          r0: 0.3,
+          r1: 1.3,
+          barva: 0x9aa7ba,
+          alfa: 0.5,
+        });
+      this.naEfekt?.('minuti', pan, 1);
+      return;
+    }
+    const velka = s.u.druh === 'balisticka' || s.u.druh === 'plocha';
+    const n = velka ? 1 : Math.min(5, s.u.kusu);
+    const [sx, sz] = smerKoridoru(s.u.koridor);
+    for (let i = 0; i < n; i++) {
+      const [ox, oz] = SESTAVA[i] as [number, number];
+      const px = velka ? x : x + ox;
+      const pz = velka ? z : z + oz;
+      if (i < 3) this.castice.vybuch(px, y, pz, velka ? 1.5 : 0.85, false, this.platno3d.klid);
+      this.vraky.push({
+        druh: s.u.druh,
+        x: px,
+        y,
+        z: pz,
+        vx: sx * 6 + (this.castice.r() - 0.5) * 5,
+        vy: 1 + this.castice.r() * 2,
+        vz: sz * 6 + (this.castice.r() - 0.5) * 5,
+        kurz: this.castice.r() * 6,
+        toceni: 4 + this.castice.r() * 7,
+      });
+    }
+    this.zablesk(x, y, z, velka ? 220 : 130);
+    this.naEfekt?.('zasah', pan, velka ? 1.4 : 1);
+  }
+
+  /** Sestřelené stroje padají k zemi a hoří. */
+  private kresliVraky(dt: number): void {
+    const dal: Vrak[] = [];
+    for (const v of this.vraky) {
+      v.vy -= 11 * dt;
+      v.x += v.vx * dt;
+      v.y += v.vy * dt;
+      v.z += v.vz * dt;
+      v.kurz += v.toceni * dt;
+      const zem = vyskaZeme(v.x, v.z);
+      if (v.y <= zem + 0.2) {
+        this.castice.pridej({
+          druh: 'ohen',
+          x: v.x,
+          y: zem + 0.3,
+          z: v.z,
+          zivot: 0.7,
+          r0: 0.9,
+          r1: 0.2,
+          barva: 0xff8a3c,
+          alfa: 0.7,
         });
         continue;
       }
-      if (v.druh === 'ruseni') {
-        g.circle(v.x, v.y, (4 + 16 * f) * r).stroke({ width: 2 * k, color: 0xd6a4ff, alpha: z });
-        this.zare.dej(v.x, v.y, 44 * r, 0xb983ff, 0.8 * z);
-        continue;
-      }
-      const dopad = v.druh === 'dopad';
-      // záblesk je malý, teplý a náběh má pozvolný: velké bílé blikání je riziko pro fotosenzitivní lidi
-      const zablesk = Math.min(1, f * 14) * Math.max(0, 1 - f * 3.2);
-      this.zare.dej(v.x, v.y, (dopad ? 58 : 46) * r, 0xffe3b8, this.omezPohyb ? 0 : 0.75 * zablesk);
-      this.zare.dej(
-        v.x,
-        v.y,
-        (dopad ? 84 : 58) * r * (0.6 + 0.5 * f),
-        dopad ? 0xff6a2b : 0xffb35c,
-        z * z,
-      );
-      g.circle(v.x, v.y, (4 + (dopad ? 34 : 19) * Math.sqrt(f)) * r).stroke({
-        width: (dopad ? 2.4 : 1.5) * k * z,
-        color: dopad ? 0xff8a5c : 0xffe0b0,
-        alpha: 0.85 * z,
-      });
-      // odletující trosky
-      const n = dopad ? 11 : 8;
-      for (let i = 0; i < n; i++) {
-        const a = i * 2.4 + v.start * 0.01;
-        const d = (7 + ((i * 7) % 5) * 3.4) * Math.sqrt(f) * r * (dopad ? 1.35 : 1);
-        const px = v.x + Math.cos(a) * d;
-        const py = v.y + Math.sin(a) * d + 9 * f * f * r;
-        g.circle(px, py, 1.15 * k * z).fill({ color: i % 3 ? 0xffc06a : 0xffffff, alpha: z });
-      }
-      if (!dopad)
-        this.kour.dej(
-          v.x,
-          v.y - 5 * f * k,
-          (14 + 26 * f) * r,
-          0x9aa7ba,
-          0.32 * z * Math.min(1, f * 5),
-          a0(v),
-        );
+      this.hrozby[v.druh].dej(v.x, v.y, v.z, v.kurz, v.kurz * 0.7, v.kurz * 1.3, 0.8, 0x54504c);
+      this.zare.dej(v.x, v.y, v.z, 0.9, 0xff8a3c, 0.9);
+      if (this.castice.r() < 0.5)
+        this.castice.pridej({
+          druh: 'kour',
+          x: v.x,
+          y: v.y,
+          z: v.z,
+          zivot: 1,
+          r0: 0.25,
+          r1: 0.9,
+          barva: 0x4a4a50,
+          alfa: 0.5,
+        });
+      dal.push(v);
     }
-    this.vybuchy = dal;
+    this.vraky = dal;
   }
 
   /** Požáry po dopadech hoří do rána a táhne se z nich kouř. */
   private kresliPozary(st: StavMapy): void {
-    const { k } = this;
+    const klid = this.platno3d.klid;
     for (let i = 0; i < this.pozary.length; i++) {
       const p = this.pozary[i] as Pozar;
-      const m = MESTA[p.koridor]!;
-      const [cx, cy] = this.bod(m.x, m.y);
-      const x = cx + p.dx;
-      const y = cy + p.dy;
       const vek = st.cas - p.start;
-      const sila = p.sila * (0.45 + 0.55 * Math.exp(-vek / 60000)) * meziNulouAJednou(vek / 500);
-      const mih = this.omezPohyb ? 1 : 0.82 + 0.18 * Math.sin(st.cas / 70 + i * 2.1);
-      this.zare.dej(x, y, 30 * k * sila * mih, 0xff5a1f, 0.85 * mih);
-      this.zare.dej(x, y, 11 * k * sila, 0xffd08a, 0.9 * mih);
+      const sila = p.sila * (0.5 + 0.5 * Math.exp(-vek / 60000)) * meziNulouAJednou(vek / 500);
+      const mih = klid ? 1 : 0.8 + 0.2 * Math.sin(st.cas / 90 + i * 3);
+      this.zare.dej(p.x, p.y + 0.3, p.z, 2.3 * sila * mih, 0xff7a2e, 0.75);
+      this.zare.dej(p.x, p.y + 0.5, p.z, 0.9 * sila, 0xffd08a, 0.8 * mih);
       for (let j = 0; j < 4; j++) {
-        const f = this.omezPohyb ? (j + 0.5) / 4 : (vek / 5200 + j / 4) % 1;
+        const f = ((klid ? 0 : vek / 5200) + j / 4 + i * 0.13) % 1;
         this.kour.dej(
-          x + (6 + 16 * f) * f * k,
-          y - 30 * f * k,
-          (8 + 24 * f) * k * sila,
-          0x55607a,
+          p.x + f * 2.6 + Math.sin(j * 5 + i) * 0.3,
+          p.y + 0.6 + f * 6.5,
+          p.z - f * 1.2,
+          (0.6 + 1.9 * f) * Math.sqrt(p.sila),
+          0x3d424d,
           0.5 * (1 - f) * Math.min(1, f * 6),
-          j * 1.7 + f,
+          j + f,
         );
       }
     }
   }
 
-  /** Štítek města: název, pruh obytné čtvrti a pruh energetického uzlu. */
-  private kresliStitky(st: StavMapy, k: number): void {
-    const g = this.dyn;
-    const b = st.state.balance;
-    const max = b.cile.odolnost;
-    const hranice = b.konce.odolnostMin;
-    for (let i = 0; i < MESTA.length; i++) {
-      const [x, y] = this.stredStitku(i);
-      for (const t of st.state.targets) {
-        if (t.koridor !== i) continue;
-        const ox = x + (t.druh === 'obytna' ? -26 : 3) * k;
-        const oy = y + 6.5 * k;
-        const barva = barvaOdolnosti(t.hp, max, hranice);
-        kresliTvar(g, t.druh === 'obytna' ? DUM : BLESK, ox + 3 * k, oy, 8.5 * k, 0, barva);
-        g.roundRect(ox + 8.5 * k, oy - 1.8 * k, 15 * k, 3.6 * k, 1.8 * k).fill({
-          color: 0x050b18,
-          alpha: 0.85,
-        });
-        if (t.hp > 0)
-          g.roundRect(ox + 8.5 * k, oy - 1.8 * k, (15 * k * t.hp) / max, 3.6 * k, 1.8 * k).fill({
-            color: barva,
-          });
-      }
+  private kresliUkazatel(c: CilUkazatele, cas: number): void {
+    let b: Bod | null;
+    let r = 2.6;
+    if (c.typ === 'hrozba') b = this.pozice.find((p) => p.id === c.id)?.bod ?? null;
+    else if (c.typ === 'jednotka') b = this.poziceJednotek.get(c.id) ?? null;
+    else if (c.typ === 'usek') {
+      const [x, z] = naSvet(...stredUseku(c.koridor, c.usek));
+      b = [x, vyskaZeme(x, z) + 0.4, z];
+    } else {
+      const m = this.mesta[c.koridor] as Mesto3D;
+      b = [m.x, m.y + 0.5, m.z];
+      r = 5;
     }
+    const plocha = this.platno3d.canvas;
+    if (!b) {
+      delete plocha.dataset['cil'];
+      return;
+    }
+    const [x, y, z] = b;
+    const [ox, oy] = this.naObrazovku(x, y, z);
+    plocha.dataset['cil'] = `${Math.round(ox)},${Math.round(oy)}`;
+    const skok = this.platno3d.klid ? 0.5 : Math.abs(Math.sin(cas / 320));
+    const m = this.pohled.d / 110;
+    const h = y + (2.4 + skok * 2) * m;
+    // velká žlutá šipka shora
+    this.cary.dej(x, h + 6 * m, z, x, h + 2.4 * m, z, 0.55 * m, 0.55 * m, 0xffd046, 1);
+    this.cary.dej(x, h + 3 * m, z, x, h, z, 1.7 * m, 0.02, 0xffd046, 1);
+    this.kruhy.dej(x, y, z, (r + skok * 1.2) * Math.max(1, m), 0xffd046, 1, 0.8);
   }
 
-  zrus(): void {
-    this.ro?.disconnect();
-    this.app.destroy(true, { children: true });
+  private kresliStitky(st: StavMapy): void {
+    const b = st.state.balance;
+    const { sirka, vyska } = this.platno3d;
+    const umisti = (e: HTMLElement, x: number, y: number): void => {
+      e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+      e.classList.toggle('mimo', x < -20 || y < -20 || x > sirka + 20 || y > vyska + 20);
+    };
+    this.stitkyMest.forEach((s, i) => {
+      const m = this.mesta[i] as Mesto3D;
+      const [x, y] = this.naObrazovku(m.x, m.y, m.z + 4.6);
+      const polovina = s.koren.offsetWidth / 2 + 4;
+      const [sx, sy] = this.naObrazovku(m.x, m.y, m.z);
+      const mimo = sx < 0 || sx > sirka || sy < 0 || sy > vyska;
+      umisti(
+        s.koren,
+        mimo ? -999 : MathUtils.clamp(x, polovina, Math.max(polovina, sirka - polovina)),
+        y,
+      );
+      const obytna = this.hp(st, i, 'obytna');
+      const energie = this.hp(st, i, 'energeticky');
+      const trida = (hp: number): string =>
+        hp < b.konce.odolnostMin ? 'zle' : hp < b.cile.odolnost * 0.8 ? 'horsi' : 'dobre';
+      s.dum.dataset['stav'] = trida(obytna);
+      s.blesk.dataset['stav'] = trida(energie);
+      s.dum.style.width = `${(20 * obytna) / b.cile.odolnost}px`;
+      s.blesk.style.width = `${(20 * energie) / b.cile.odolnost}px`;
+      const [zx, zz] = this.bodKoridoruSvet(i, 0);
+      const [cx, cy] = this.naObrazovku(zx, vyskaZeme(zx, zz) + 0.5, zz);
+      umisti(this.cisla[i] as HTMLElement, MathUtils.clamp(cx, 13, sirka - 13), Math.max(13, cy));
+    });
   }
-}
-
-function a0(v: Vybuch): number {
-  return (v.x + v.y) % 6.28;
 }

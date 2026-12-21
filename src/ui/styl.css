@@ -677,14 +677,6 @@ p {
   gap: 8px;
 }
 
-.zv-mapa .mapa-host,
-.zv-hrozby .mapa-host,
-.zv-tabulka .tabulka,
-.zv-hud .horni {
-  outline: 3px solid var(--akcent);
-  outline-offset: -3px;
-}
-
 .prekryti {
   position: fixed;
   inset: 0;
@@ -860,56 +852,6 @@ p {
   flex: 1;
 }
 
-.odveta-scena {
-  position: relative;
-  height: 110px;
-  margin: 10px 0;
-  overflow: hidden;
-  background: #0a1730;
-  border: 1px solid var(--okraj);
-  border-radius: 8px;
-}
-
-.odveta-cil {
-  position: absolute;
-  right: 12px;
-  bottom: 6px;
-  width: 120px;
-  height: 60px;
-  color: #5a7196;
-}
-
-.odveta-dron {
-  position: absolute;
-  left: 4px;
-  top: 28px;
-  color: #ffd54f;
-  transform: rotate(90deg);
-  transition: left 2.1s linear;
-}
-
-.odveta-scena.leti .odveta-dron {
-  left: calc(100% - 150px);
-}
-
-.odveta-scena.zasah .odveta-dron {
-  opacity: 0;
-}
-
-.odveta-scena.zasah .odveta-cil {
-  color: #ff7043;
-  animation: zablesk 0.9s ease-out;
-}
-
-@keyframes zablesk {
-  0% {
-    filter: brightness(3);
-  }
-  100% {
-    filter: brightness(1);
-  }
-}
-
 .odveta-vysledek {
   font-weight: 600;
 }
@@ -917,9 +859,6 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .baner-balisticka {
     animation: none;
-  }
-  .odveta-dron {
-    transition: none;
   }
 }
 
@@ -988,22 +927,6 @@ p {
 
 .faze-noc .obsah {
   padding-bottom: 150px;
-}
-
-/* ---------- úvod: noční krajina ---------- */
-
-.uvod-scena {
-  position: relative;
-  margin: -12px -12px 6px;
-  aspect-ratio: 1000 / 700;
-  overflow: hidden;
-  border-radius: 9px 9px 0 0;
-}
-
-.uvod-scena canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* ---------- jednotky ---------- */
@@ -1166,13 +1089,9 @@ p {
   .s-mapou .mapa-host {
     grid-column: 1;
     grid-row: 2 / 4;
-    align-self: center;
-    justify-self: center;
-    /* mapa se vejde na výšku okna: poměr stran 1000 : 840 */
-    width: min(100%, calc((100dvh - 96px) * 1.19));
+    width: 100%;
+    height: 100%;
     border: 0;
-    border-radius: 14px;
-    overflow: hidden;
   }
   .s-mapou .obsah {
     grid-column: 2;
@@ -1202,4 +1121,390 @@ p {
   .hud-radek {
     gap: 16px;
   }
+}
+
+/* ---------- 3D plátno a popisky nad ním ---------- */
+
+.mapa-host {
+  overflow: hidden;
+  background: #050b18;
+}
+
+.mapa-platno {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.stitky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  line-height: 1.1;
+}
+
+.stitek,
+.stitek-cislo {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.stitek.mimo,
+.stitek-cislo.mimo {
+  visibility: hidden;
+}
+
+.stitek {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(5, 11, 24, 0.72);
+  color: #fff;
+  font: 700 0.72rem/1.1 var(--pisma);
+}
+
+.stitek-stav {
+  display: flex;
+  gap: 4px;
+}
+
+.stitek-stav i {
+  display: block;
+  height: 4px;
+  min-width: 3px;
+  border-radius: 2px;
+}
+
+.stitek-stav [data-stav='dobre'] {
+  background: var(--ok);
+}
+
+.stitek-stav [data-stav='horsi'] {
+  background: #ffc44d;
+}
+
+.stitek-stav [data-stav='zle'] {
+  background: #ff5a4d;
+}
+
+.stitek-cislo {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #7d1f1a;
+  color: #fff;
+  font: 700 0.74rem/20px var(--pisma);
+  text-align: center;
+}
+
+.cela-mapa {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 1.4rem;
+  background: rgba(16, 29, 51, 0.92);
+}
+
+/* výška 3D plátna na telefonu podle toho, co se zrovna děje */
+.mapa-host {
+  height: 44vh;
+  height: 44dvh;
+}
+
+.faze-uvod .mapa-host {
+  height: 52vh;
+  height: 52dvh;
+}
+
+.faze-noc .mapa-host {
+  height: calc(100vh - 300px);
+  height: calc(100dvh - 300px);
+  min-height: 400px;
+}
+
+.faze-noc.u-kulometu .mapa-host {
+  height: calc(100vh - 95px);
+  height: calc(100dvh - 95px);
+}
+
+.faze-odveta .mapa-host {
+  height: 50vh;
+  height: 50dvh;
+}
+
+.nad-mapou {
+  z-index: 3;
+}
+
+/* ---------- pokyn, co teď dělat ---------- */
+
+.ukol {
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(16, 29, 51, 0.94);
+  color: #fff;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ukol:empty {
+  display: none;
+}
+
+.ukol[data-uroven='akce'] {
+  background: var(--akcent);
+  color: var(--hlavni-text);
+}
+
+.ukol[data-uroven='poplach'] {
+  background: #c5162c;
+  color: #fff;
+}
+
+.pulzuje {
+  animation: vyzva 1.1s ease-in-out infinite alternate;
+}
+
+.nakup.zv {
+  margin: -4px -4px 10px;
+  padding: 4px;
+  border-radius: 8px;
+  outline: 2px solid var(--akcent);
+}
+
+.zv-stihacka .panel-akce .tl-hlavni {
+  animation: vyzva 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes vyzva {
+  from {
+    outline: 0 solid rgba(255, 208, 70, 0.9);
+  }
+  to {
+    outline: 5px solid rgba(255, 208, 70, 0.55);
+  }
+}
+
+.kroky {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.kroky li {
+  margin-bottom: 7px;
+}
+
+.kroky li::marker {
+  color: var(--akcent);
+  font-weight: 800;
+}
+
+/* ---------- u kulometu ---------- */
+
+.tl-strelec {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 3;
+}
+
+.strelec-vrstva {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  line-height: 1.3;
+}
+
+.strelec-tl {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.zamerovac {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.zamerovac::before,
+.zamerovac::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.zamerovac::before {
+  left: 50%;
+  top: -10px;
+  bottom: -10px;
+  width: 2px;
+  margin-left: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% 32%, 0 32%, 0 68%, 100% 68%, 100% 100%, 0 100%);
+}
+
+.zamerovac::after {
+  top: 50%;
+  left: -10px;
+  right: -10px;
+  height: 2px;
+  margin-top: -1px;
+  clip-path: polygon(0 0, 32% 0, 32% 100%, 68% 100%, 68% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.zamerovac.na-cili {
+  border-color: var(--akcent);
+  box-shadow: 0 0 0 3px rgba(255, 208, 70, 0.35);
+}
+
+.sipka-cile {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 30px;
+  height: 46px;
+  margin-top: -23px;
+  background: var(--akcent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 34% 50%);
+}
+
+.sipka-cile.vlevo {
+  right: auto;
+  left: 14px;
+  transform: scaleX(-1);
+}
+
+.u-kulometu .mapa-platno {
+  cursor: crosshair;
+}
+
+/* ---------- 3D model v kartě ---------- */
+
+.model-host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 190px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(#0b1730, #1b2c4d);
+}
+
+.model-platno {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.nahled {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+
+.hrozba-volby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hrozba-volby [aria-pressed='true'] {
+  border-color: var(--akcent);
+  color: var(--akcent);
+}
+
+.hrozba-detail p {
+  margin: 2px 0 4px;
+}
+
+.tl-zvuk {
+  padding: 4px 8px;
+}
+
+/* ---------- úvod ---------- */
+
+.faze-uvod .mapa-host {
+  border-bottom: 0;
+}
+
+.faze-uvod .nad-mapou {
+  inset: auto 0 0;
+  padding: 60px 16px 10px;
+  align-items: flex-start;
+  background: linear-gradient(transparent, var(--pozadi));
+}
+
+.uvod-titul p {
+  margin: 4px 0 0;
+}
+
+.uvod-volby {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .okno.s-mapou .mapa-host {
+    height: 100%;
+    min-height: 0;
+  }
+  .faze-uvod .uvod-nazev {
+    font-size: 4.6rem;
+  }
+  .faze-uvod .nad-mapou {
+    padding: 120px 36px 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulzuje,
+  .zv-stihacka .panel-akce .tl-hlavni {
+    animation: none;
+    outline: 3px solid var(--akcent);
+  }
+}
+
+.tl-pripravit {
+  border-color: var(--akcent);
+  color: var(--akcent);
+  font-weight: 700;
+}
+
+.faze-odveta .karta:not(:has(> :not(.skryto):not(:empty))) {
+  display: none;
 }

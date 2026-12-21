@@ -150,7 +150,12 @@ export function cipJednotky(u: Unit, vybrana: boolean, naKlik: () => void): HTML
   });
   const ik = el('span', { cls: 'cip-ikona' });
   ik.style.color = css(BARVY_JEDNOTEK[u.druh]);
-  ik.appendChild(ikonaJednotky(u.druh, 22));
+  const silueta = ikonaJednotky(u.druh, 22);
+  ik.appendChild(silueta);
+  void import('../svet/prohlizec').then(({ Prohlizec }) => {
+    const p = ik.isConnected ? Prohlizec.ziskej() : null;
+    if (p) ik.replaceChildren(p.nahled(u.druh === 'zachytne' ? 'zachytnyDron' : u.druh, 38));
+  });
   c.appendChild(ik);
   c.appendChild(el('span', { cls: 'cip-poloha', text: poloha }));
   return c;

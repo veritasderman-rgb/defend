@@ -6,7 +6,8 @@
     "start": "Take command",
     "pokracovat": "Continue your game",
     "uvod": "It is 18:00. Until morning, drones and missiles will fly at Ukrainian cities. You have fewer units than there are corridors, and less money than you would need. That is how every night goes.",
-    "novaHra": "Start a new game"
+    "novaHra": "Start a new game",
+    "bez3d": "This browser cannot show 3D. You can play in the table below the map."
   },
   "brifink": {
     "nadpis": "Briefing, night {noc} of 5",
@@ -17,7 +18,9 @@
     "pomocPozde": "This request can no longer arrive in time. Aid that comes late does not help.",
     "dal": "To deployment",
     "typy": "Expect: {typy}.",
-    "ucime": "This night teaches: {text}."
+    "ucime": "This night teaches: {text}.",
+    "technika": "What is coming tonight",
+    "prulet": "Reaches the city in {s} s"
   },
   "pomoc": {
     "nadpis": "Foreign aid",
@@ -73,7 +76,9 @@
     "dosah": "Range",
     "sance": "Chance to hit",
     "vyber": "Pick a unit to see what it can do.",
-    "bezMunice": "Interceptor drone teams have no ammunition. They cannot fire without it."
+    "bezMunice": "Interceptor drone teams have no ammunition. They cannot fire without it.",
+    "pripravit": "Set it up for me",
+    "pripraveno": "Units are placed according to the briefing and ammunition is bought."
   },
   "noc": {
     "pauza": "Pause",
@@ -87,7 +92,7 @@
     "stihackyZbyva_other": "{n} fighter sorties left",
     "pauzaBezi": "Paused, {s} s left",
     "hodiny": "Night clock",
-    "napoveda": "Tap a mobile group, then a section. Tap a flying target on the map to give an order.",
+    "napoveda": "Drag to move the map, use two fingers to zoom and rotate. You can also command units in this table.",
     "vyberSkupinu": "Tap a mobile group first.",
     "presunZahajen": "Move started. It takes five seconds.",
     "zasah": "Neutralized.",
@@ -101,7 +106,13 @@
     "povolitPalbu": "Allow fire",
     "zneskodneno": "Stopped",
     "proslo": "Got through",
-    "rychlost": "Game speed"
+    "rychlost": "Game speed",
+    "strelec": "Man the gun",
+    "zpetMapa": "Back to the map",
+    "jinaSkupina": "Another team",
+    "celaMapa": "Whole map",
+    "nasviceno": "Searchlight on target.",
+    "nasvicenoDaleko": "Lit up. The machine guns cannot reach them yet."
   },
   "rano": {
     "nadpis": "Morning after night {noc}",
@@ -222,18 +233,12 @@
     "patriot": "Patriot"
   },
   "tutorial": {
-    "krok": "Step {n} of {z}",
-    "preskocit": "Skip",
-    "dalsi": "Next",
-    "hotovo": "Got it",
-    "k1Nadpis": "The map",
-    "k1Text": "Drones and missiles fly from the border to the cities along six corridors. Each city has a residential district and a power node. When a target gets through, they lose durability.",
-    "k2Nadpis": "Units",
-    "k2Text": "Most units fire on their own at targets in range. Move a mobile group by tapping it and then a section in the table.",
-    "k3Nadpis": "Orders",
-    "k3Text": "Tap a flying target on the map. You can send a fighter, fire a Patriot, or hold fire. A marked decoy is cheap, so do not waste good missiles on it.",
-    "k4Nadpis": "Time and supplies",
-    "k4Text": "The night runs from 18:00 to 06:00. Budget and supplies are at the top. You have three pauses per night, ten seconds each."
+    "nadpis": "Your first night",
+    "bod1": "Drones follow the blue paths from the red points to the cities.",
+    "bod2": "Tap the drones. The searchlight shows them to the machine guns, which then hit more often.",
+    "bod3": "A ballistic missile takes {s} seconds. When you hear the fast alarm, fire Patriot.",
+    "bod4": "Want to shoot yourself? The Man the gun button puts you behind the weapon.",
+    "hotovo": "Let’s go"
   },
   "predlohy": {
     "n1": "1 December 2026: 105 drones",
@@ -274,7 +279,8 @@
     "pauza-bezi": "A pause is already running.",
     "limit-uderu": "This strike cannot be repeated.",
     "posledni-rano": "After the last night a strike makes no sense.",
-    "neplatny-uder": "Invalid strike target."
+    "neplatny-uder": "Invalid strike target.",
+    "svetlomet-nedosahne": "This target is too fast for machine guns."
   },
   "role": {
     "mobilni": "Machine guns on trucks. They never run out, but they miss more. You can move them at night.",
@@ -283,5 +289,35 @@
     "reb": "Does not destroy, it jams. It tries each target once and spots decoys.",
     "stredni": "Powerful and scarce. Its missiles cannot be bought, only received.",
     "patriot": "The only defense against ballistic missiles. Fires only on your order."
+  },
+  "hrozbyPopis": {
+    "vrtulovy": "Slow and cheap, the most common threat. A machine gun or an interceptor drone can stop it.",
+    "proudovy": "Twice as fast. A machine gun hardly ever hits it. Use rockets.",
+    "navnada": "Harmless, it only looks like a Shahed. It is there to waste your ammunition.",
+    "plocha": "Fast and powerful. Send a fighter or a medium-range missile.",
+    "balisticka": "Drops from above. Only Patriot can stop it, and only on your order."
+  },
+  "zvuk": {
+    "zapnout": "Turn sound on",
+    "vypnout": "Turn sound off"
+  },
+  "ukol": {
+    "patriot": "Ballistic missile! Target: {mesto}. Fire Patriot!",
+    "patriotNabiji": "{mesto}: Patriot is still reloading.",
+    "bezPatriotu": "{mesto}: a ballistic missile is coming and there is no Patriot here.",
+    "nasvit": "{mesto}: tap the drones to light them up for the machine guns.",
+    "strili": "Searchlight on target. The machine guns are firing.",
+    "stihacka": "{mesto}: tap the incoming missile and send a fighter.",
+    "stihackaPosli": "Send the fighter!",
+    "presun": "{mesto} has no machine guns. Tap the truck under the arrow.",
+    "kamPresun": "Tap a yellow circle to send the truck there.",
+    "cekej": "Drones are on their way. They will be in range soon.",
+    "klid": "Quiet for now. Drones will come from the red points.",
+    "strelecMir": "Aim at the drones. Drag with your finger or mouse.",
+    "strelecPal": "Target in sight. Hold to fire!",
+    "strelecPrazdno": "Nothing is flying here. Move to another team.",
+    "nakup": "Buy interceptor drones. The teams cannot fire without them.",
+    "umisti": "Tap a yellow circle to place the unit there.",
+    "zacni": "The defence is in place. You can start the night."
   }
 }

@@ -274,6 +274,7 @@ export function overStav(raw: unknown, balance: Balance = vychoziBalance): GameS
     strikesRano: { sklad: strikesRano.sklad, letiste: strikesRano.letiste },
     pausesLeft: pauzy,
     pauzaKroku: 0,
+    nasviceni: null,
     stihacka: { vzletyZbyva: 0, vzletOtevrenOdTicku: null, ciluVeVzletu: 0 },
     plan: { hlavni: hlavni as number[] },
     brief: {

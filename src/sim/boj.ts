@@ -164,6 +164,19 @@ function zrod(state: GameState, index: number, udalosti?: BojovaUdalost[]): void
   vstupDoUseku(state, t, 0, udalosti);
 }
 
+/** Svítí hráč právě na tenhle cíl? */
+export function jeNasviceno(state: GameState, t: Threat): boolean {
+  const n = state.nasviceni;
+  return n !== null && n.threatId === t.id && state.tick < n.doTicku;
+}
+
+/** Šance automatické palby včetně přídavku za světlomet. */
+export function sanceZasahu(state: GameState, u: Unit, t: Threat): number {
+  const p = ucinnost(state.balance, u.druh as KlicUcinnosti, t.druh);
+  if (p <= 0 || u.druh !== 'mobilni' || !jeNasviceno(state, t)) return p;
+  return Math.min(1, p + state.balance.svetlomet.pridavekMobilni);
+}
+
 function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const cfg = b.jednotky[u.druh];
@@ -177,6 +190,11 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
     const sek = usekHrozby(b, t.poloha);
     if (sek < od || sek > doU) continue;
     if (ucinnost(b, u.druh as KlicUcinnosti, t.druh) <= 0) continue;
+    // nasvícený cíl má pro mobilní skupinu přednost
+    if (u.druh === 'mobilni' && jeNasviceno(state, t)) {
+      nejlepsi = t;
+      break;
+    }
     if (
       !nejlepsi ||
       t.poloha > nejlepsi.poloha ||
@@ -188,7 +206,7 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
   if (cfg.zasoba) state.stock[cfg.zasoba] -= 1;
   state.nightStats.municeUSD += cfg.realnaCenaZasahu;
   u.prebitiDoTicku = state.tick + dobaVKrocich(b, cfg.prebiti);
-  const zasah = nahodne(state) < ucinnost(b, u.druh as KlicUcinnosti, nejlepsi.druh);
+  const zasah = nahodne(state) < sanceZasahu(state, u, nejlepsi);
   udalosti?.push(udalostVystrelu(u, nejlepsi, zasah));
   if (zasah) zneskodni(state, nejlepsi);
 }
@@ -218,6 +236,7 @@ function uzavriNoc(state: GameState): void {
   s.cileNad50 = state.targets.filter((t) => t.hp >= b.konce.odolnostMin).length;
   s.rozpoctNaKonci = state.budget;
   state.history.push({ ...s, zasahyMesta: [...s.zasahyMesta] });
+  state.nasviceni = null;
   state.phase = 'rano';
   state.strikesRano = { sklad: 0, letiste: 0 };
 }
@@ -233,6 +252,9 @@ export function step(state: GameState, udalosti?: BojovaUdalost[]): void {
     return;
   }
   const b = state.balance;
+  const n = state.nasviceni;
+  if (n && (state.tick >= n.doTicku || !state.threats.some((t) => t.id === n.threatId)))
+    state.nasviceni = null;
   while (
     state.spawnQueue.length > 0 &&
     (state.spawnQueue[0] as { tick: number }).tick <= state.tick

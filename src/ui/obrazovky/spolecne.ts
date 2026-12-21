@@ -3,8 +3,12 @@
 import { preklad, t } from '../../i18n';
 import { ucinnost } from '../../sim';
 import type { DruhHrozby, DruhJednotky, GameState } from '../../sim';
-import { el } from '../dom';
+import { el, svg } from '../dom';
 import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
+import type { DruhModelu } from '../svet/modely';
+import { rekni } from '../zvuk/hlas';
+import { zvuk } from '../zvuk/zvuk';
+import type { Ukol } from '../ukol';
 import { MESTA, POCET_USEKU } from '../mapa/geometrie';
 
 const KLIC_JEDNOTKY: Record<DruhJednotky, string> = {
@@ -62,9 +66,6 @@ const HROZBY_V_KARTE: DruhHrozby[] = ['vrtulovy', 'proudovy', 'plocha', 'balisti
 export function kartaJednotky(state: GameState, druh: DruhJednotky): HTMLElement {
   const b = state.balance;
   const cfg = b.jednotky[druh];
-  const ikona = el('span', { cls: 'info-ikona' });
-  ikona.style.color = css(BARVY_JEDNOTEK[druh]);
-  ikona.appendChild(ikonaJednotky(druh, 34));
   const dosah = el('span', { cls: 'info-dosah', attrs: { 'aria-hidden': 'true' } });
   for (let i = 0; i < POCET_USEKU; i++)
     dosah.appendChild(el('i', { cls: i < cfg.dosah ? 'ano' : '' }));
@@ -82,10 +83,14 @@ export function kartaJednotky(state: GameState, druh: DruhJednotky): HTMLElement
   return el(
     'div',
     { cls: 'info' },
+    modelHost(
+      druh === 'zachytne' ? 'zachytnyDron' : druh,
+      ikonaJednotky(druh, 60),
+      css(BARVY_JEDNOTEK[druh]),
+    ),
     el(
       'div',
       { cls: 'info-hlava' },
-      ikona,
       el(
         'div',
         {},
@@ -99,6 +104,76 @@ export function kartaJednotky(state: GameState, druh: DruhJednotky): HTMLElement
     el('p', { cls: 'info-radek', text: t('rozmisteni.sance') }),
     sance,
   );
+}
+
+/** Otočný 3D model. Než se načte, nebo když 3D nejde, je na jeho místě silueta. */
+export function modelHost(druh: DruhModelu, zaloha: Element, barva: string): HTMLElement {
+  const host = el('div', { cls: 'model-host' }, zaloha);
+  host.style.color = barva;
+  void import('../svet/prohlizec').then(({ Prohlizec }) => {
+    const p = host.isConnected ? Prohlizec.ziskej() : null;
+    if (!p) return;
+    p.ukaz(druh, host);
+    zaloha.remove();
+  });
+  return host;
+}
+
+/** Tlačítko zapnutí a vypnutí zvuku. */
+export function tlZvuk(): HTMLButtonElement {
+  const vlny = svg('path', {
+    d: 'M15 8.5a5 5 0 0 1 0 7M17.8 5.7a9 9 0 0 1 0 12.6',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '2',
+    'stroke-linecap': 'round',
+  });
+  const skrt = svg('path', {
+    d: 'M15 9l6 6M21 9l-6 6',
+    stroke: 'currentColor',
+    'stroke-width': '2',
+    'stroke-linecap': 'round',
+  });
+  const ikona = svg(
+    'svg',
+    { viewBox: '0 0 24 24', width: '22', height: '22', 'aria-hidden': 'true' },
+    svg('path', { d: 'M3 9v6h4l5 4V5L7 9z', fill: 'currentColor' }),
+    vlny,
+    skrt,
+  );
+  const tl = el('button', { cls: 'tl tl-druhotne tl-zvuk', attrs: { type: 'button' } }, ikona);
+  const obnov = (): void => {
+    vlny.style.display = zvuk.zapnuto ? '' : 'none';
+    skrt.style.display = zvuk.zapnuto ? 'none' : '';
+    tl.setAttribute('aria-label', t(zvuk.zapnuto ? 'zvuk.vypnout' : 'zvuk.zapnout'));
+  };
+  tl.addEventListener('click', () => {
+    zvuk.nastav(!zvuk.zapnuto);
+    obnov();
+  });
+  obnov();
+  return tl;
+}
+
+/** Jeden velký pokyn, co teď udělat. Důležité pokyny hra i řekne. */
+export class PruhUkolu {
+  readonly koren = el('p', { cls: 'ukol', attrs: { role: 'status', 'aria-live': 'polite' } });
+  private podpis = '';
+  private readonly receno = new Map<string, number>();
+
+  ukaz(u: Ukol, mluvit: boolean): void {
+    const podpis = `${u.klic}|${u.koridor}`;
+    if (podpis === this.podpis) return;
+    this.podpis = podpis;
+    const text = t(`ukol.${u.klic}`, u.koridor === null ? {} : { mesto: nazevMesta(u.koridor) });
+    this.koren.textContent = text;
+    this.koren.dataset['uroven'] = u.uroven;
+    // každý pokyn zazní nahlas nejvýš dvakrát, poplach pokaždé
+    const n = this.receno.get(u.klic) ?? 0;
+    if (!mluvit || (u.uroven === 'klid' && n > 0) || (u.uroven === 'akce' && n > 1)) return;
+    this.receno.set(u.klic, n + 1);
+    rekni(text, u.uroven === 'poplach');
+  }
 }
 
 /** Horní lišta pro obrazovky mimo noc: nadpis vlevo, rozpočet vpravo. */
@@ -115,6 +190,7 @@ export function horniLista(nadpis: string, rozpocet: number | null): HTMLElement
           el('span', { cls: 'lista-popis', text: t('rozmisteni.rozpocet') }),
           el('strong', { text: preklad().dolary(rozpocet) }),
         ),
+    tlZvuk(),
   );
 }
 

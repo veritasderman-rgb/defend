@@ -1,9 +1,12 @@
 import { preklad, t } from '../../i18n';
+import { doporuceneRozmisteni, doporucenyNakup } from '../../sim';
 import type { DruhJednotky, DruhNakupu, Unit } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import type { Ridic, Uklid } from '../ridic';
 import { povolPretahovani } from './pretahovani';
-import { horniLista, karta, kartaJednotky, nazevJednotky, nazevMesta } from './spolecne';
+import { ukolRozmisteni } from '../ukol';
+import { zvuk } from '../zvuk/zvuk';
+import { PruhUkolu, horniLista, karta, kartaJednotky, nazevJednotky, nazevMesta } from './spolecne';
 import { Tabulka, cipJednotky } from './tabulka';
 
 const DAVKY = [1, 5];
@@ -27,6 +30,27 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
   const tabulka = new Tabulka(s, { naBunku: (k, u) => umistit(k, u) });
 
   varovani.textContent = t('rozmisteni.bezMunice');
+  const pruh = new PruhUkolu();
+  const startTl = tlacitko(
+    t('rozmisteni.start'),
+    () => {
+      r.poslat({ typ: 'zacitNoc' });
+      r.poFazi();
+    },
+    'tl-hlavni tl-velke tl-lepkavy',
+  );
+
+  /** Rozmístí jednotky podle brífinku a koupí rozumnou dávku munice. */
+  function pripravit(): void {
+    for (const m of doporuceneRozmisteni(s)) r.poslat({ typ: 'rozmistit', ...m });
+    const n = doporucenyNakup(s);
+    for (const druh of ['protidronove', 'zachytne'] as const)
+      if (n[druh] > 0) r.poslat({ typ: 'koupit', druh, pocetZasahu: n[druh] });
+    vybrana = null;
+    zprava.textContent = t('rozmisteni.pripraveno');
+    zvuk.hraj('umisteni');
+    obnov();
+  }
 
   const vybranaJednotka = (): Unit | null => s.units.find((u) => u.id === vybrana) ?? null;
 
@@ -42,6 +66,7 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
         ? t('rozmisteni.patriotMesto', { mesto: nazevMesta(koridor) })
         : ''
       : t(`duvody.${res.duvod}`);
+    zvuk.hraj(res.ok ? 'umisteni' : 'chyba');
     obnov();
   }
 
@@ -61,6 +86,7 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
   function koupit(druh: DruhNakupu, n: number): void {
     const res = r.poslat({ typ: 'koupit', druh, pocetZasahu: n });
     zprava.textContent = res.ok ? '' : t(`duvody.${res.duvod}`);
+    zvuk.hraj(res.ok ? 'nakup' : 'chyba');
     obnov();
   }
 
@@ -130,16 +156,14 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
     );
     varovani.classList.toggle('skryto', s.stock.zachytne > 0);
     tabulka.aktualizuj(vybranaJednotka(), []);
-    r.mapa?.vykresli({
-      state: s,
-      vybranaJednotka: vybrana,
-      vybranaHrozba: null,
-      zvyraznit: [],
-      zobrazHrozby: false,
-      cas: 0,
-    });
+    const u = ukolRozmisteni(s, vybrana);
+    pruh.ukaz(u, true);
+    nakup.classList.toggle('zv', u.prvek === 'nakup');
+    startTl.classList.toggle('pulzuje', u.prvek === 'start');
   }
+  r.nadMapou.append(pruh.koren);
   r.obsah.append(
+    tlacitko(t('rozmisteni.pripravit'), pripravit, 'tl-druhotne tl-velke tl-pripravit'),
     karta(
       el('h2', { text: t('rozmisteni.koupit') }),
       nakup,
@@ -155,38 +179,42 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
       zprava,
       tabulka.koren,
     ),
-    tlacitko(
-      t('rozmisteni.start'),
-      () => {
-        r.poslat({ typ: 'zacitNoc' });
-        r.poFazi();
-      },
-      'tl-hlavni tl-velke tl-lepkavy',
-    ),
+    startTl,
   );
 
-  let odhlasit: (() => void) | null = null;
+  let raf = 0;
   void r.zajistiMapu().then((mapa) => {
-    if (zruseno) return;
+    if (zruseno || !mapa) return;
     r.zobrazMapu(true);
-    const klik = (e: PointerEvent): void => {
-      const j = mapa.hitJednotka(e.clientX, e.clientY);
+    mapa.naKlepnuti = (cx, cy) => {
+      const j = mapa.hitJednotka(cx, cy);
       if (j && (!vybrana || j === vybrana)) {
         vybrana = j === vybrana ? null : j;
+        zvuk.hraj('vyber');
         obnov();
-        return;
+        return true;
       }
-      const hit = mapa.hitUsek(e.clientX, e.clientY);
+      const hit = vybrana ? mapa.hitUsek(cx, cy) : null;
       if (hit) umistit(hit.koridor, hit.usek);
+      return hit !== null;
     };
-    mapa.platno().addEventListener('pointerdown', klik);
-    odhlasit = () => mapa.platno().removeEventListener('pointerdown', klik);
-    obnov();
+    const smyc = (cas: number): void => {
+      mapa.vykresli({
+        state: s,
+        vybranaJednotka: vybrana,
+        vybranaHrozba: null,
+        zvyraznit: s.brief.hlavniSmery,
+        zobrazHrozby: false,
+        cas,
+      });
+      raf = requestAnimationFrame(smyc);
+    };
+    raf = requestAnimationFrame(smyc);
   });
   obnov();
 
   return () => {
     zruseno = true;
-    odhlasit?.();
+    cancelAnimationFrame(raf);
   };
 }

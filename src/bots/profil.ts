@@ -1,7 +1,7 @@
 // Jeden společný „mozek“ robota řízený profilem. Pasivní, průměrný a optimální
 // robot se liší jen profilem: kolik toho dělají, jak rychle a s kolika chybami.
 
-import { briefing, command, podilyKoridoru, visibleThreats } from '../sim';
+import { briefing, command, doporuceneRozmisteni, visibleThreats } from '../sim';
 import type { DruhBalicku, DruhUderu, GameState, VisibleThreat } from '../sim';
 import { nahodne } from '../sim/rng';
 import type { Bot } from './bot';
@@ -25,6 +25,7 @@ export interface Profil {
   /** Šance, že robot na událost vůbec nezareaguje. */
   vynechani: number;
   zakazujeNavnady: boolean;
+  pouzivaSvetlomet: boolean;
   pouzivaPatriot: boolean;
   pouzivaStihacky: boolean;
   pohybujeMobilni: boolean;
@@ -64,36 +65,8 @@ export function vytvorBota(profil: Profil, seed: number): Bot {
 
   // ---------- rozmístění ----------
   function rozmisti(s: GameState): void {
-    const b = s.balance;
     if (profil.rozmisteni === 'vychozi') return;
-    const w = podilyKoridoru(b, briefing(s).hlavniSmery);
-    const pocet = w.map(() => 0);
-    const vyberKoridor = (): number => {
-      let nej = 0;
-      let nejHodnota = -1;
-      w.forEach((vaha, k) => {
-        const h = vaha / (1 + (pocet[k] as number));
-        if (h > nejHodnota) {
-          nejHodnota = h;
-          nej = k;
-        }
-      });
-      return nej;
-    };
-    const dej = (druh: string, kolikata: number, koridor: number, usek: number): void => {
-      command(s, { typ: 'rozmistit', unitId: `${druh}-${kolikata}`, koridor, usek });
-    };
-    // Patriot na hlavní směry, ostatní podle vah (D'Hondtovo rozdělení).
-    const poradi = ['patriot', 'reb', 'stredni', 'protidronove', 'zachytne', 'mobilni'] as const;
-    for (const druh of poradi) {
-      const kusu = b.jednotky[druh].pocet;
-      for (let i = 1; i <= kusu; i++) {
-        const k = vyberKoridor();
-        pocet[k] = (pocet[k] as number) + 1;
-        const usek = druh === 'reb' ? 0 : druh === 'patriot' ? 3 : profil.usek;
-        dej(druh, i, k, usek);
-      }
-    }
+    for (const m of doporuceneRozmisteni(s, profil.usek)) command(s, { typ: 'rozmistit', ...m });
   }
 
   // ---------- nákup ----------
@@ -164,6 +137,24 @@ export function vytvorBota(profil: Profil, seed: number): Bot {
         if (v.odhalenaNavnada && !v.zakazPalby && smiReagovat(s, v))
           command(s, { typ: 'zakazPalby', threatId: v.id, ano: true });
       }
+    }
+
+    // světlomet na nejdál doletěnou skupinu, na kterou dosáhne nabitá mobilní skupina
+    if (profil.pouzivaSvetlomet && s.nasviceni === null) {
+      const cil = viditelne
+        .filter(
+          (v) =>
+            !v.odhalenaNavnada &&
+            !v.zakazPalby &&
+            b.ucinnost.mobilni[v.druh as 'vrtulovy'] > 0 &&
+            s.units.some(
+              (u) =>
+                u.druh === 'mobilni' && !u.presun && u.koridor === v.koridor && u.usek === v.usek,
+            ),
+        )
+        .sort((a, c) => c.poloha - a.poloha || a.id - c.id)
+        .find((v) => smiReagovat(s, v));
+      if (cil) command(s, { typ: 'nasvitit', threatId: cil.id });
     }
 
     // Patriot jen na balistické střely, salva 2 střel
