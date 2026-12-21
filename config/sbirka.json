@@ -1,8 +1,42 @@
 {
-  "enabled": false,
-  "nazev": "",
-  "url": "",
+  "_poznamka": "Sbírka zvlášť pro každý jazyk. Vyplní se až po souhlasu partnera nad hotovou hrou. Dokud je enabled false, hra jméno partnera nezobrazuje a tlačítko Přispět je neaktivní s vysvětlením. Jazyk bez vlastní položky použije default.",
   "znaceniBrifink": "utm_source=hra&utm_medium=brifink",
   "znaceniZaver": "utm_source=hra&utm_medium=zaver",
-  "poznamka": "Vyplní se až po souhlasu partnera sbírky nad hotovou hrou. Dokud je enabled false, hra jméno partnera nezobrazuje a tlačítko Přispět je neaktivní s vysvětlením."
+  "jazyky": {
+    "default": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    },
+    "cs": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    },
+    "uk": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    },
+    "en": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    },
+    "fr": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    },
+    "de": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    },
+    "it": {
+      "enabled": false,
+      "nazev": "",
+      "url": ""
+    }
+  }
 }

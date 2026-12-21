@@ -1,0 +1,139 @@
+{
+  "_poznamka": "Návrh textů k odsouhlasení Josefem (úkol 7.2). Citlivé části: rano, konce, sbirka, zjednoduseni. Složené závorky jsou proměnné.",
+  "hra": {
+    "nazev": "Defend Ukraine",
+    "podtitul": "Pět nocí na velitelství protivzdušné obrany",
+    "start": "Převzít velení",
+    "pokracovat": "Pokračovat v rozehrané hře",
+    "uvod": "Je 18:00. Do rána poletí na ukrajinská města drony a střely. Máš méně jednotek, než je koridorů, a méně peněz, než by bylo potřeba. Tak to chodí každou noc."
+  },
+  "brifink": {
+    "nadpis": "Brífink, noc {noc} z 5",
+    "rozvedka": "Rozvědka čeká asi {pocet} cílů. Hlavní směry: {smery}.",
+    "rozvedkaPoznamka": "Odhad rozvědky se plete zhruba ve třech případech z deseti.",
+    "pomocTlacitko": "Požádat o zahraniční pomoc",
+    "pomocUzPozadano": "O pomoc už je požádáno. Dorazí ráno.",
+    "pomocPozde": "Tahle žádost už nestihne dorazit. Pomoc, která přijde pozdě, nepomůže.",
+    "dal": "K rozmístění"
+  },
+  "pomoc": {
+    "nadpis": "Zahraniční pomoc",
+    "vyber": "Vyber jeden balíček. Dorazí zítra ráno.",
+    "zachytne": "100 záchytných dronů",
+    "zachytnePopis": "Deset zásahů proti dronům. Skutečná hodnota asi 300 000 $.",
+    "stredni": "8 střel středního dosahu",
+    "stredniPopis": "Proti střelám s plochou dráhou letu. Skutečná hodnota asi 3,6 mil. $.",
+    "patriot": "2 střely Patriot",
+    "patriotPopis": "Jedna salva proti balistické střele. Skutečná hodnota asi 8 mil. $.",
+    "potvrdit": "Odeslat žádost"
+  },
+  "sbirka": {
+    "kartaNadpis": "Takhle pomoc přichází doopravdy",
+    "kartaText": "Ve hře stačí kliknout. Ve skutečnosti každý záchytný dron někdo zaplatil. Část z nich lidé, kteří poslali pár stovek do sbírky.",
+    "kartaPoznamka": "Balíček ve hře dostaneš, ať přispěješ, nebo ne.",
+    "prispet": "Přispět na obranu Ukrajiny",
+    "zpet": "Zpět do hry",
+    "vypnutoText": "Odkaz na sbírku sem doplníme, až bude hra hotová a partner sbírky ji uvidí.",
+    "zaverNadpis": "Tohle byla hra. Tam je to každou noc.",
+    "zaverText": "Za pět nocí jsi zneškodnil {uspesnost} % cílů. Ukrajinská obrana v noci na 19. prosince 2026 zneškodnila 81 %: 126 ze 155 dronů. Zbytek dopadl.",
+    "zaverCena": "Tvoje obrana stála {cenaObrany}. Ruský útok z jedné takové noci stojí odhadem 20 milionů dolarů.",
+    "zaverKusy": "Záchytný dron stojí asi 3 000 dolarů. Střela Patriot asi 4 miliony.",
+    "zaverPomoc": "Dostal jsi {balicku} balíčky zahraniční pomoci. Bez nich by prošlo o {rozdil} cílů víc.",
+    "sdilet": "Sdílet výsledek",
+    "znovu": "Hrát znovu"
+  },
+  "rozmisteni": {
+    "nadpis": "Rozmístění",
+    "rozpocet": "Rozpočet",
+    "koupit": "Doplnit zásoby",
+    "zachytne": "Záchytné drony (30 000 $ za zásah)",
+    "protidronove": "Protidronové rakety (125 000 $ za zásah)",
+    "nelzeKoupit": "Střely Patriot a středního dosahu se koupit nedají. Přicházejí jen jako pomoc.",
+    "malo": "Na to rozpočet nestačí.",
+    "start": "Začít noc"
+  },
+  "noc": {
+    "pauza": "Pauza",
+    "pauzZbyva": "Zbývá pauz: {n}",
+    "varovaniPatriot": "Patriot na dron: střela za 4 miliony na cíl za 50 tisíc. Poměr asi 85 : 1.",
+    "navnada": "Návnada",
+    "zakazPalby": "Nestřílet",
+    "stihackyZbyva": "Vzlety: {n}",
+    "balisticka": "Balistická střela. Čtyři sekundy."
+  },
+  "rano": {
+    "nadpis": "Ráno po {noc}. noci",
+    "znezkodneno": "Zneškodněno {sestreleno} z {celkem} cílů ({procent} %).",
+    "predloha": "Skutečná noc, podle které je tahle postavená: {predloha}.",
+    "zasahy": "Zásahy: {mesta}.",
+    "bezZasahu": "Žádný zásah.",
+    "obeti": "Zemřelo {mrtvi} lidí, {zraneni} je zraněných.",
+    "bezObeti": "Nikdo nezemřel.",
+    "bezProudu": "Bez proudu: {mesta}.",
+    "munice": "Spotřebovaná munice: {cena}.",
+    "rozpocet": "Na další noc máš {rozpocet}.",
+    "pomocDorazila": "Dorazila pomoc: {balicek}.",
+    "uderNadpis": "Úder do týlu",
+    "uderText": "Co ušetříš na obraně, můžeš poslat přes hranici. Slabší odpaliště znamenají slabší další noci.",
+    "uderSklad": "Sklad a odpaliště dronů",
+    "uderSkladPopis": "10 dronů FP-1, 550 000 $. O 8 % méně dronů ve všech zbývajících nocích.",
+    "uderLetiste": "Letiště bombardérů",
+    "uderLetistePopis": "15 dronů FP-1, 825 000 $. O čtvrtinu méně střel s plochou dráhou letu v páté noci.",
+    "uderRafinerie": "Rafinerie",
+    "uderRafineriePopis": "20 dronů FP-1, 1 100 000 $. Další noci neoslabí, zasáhne ruské zásobování palivem.",
+    "dal": "Další noc"
+  },
+  "konce": {
+    "odveta": {
+      "nadpis": "Města stojí a zbylo na odvetu",
+      "text": "Ubránil jsi většinu cílů a ušetřil dost na úder. Takhle vypadá dobrá noc. Ani ta nebyla bez zásahů."
+    },
+    "ubraneno": {
+      "nadpis": "Ubráněno. Na víc nezbylo",
+      "text": "Města stojí, ale sklady jsou prázdné. Zítra večer to začne znovu a bude se bránit z toho, co do té doby někdo pošle."
+    },
+    "tezkeZtraty": {
+      "nadpis": "Obrana nestačila",
+      "text": "Víc než třetina cílů je vážně poškozená. Nebyla to chyba jednoho rozhodnutí. Cílů bylo víc než střel."
+    }
+  },
+  "odveta": {
+    "nadpis": "Odveta",
+    "text": "Zbylo ti {rozpocet}. Vyber cíl.",
+    "sklad": "Sklad paliva zasažen. Fronta dostane méně nafty.",
+    "letiste": "Letiště zasaženo. Bombardéry odtud nějakou dobu nevzlétnou.",
+    "rafinerie": "Rafinerie hoří. Ukrajina tomu říká sankce dlouhého doletu."
+  },
+  "zjednoduseni": {
+    "nadpis": "Kde hra zjednodušuje",
+    "rozpocet": "Obrana a dálkové údery se ve skutečnosti neplatí z jedné kasy. Ve hře ano, aby bylo vidět, že každá střela navíc někde chybí.",
+    "oslabeni": "Úspěšná obrana sama Rusko neoslabuje. Vyrábí kolem 3 000 proudových dronů měsíčně. Útoky oslabují zásahy skladů, letišť a rafinerií.",
+    "poradi": "Pořadí nocí je výukové. Skutečné nálety z prosince 2026 měly většinu proudových dronů už od začátku měsíce.",
+    "obeti": "Počty obětí ve hře jsou model seřízený na dvě skutečné noci. Skutečné oběti mají jména.",
+    "cisla": "Odkud čísla jsou"
+  },
+  "jednotky": {
+    "mobilni": "Mobilní palebná skupina",
+    "zachytne": "Tým záchytných dronů",
+    "protidronove": "Protidronové rakety",
+    "reb": "REB (rušení)",
+    "stredni": "Komplet středního dosahu",
+    "stihacky": "Letka stíhaček",
+    "patriot": "Baterie Patriot"
+  },
+  "hrozby": {
+    "vrtulovy": "Šáhed vrtulový",
+    "proudovy": "Šáhed proudový",
+    "navnada": "Návnada",
+    "plocha": "Střela s plochou dráhou letu",
+    "balisticka": "Balistická střela"
+  },
+  "mesta": {
+    "kyjev": "Kyjev",
+    "charkov": "Charkov",
+    "dnipro": "Dnipro",
+    "zaporozi": "Záporoží",
+    "odesa": "Oděsa",
+    "lvov": "Lvov"
+  }
+}

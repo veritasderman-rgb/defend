@@ -4,7 +4,7 @@ Dvě vrstvy, které o sobě vědí jen jedním směrem: `src/ui/` čte stav simu
 
 ```
 data/balance.json ──► src/sim/ (čistý TypeScript, testy, roboti) ──► src/ui/ (PixiJS, DOM)
-texty/cs.json ─────────────────────────────────────────────────────► src/ui/
+texty/<jazyk>.json ────────────────────────────────────────────────► src/ui/
 config/sbirka.json ────────────────────────────────────────────────► src/ui/
 ```
 
@@ -97,6 +97,17 @@ Cílová pásma: průměrný robot 70–85 % zneškodněných cílů, optimáln�
 - Uložení: `GameState` do `localStorage` v try/catch po každé fázi.
 - Měření: funkce `udalost(nazev, data)` s prázdnou výchozí implementací, napojení na analytiku je konfigurace.
 
+## Jazyky (`src/i18n/`)
+
+- Šest jazyků: cs, uk, en, fr, de, it. Zdrojový je `texty/cs.json`.
+- Výběr jazyka: parametr `?lang=` v adrese, pak uložená volba, pak `navigator.languages`, jinak angličtina. Přepínač je na úvodní obrazovce a v patičce.
+- `t(klic, promenne)` vrací text, chybějící klíč spadne na angličtinu a pak na češtinu. Proměnné jsou ve složených závorkách.
+- Čísla, dolary a data formátuje `Intl.NumberFormat` a `Intl.DateTimeFormat`. Množná čísla řeší `Intl.PluralRules` (čeština a ukrajinština mají víc tvarů), klíče s počtem mají tvary `_one`, `_few`, `_many`, `_other`.
+- Jazykový soubor se načítá líně, do prvního načtení jde jen zvolený jazyk.
+- Simulace jazyk nezná. Vrací jen klíče a čísla.
+- Sbírka je v `config/sbirka.json` zvlášť pro každý jazyk, s výchozí položkou `default`. Každá položka má vlastní `enabled`.
+- `<html lang>` se nastavuje podle jazyka, náhled pro sdílení má jazykové varianty.
+
 ## Testy
 
 Každé pravidlo z GDD má test v `src/sim/__tests__/`. Povinné kontrolní body:
@@ -107,3 +118,4 @@ Každé pravidlo z GDD má test v `src/sim/__tests__/`. Povinné kontrolní body
 - žádost o pomoc z 5. brífinku nedorazí
 - stejné semínko a příkazy dají stejný stav
 - čtyři údery na sklad dají oslabení 32 % a pátý je odmítnut
+- všech šest jazykových souborů má stejné klíče a v každém textu stejné proměnné jako čeština

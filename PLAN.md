@@ -137,6 +137,10 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 | 7.2 | Ranní hlášení, oběti, tři konce, karta sbírky | Opus | M | agent + Josef | Josef schválil každou větu |
 | 7.3 | Poznámky „herní zjednodušení" tam, kde hra uhýbá od reality | Opus | S | agent | společný rozpočet a oslabení útoků vysvětlené |
 | 7.4 | Kontrola češtiny a tónu celé hry | Sonnet | S | agent | žádná věta nezní jako oslava |
+| 7.5 | Vrstva jazyků: `t()`, výběr jazyka, přepínač, `Intl` pro čísla a měnu, množná čísla | Sonnet | M | agent | hra jde přepnout mezi 6 jazyky bez obnovení |
+| 7.6 | Překlad do ukrajinštiny, angličtiny, francouzštiny, němčiny a italštiny | Sonnet, citlivé texty Opus | M | agent | test na shodu klíčů a proměnných projde |
+| 7.7 | Kontrola každého překladu rodilým mluvčím, ukrajinštiny Ukrajincem | — | M | Josef | ukrajinská verze se bez ní nespustí |
+| 7.8 | Sbírka podle jazyka: česky Dárek pro Putina, jinde mezinárodní sbírka (návrh: UNITED24) | — | S | Josef | rozhodnutí a souhlasy, do té doby vypnuto |
 
 ## Fáze 8 – Mobil a výkon
 
@@ -195,7 +199,7 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 
 1. Souhlas Dárku pro Putina nad hotovou hrou (11.0).
 2. Ověřená čísla (10.1).
-3. Schválené texty o obětech a sbírce (7.2).
+3. Schválené texty o obětech a sbírce (7.2) a překlady zkontrolované rodilými mluvčími (7.7).
 4. Playtest v cílových pásmech (11.3).
 
 ## Rizika plánu

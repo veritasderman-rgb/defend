@@ -1,0 +1,139 @@
+{
+  "_poznamka": "Draft texts for Josef's approval (task 7.2). Sensitive parts: rano, konce, sbirka, zjednoduseni. Curly braces are variables.",
+  "hra": {
+    "nazev": "Defend Ukraine",
+    "podtitul": "Five nights at air defense command",
+    "start": "Take command",
+    "pokracovat": "Continue your game",
+    "uvod": "It is 18:00. Until morning, drones and missiles will fly at Ukrainian cities. You have fewer units than there are corridors, and less money than you would need. That is how every night goes."
+  },
+  "brifink": {
+    "nadpis": "Briefing, night {noc} of 5",
+    "rozvedka": "Intelligence expects about {pocet} targets. Main directions: {smery}.",
+    "rozvedkaPoznamka": "The intelligence estimate is wrong in roughly three cases out of ten.",
+    "pomocTlacitko": "Ask for foreign aid",
+    "pomocUzPozadano": "Aid has already been requested. It arrives in the morning.",
+    "pomocPozde": "This request can no longer arrive in time. Aid that comes late does not help.",
+    "dal": "To deployment"
+  },
+  "pomoc": {
+    "nadpis": "Foreign aid",
+    "vyber": "Choose one package. It arrives tomorrow morning.",
+    "zachytne": "100 interceptor drones",
+    "zachytnePopis": "Ten engagements against drones. Real value about $300,000.",
+    "stredni": "8 medium-range missiles",
+    "stredniPopis": "Against cruise missiles. Real value about $3.6 million.",
+    "patriot": "2 Patriot missiles",
+    "patriotPopis": "One salvo against a ballistic missile. Real value about $8 million.",
+    "potvrdit": "Send request"
+  },
+  "sbirka": {
+    "kartaNadpis": "This is how aid really arrives",
+    "kartaText": "In the game, one click is enough. In reality, someone paid for every interceptor drone. Some of them were paid for by people who sent a few hundred to a fundraiser.",
+    "kartaPoznamka": "You get the aid package in the game whether you donate or not.",
+    "prispet": "Donate to Ukraine's defense",
+    "zpet": "Back to the game",
+    "vypnutoText": "The fundraiser link will be added here once the game is finished and the fundraiser's partner has seen it.",
+    "zaverNadpis": "This was a game. There, it is every night.",
+    "zaverText": "Over five nights you neutralized {uspesnost}% of targets. On the night of 19 December 2026, Ukraine's defense neutralized 81%: 126 of 155 drones. The rest got through.",
+    "zaverCena": "Your defense cost {cenaObrany}. A Russian attack on one such night costs an estimated $20 million.",
+    "zaverKusy": "An interceptor drone costs about $3,000. A Patriot missile about $4 million.",
+    "zaverPomoc": "You received {balicku} foreign aid packages. Without them, {rozdil} more targets would have got through.",
+    "sdilet": "Share result",
+    "znovu": "Play again"
+  },
+  "rozmisteni": {
+    "nadpis": "Deployment",
+    "rozpocet": "Budget",
+    "koupit": "Restock",
+    "zachytne": "Interceptor drones ($30,000 per engagement)",
+    "protidronove": "Counter-drone missiles ($125,000 per engagement)",
+    "nelzeKoupit": "Patriot and medium-range missiles cannot be bought. They arrive only as aid.",
+    "malo": "The budget does not cover that.",
+    "start": "Start the night"
+  },
+  "noc": {
+    "pauza": "Pause",
+    "pauzZbyva": "Pauses left: {n}",
+    "varovaniPatriot": "A Patriot on a drone: a $4 million missile against a $50,000 target. About 85 to 1.",
+    "navnada": "Decoy",
+    "zakazPalby": "Hold fire",
+    "stihackyZbyva": "Sorties: {n}",
+    "balisticka": "Ballistic missile. Four seconds."
+  },
+  "rano": {
+    "nadpis": "Morning after night {noc}",
+    "znezkodneno": "Neutralized {sestreleno} of {celkem} targets ({procent}%).",
+    "predloha": "The real night this one is based on: {predloha}.",
+    "zasahy": "Hits: {mesta}.",
+    "bezZasahu": "No hits.",
+    "obeti": "{mrtvi} people died, {zraneni} are injured.",
+    "bezObeti": "Nobody died.",
+    "bezProudu": "Without power: {mesta}.",
+    "munice": "Ammunition used: {cena}.",
+    "rozpocet": "You have {rozpocet} for the next night.",
+    "pomocDorazila": "Aid arrived: {balicek}.",
+    "uderNadpis": "Strike behind the lines",
+    "uderText": "What you save on defense, you can send across the border. Weaker launch sites mean weaker nights ahead.",
+    "uderSklad": "Drone depot and launch site",
+    "uderSkladPopis": "10 FP-1 drones, $550,000. 8% fewer drones on all remaining nights.",
+    "uderLetiste": "Bomber airfield",
+    "uderLetistePopis": "15 FP-1 drones, $825,000. A quarter fewer cruise missiles on the fifth night.",
+    "uderRafinerie": "Refinery",
+    "uderRafineriePopis": "20 FP-1 drones, $1,100,000. It will not weaken the coming nights; it hits Russian fuel supply.",
+    "dal": "Next night"
+  },
+  "konce": {
+    "odveta": {
+      "nadpis": "The cities stand, and there is enough left for a strike",
+      "text": "You defended most of the targets and saved enough for a strike. This is what a good night looks like. Even this one was not without hits."
+    },
+    "ubraneno": {
+      "nadpis": "Defended. Nothing left for more",
+      "text": "The cities stand, but the stocks are empty. Tomorrow evening it starts again, and you will defend with whatever someone sends by then."
+    },
+    "tezkeZtraty": {
+      "nadpis": "The defense was not enough",
+      "text": "More than a third of the targets are seriously damaged. It was not the fault of one decision. There were more targets than missiles."
+    }
+  },
+  "odveta": {
+    "nadpis": "Retaliation",
+    "text": "You have {rozpocet} left. Choose a target.",
+    "sklad": "Fuel depot hit. The front will get less diesel.",
+    "letiste": "Airfield hit. The bombers will not take off from there for a while.",
+    "rafinerie": "The refinery is burning. Ukraine calls it long-range sanctions."
+  },
+  "zjednoduseni": {
+    "nadpis": "Where the game simplifies",
+    "rozpocet": "In reality, defense and long-range strikes are not paid from one purse. In the game they are, so you can see that every extra missile is missing somewhere else.",
+    "oslabeni": "A successful defense does not weaken Russia by itself. It produces around 3,000 jet-powered drones a month. Strikes on depots, airfields and refineries are what weaken it.",
+    "poradi": "The order of the nights is for teaching. The real raids of December 2026 had most of their jet-powered drones from the start of the month.",
+    "obeti": "Casualty numbers in the game are a model tuned to two real nights. Real victims have names.",
+    "cisla": "Where the numbers come from"
+  },
+  "jednotky": {
+    "mobilni": "Mobile fire group",
+    "zachytne": "Interceptor drone team",
+    "protidronove": "Counter-drone missiles",
+    "reb": "EW (jamming)",
+    "stredni": "Medium-range system",
+    "stihacky": "Fighter squadron",
+    "patriot": "Patriot battery"
+  },
+  "hrozby": {
+    "vrtulovy": "Shahed, propeller",
+    "proudovy": "Shahed, jet",
+    "navnada": "Decoy",
+    "plocha": "Cruise missile",
+    "balisticka": "Ballistic missile"
+  },
+  "mesta": {
+    "kyjev": "Kyiv",
+    "charkov": "Kharkiv",
+    "dnipro": "Dnipro",
+    "zaporozi": "Zaporizhzhia",
+    "odesa": "Odesa",
+    "lvov": "Lviv"
+  }
+}
