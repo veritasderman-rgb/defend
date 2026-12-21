@@ -1,0 +1,36 @@
+# Defend Ukraine – pravidla repozitáře
+
+Prohlížečová hra o protivzdušné obraně Ukrajiny. Pět nocí, do 15 minut, cílem je dovést hráče na sbírku.
+
+## Kde co je
+
+- `docs/GDD.md` – herní design dokument. Zdroj pravdy pro pravidla a čísla.
+- `docs/ARCHITEKTURA.md` – jak je kód rozdělený. Čti před každou změnou v `src/sim/`.
+- `PLAN.md` – plán práce a přiřazení modelů.
+- `data/balance.json` – všechna herní čísla. Jediné místo, kde čísla žijí.
+- `config/sbirka.json` – odkaz na sbírku. Bez souhlasu partnera je `enabled: false`.
+- `texty/cs.json` – všechny texty rozhraní.
+- `src/sim/` – simulace bez DOM a bez grafiky. `src/ui/` – vykreslování a vstup.
+
+## Závazná pravidla
+
+1. **Čísla jen z `data/balance.json`.** Žádná herní konstanta napevno v kódu. Když číslo chybí, doplň ho do JSON a do GDD.
+2. **Simulace je deterministická.** Stejné semínko a stejné příkazy dají stejný výsledek. V `src/sim/` se nesmí volat `Math.random`, `Date.now` ani nic z prohlížeče.
+3. **Texty jen z `texty/cs.json`.** Rozhraní je česky.
+4. **Oběti nejsou skóre.** Žádné body, zvuky ani efekty za mrtvé. Ranní hlášení je ukazuje střízlivě.
+5. **Odveta míří na sklady dronů, letiště a rafinerie.** Nikdy na města.
+6. **Hra nesmí jít vyhrát na 100 %.** Změna čísel, která to umožní, je chyba. Hlídá to `npm run balance`.
+7. **Jméno partnera sbírky se ve hře neobjeví, dokud `config/sbirka.json` nemá `enabled: true`.** Souhlas se získává až nad hotovou hrou.
+8. **Herní odměna nezávisí na skutečném daru.** Balíček pomoci dostane každý, kdo požádá.
+9. **Správně je „Ukraine", ne „the Ukraine".**
+
+## Příkazy
+
+- `npm run dev` – vývojový server
+- `npm test` – testy simulace (Vitest)
+- `npm run build` – statický výstup do `dist/`
+- `npm run balance` – roboti-hráči odehrají stovky her a vypíšou tabulku vyvážení
+
+## Před commitem
+
+`npm test` a `npm run build` musí projít. Commit zprávy česky.

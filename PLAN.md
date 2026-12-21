@@ -106,7 +106,7 @@ Cíl: noc 1 hratelná na telefonu s placeholder grafikou.
 | 4.2 | Tlačítko žádosti o pomoc + výběr balíčku | Sonnet | S | agent | balíček dorazí další ráno |
 | 4.3 | Karta sbírky v brífinku a závěrečná obrazovka sbírky | Sonnet | M | agent | odkazy se liší značením |
 | 4.4 | Závěrečná odveta s krátkou animací | Sonnet | S | agent | jen u konce „Odveta" |
-| 4.5 | Souhlas Dárku pro Putina, cílová adresa, značení odkazů | — | — | Josef | písemný souhlas; bez něj se hra nespustí |
+| 4.5 | Sbírka jako konfigurace (`config/sbirka.json`): bez souhlasu vypnutá, hra ukazuje neutrální kartu bez jména partnera | Haiku | S | agent | zapnutí je změna jednoho souboru |
 
 ## Fáze 5 – Mapa a data (souběžně)
 
@@ -169,6 +169,7 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
+| 11.0 | Ukázat hotovou hru Dárku pro Putina a získat souhlas se jménem, adresou a značením odkazů | — | S | Josef | písemný souhlas; do té doby je sbírka v konfiguraci vypnutá |
 | 11.1 | Playtest s 10–15 lidmi mimo projekt | — | L | Josef | data z měření + poznámky |
 | 11.2 | Vyhodnocení proti cílovým pásmům z GDD | Opus | M | agent + Josef | návrh úprav čísel |
 | 11.3 | Úpravy vyvážení a UI podle playtestu | Sonnet | M | agent | druhé kolo playtestu v pásmech |
@@ -192,7 +193,7 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 
 ## Co blokuje spuštění
 
-1. Souhlas Dárku pro Putina (4.5).
+1. Souhlas Dárku pro Putina nad hotovou hrou (11.0).
 2. Ověřená čísla (10.1).
 3. Schválené texty o obětech a sbírce (7.2).
 4. Playtest v cílových pásmech (11.3).

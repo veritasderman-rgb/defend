@@ -1,0 +1,319 @@
+# Defend Ukraine – herní design dokument
+
+Dec 21, 2026 · @Josef Pavlovic
+
+## Záměr a zásady
+
+Hráč velí pět nocí protivzdušné obraně Ukrajiny a zjistí, že ani dobrá obrana nezastaví všechno. Cílem je dovést ho na stránku sbírky s pochopením, proč obrana stojí víc než útok.
+
+Hlavní sdělení: zhruba 80 % sestřelů je úspěch, a přesto něco dopadne. V noci na 19. 12. 2026 Ukrajina zneškodnila 126 ze 155 dronů a zásahy byly na 14 místech.
+
+- **Nejde vyhrát na 100 %.** Maximální rozpočet pokryje asi 80 % plné obrany (viz Ekonomika).
+- **Oběti nejsou skóre.** Ranní hlášení je ukazuje střízlivě, bez bodů a bez efektů.
+- **Odveta míří na rafinerie, letiště a sklady paliva,** nikdy na města.
+- **Čísla vycházejí z veřejných zdrojů.** Každá herní hodnota bez zdroje je v dokumentu označená jako herní.
+- **Hráč:** český uživatel na mobilu, který přišel ze sociálních sítí. Jedna hra do 15 minut.
+- **Název:** pracovní „Defend Ukraine“ (bez členu). Český název je otevřený.
+
+## Herní smyčka a délka
+
+Jedna hra má 5 nocí po 175 sekundách a závěr, dohromady asi 15 minut.
+
+1. **Brífink (15 s).** Rozvědka odhadne počet cílů a hlavní směry. Je tu i tlačítko žádosti o zahraniční pomoc. Odhad je správný v 70 % případů (herní hodnota).
+2. **Nákup a rozmístění (25 s, lze prodloužit).** Hráč doplní zásoby a rozdělí jednotky do koridorů.
+3. **Noc (120 s).** Představuje dobu od 18:00 do 06:00, tedy 10 sekund na hodinu. Útok přichází ve třech vlnách po 40 sekundách, poměr cílů 30 / 30 / 40 %. Balistické střely přilétají vždy ve třetí vlně.
+4. **Ranní hlášení (15 s).** Sestřely, zásahy, oběti, zbylé zásoby a rozpočet na další noc. Hráč tu může poslat úder do týlu a dorazí sem pomoc, o kterou požádal večer.
+
+Během noci hráč přesouvá mobilní skupiny, posílá stíhačky a rozhoduje o každé střele Patriotu. Ostatní jednotky střílejí samy na cíle ve svém dosahu. Pauza je povolena třikrát za noc, vždy na 10 sekund.
+
+Po páté noci následuje odveta (30 s) a obrazovka sbírky.
+
+## Mapa a koridory
+
+Mapa má 6 koridorů a 12 chráněných cílů, takže jednotek je vždy méně než míst, která je potřebují.
+
+Každý koridor má 4 úseky od hranice k městu. Každé město má dva cíle: obytnou čtvrť a energetický uzel. Každý cíl má 10 bodů odolnosti.
+
+| Koridor | Odkud | Chráněné město |
+| --- | --- | --- |
+| Sever | Brjanská oblast | Kyjev |
+| Severovýchod | Kurská a Belgorodská oblast | Charkov |
+| Východ | Voroněžská a Rostovská oblast | Dnipro |
+| Jihovýchod | okupovaný jih | Záporoží |
+| Jih | Černé moře | Oděsa |
+| Západní obchvat | průlet středem země | Lvov |
+
+Rozvržení koridorů je pracovní návrh. Ze zdrojů je doložené jen to, že balistické střely v prosinci 2026 startovaly z Brjanské, Rostovské a Voroněžské oblasti. Směry dronů je třeba doplnit z denních hlášení ukrajinského letectva: \[Chybějící údaj - pozor\].
+
+V Kyjevě jsou zvláštním cílem mosty přes Dněpr. Rusko na ně v prosinci 2026 mířilo opakovaně a 11. 12. jeden zasáhlo dvakrát. Ve hře se počítají k energetickému uzlu Kyjeva.
+
+## Hrozby
+
+Hra má pět typů cílů. Drony létají ve skupinách, jedna ikona na mapě znamená 5 skutečných kusů, střely jsou 1 : 1.
+
+| Typ | Ikona = | Průlet koridorem | Škoda při zásahu | Reálná cena kusu |
+| --- | --- | --- | --- | --- |
+| Šáhed vrtulový (Geraň-2) | 5 ks | 30 s | 1 bod | 20 000 až 50 000 $ |
+| Šáhed proudový (Geraň-3 až 5) | 5 ks | 15 s | 1 bod | kolem 80 000 $ |
+| Návnada (Gerbera, Parodija) | 5 ks | 30 s | 0 bodů | kolem 10 000 $ |
+| Střela s plochou dráhou letu (Ch-101) | 1 ks | 10 s | 3 body | 2 až 2,4 mil. $ |
+| Balistická střela (Iskander-M) | 1 ks | 4 s | 5 bodů | asi 3 mil. $ |
+
+- **Proudový Šáhed** letí dvakrát rychleji než vrtulový. Reálná úspěšnost proti němu je kolem 50 %, proto na něj levná obrana ve hře nestačí.
+- **Návnada** vypadá na radaru jako vrtulový Šáhed. Odhalí ji jednotka REB v témže úseku, jinak se pozná až ve 3. úseku.
+- **Balistická střela** dává obraně 4 sekundy. Zastaví ji jen Patriot.
+
+Časy průletu a body škody jsou herní hodnoty. Ceny jsou odhady z otevřených zdrojů a rozcházejí se: Forbes Ukraine dřív počítal Ch-101 za 13 mil. $, ruské zakázky zveřejněné webem Militarnyi vycházejí na zhruba 2 mil. $. Hra používá novější, nižší čísla.
+
+**Kvalifikovaný odhad ceny jednoho náletu:** noc na 19. 12. 2026 stála Rusko zhruba 20 mil. $. Počítáno 127 proudových dronů po 80 000 $, 28 ostatních po 35 000 $ a 3 Iskandery po 3 mil. $.
+
+## Obrana
+
+Hráč má 7 druhů jednotek a 19 kusů na 6 koridorů. Dva druhy munice se kupují, dva jsou jen z dodávek spojenců, tři nestojí nic.
+
+| Jednotka | Kusů | Cena jednoho zásahu | Zásoba | Dosah | Přebití |
+| --- | --- | --- | --- | --- | --- |
+| Mobilní palebná skupina | 6 | 0 $ ve hře (reálně stovky dolarů za munici, můj odhad) | neomezená | 1 úsek | 6 s |
+| Tým záchytných dronů | 4 | 30 000 $ (10 dronů po 3 000 $) | kupuje se | 2 úseky | 4 s |
+| Protidronové rakety | 2 | 125 000 $ (5 raket po 25 000 $) | kupuje se | 2 úseky | 8 s |
+| REB (rušení) | 2 | 0 $ | trvale | 1 úsek | bez |
+| Komplet středního dosahu | 2 | nekupuje se (reálně 430 000 až 500 000 $ za střelu IRIS-T, 1 až 1,5 mil. $ za AMRAAM) | 10 střel + zahraniční pomoc | 3 úseky | 10 s |
+| Letka stíhaček | 1 | 0 $ ve hře (reálně střela vzduch–vzduch 0,45 až 1,2 mil. $) | 2 vzlety za noc, každý 3 cíle | celá mapa | 30 s |
+| Baterie Patriot | 2 | nekupuje se (reálně asi 4 mil. $ za střelu) | 12 střel + zahraniční pomoc | jedno město | 5 s |
+
+Účinnost jednoho zásahu podle typu cíle:
+
+| Jednotka | Vrtulový | Proudový | Plochá dráha | Balistická |
+| --- | --- | --- | --- | --- |
+| Mobilní palebná skupina | 35 % | 10 % | 0 % | 0 % |
+| Tým záchytných dronů | 70 % | 30 % | 0 % | 0 % |
+| Protidronové rakety | 85 % | 65 % | 40 % | 0 % |
+| REB (rušení) | 25 % | 10 % | 0 % | 0 % |
+| Komplet středního dosahu | 90 % | 85 % | 80 % | 0 % |
+| Letka stíhaček | 95 % | 90 % | 90 % | 0 % |
+| Patriot, salva 2 střel | 95 % | 95 % | 95 % | 80 % |
+| Patriot, 1 střela | 90 % | 90 % | 90 % | 45 % |
+
+Procenta jsou herní hodnoty pro první playtest. Opírají se o čtyři doložené údaje:
+
+- Záchytné drony mají úspěšnost mise přes 60 % a na jeden Šáhed padnou až dva kusy po zhruba 3 000 $.
+- Levná protiletadlová raketa stojí 20 000 až 30 000 $.
+- Stíhačky Mirage hlásí 98 % zásahů proti dronům a střelám s plochou dráhou letu.
+- Na balistickou střelu jsou potřeba aspoň dvě střely Patriot.
+
+Patriot použitý na dron hra dovolí, ale ukáže varování s poměrem nákladů zhruba 85 : 1.
+
+## Ekonomika
+
+Hráč dostane za celou hru nejvýš 7,9 mil. $, plná obrana kupovanou municí by stála 9,875 mil. $. Rozpočet tedy pokryje nejvýš 80 %.
+
+- **Start:** 2,3 mil. $.
+- **Každé ráno:** +1,1 mil. $ (čtyřikrát, celkem 4,4 mil. $).
+- **Bonus za energetiku:** +50 000 $ za každý energetický uzel nad 50 % odolnosti, nejvýš 300 000 $ za ráno a 1,2 mil. $ za hru.
+- **Střely Patriot a středního dosahu** se za peníze koupit nedají. Přicházejí jen jako zahraniční pomoc.
+
+Cena plné obrany, kdyby hráč střílel na každou skupinu včetně návnad a Rusko nebylo oslabené údery:
+
+| Noc | Vrtulové a návnady (30 000 $ za skupinu) | Proudové (125 000 $ za skupinu) | Celkem |
+| --- | --- | --- | --- |
+| 1 | 21 skupin | 0 | 630 000 $ |
+| 2 | 24 skupin | 0 | 720 000 $ |
+| 3 | 13 skupin | 15 skupin | 2 265 000 $ |
+| 4 | 6 skupin | 25 skupin | 3 305 000 $ |
+| 5 | 11 skupin | 21 skupin | 2 955 000 $ |
+| Celkem | 75 skupin | 61 skupin | 9 875 000 $ |
+
+Rozdíl hráč dožene jednotkami zdarma (mobilní skupiny, rušení, stíhačky), tím, že nestřílí na návnady za 630 000 $, a údery do týlu.
+
+## Údery do týlu: úspěch oslabuje další útoky
+
+Každé ráno může hráč utratit ušetřený rozpočet za úder dronů FP-1 a zeslabit tím všechny zbývající noci. Kdo se ubrání levně hned od začátku, čelí slabším útokům.
+
+| Cíl úderu | Cena | Účinek | Limit |
+| --- | --- | --- | --- |
+| Sklad a odpaliště dronů | 10 FP-1, 550 000 $ | −8 % dronů ve všech zbývajících nocích | jednou za ráno, nejvýš 4× za hru (−32 %) |
+| Letiště bombardérů | 15 FP-1, 825 000 $ | −25 % střel s plochou dráhou letu v 5. noci (36 → 27) | jednou za hru |
+| Rafinerie | 20 FP-1, 1 100 000 $ | žádné oslabení, počítá se do konce „Odveta“ | bez limitu |
+
+- **Úder po 1. noci se vyplatí nejvíc:** ušetří 8 % z 9,245 mil. $ zbývající obrany, tedy asi 740 000 $ za 550 000 $. Po 4. noci už jen 236 000 $.
+- **Ani se všemi čtyřmi údery nejde vyhrát na 100 %:** stojí 2,2 mil. $, na munici zbude 5,7 mil. $ a oslabené útoky by jí chtěly 7,7 mil. $.
+- **Zdroj mechaniky:** samotná úspěšná obrana Rusko ve skutečnosti neoslabuje. Ukrajinská rozvědka odhaduje ruskou výrobu na 3 000 proudových dronů měsíčně. Útoky oslabují údery na sklady, letiště a rafinerie, proto je oslabení ve hře navázané na ně.
+- Procenta oslabení jsou herní hodnoty.
+
+## Zahraniční pomoc
+
+V každém brífinku může hráč jednou požádat zahraniční dárce o pomoc. Žádost otevře kartu se skutečnou sbírkou a pomoc dorazí až další ráno.
+
+| Balíček | Obsah | Reálná hodnota |
+| --- | --- | --- |
+| Záchytné drony | 100 kusů (10 zásahů) | 300 000 $ |
+| Střední dosah | 8 střel | asi 3,6 mil. $ (IRIS-T po 450 000 $) |
+| Patriot | 2 střely (1 salva) | asi 8 mil. $ |
+
+- **Jeden balíček na žádost,** hráč si vybírá. Za hru dorazí nejvýš 4 balíčky (žádosti z 1. až 4. noci).
+- **Zpoždění je záměr.** Žádost z 5. brífinku už nestihne dorazit a hra to řekne: pomoc přišla pozdě.
+- **Karta sbírky** říká jednou větou, že takhle pomoc přichází doopravdy, a má tlačítko „Přispět“ (nové okno) a „Zpět do hry“.
+- **Herní odměna nezávisí na skutečném daru.** Hra dar neumí ověřit a nesmí vypadat jako placená výhoda. Balíček dostane každý, kdo požádá.
+
+Ve skutečnosti se obrana a dálkové údery neplatí z jedné kasy. Společný rozpočet je herní zjednodušení a závěrečná obrazovka to řekne.
+
+## Scénáře pěti nocí
+
+Každá noc přidá jeden nový problém a její velikost odpovídá skutečnému náletu z prosince 2026. Počty jsou základ před oslabením údery, ve skutečných kusech, v závorce v ikonách na mapě.
+
+| Noc | Předloha | Vrtulové | Proudové | Návnady | Plochá dráha | Balistické | Co noc učí |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1. 12.: 105 dronů | 105 (21) | 0 | 0 | 0 | 0 | Rozmístění do koridorů |
+| 2 | herní, 120 dronů | 80 (16) | 0 | 40 (8) | 0 | 0 | Nestřílet na všechno |
+| 3 | 16. 12.: 140 dronů, z toho 75 proudových | 40 (8) | 75 (15) | 25 (5) | 0 | 0 | Levná obrana nestačí |
+| 4 | 19. 12.: 155 dronů a 3 balistické střely | 15 (3) | 125 (25) | 15 (3) | 0 | 3 | Kdy pustit Patriot |
+| 5 | 11. 12.: 158 dronů (107 proudových), 33 Ch-101, 3 Ch-22/32 a balistické střely | 30 (6) | 105 (21) | 25 (5) | 36 | 8 | Všechno najednou, cíl energetika |
+
+- **Pořadí je výukové, ne historické.** Skutečný nálet z 1. 12. měl 86 proudových dronů ze 105. První noc ve hře je záměrně jen vrtulová.
+- **Rozdělení na vrtulové drony a návnady** ve 3. až 5. noci je herní. Zdroje uvádějí jen celkový počet a podíl proudových.
+- **11. 12. ve skutečnosti:** letectvo hlásilo 34 sestřelených střel (29 Ch-101, 2 Ch-22/32, 3 balistické) a 130 zneškodněných dronů. Počet vypuštěných balistických střel neuvedlo, 8 je herní hodnota. Prezident Zelenskyj ráno mluvil o 28 střelách, pozdější hlášení letectva dává nejméně 36 střel s plochou dráhou letu.
+- **Balistických střel je za hru 11.** Počáteční zásoba 12 střel Patriot stačí při salvách po dvou na 6 z nich. Každý balíček pomoci přidá jednu salvu.
+- **36 střel s plochou dráhou letu v 5. noci** je víc než počáteční zásoba 10 střel středního dosahu. Bez balíčků pomoci a úderu na letiště jich většina projde.
+
+## Škody, oběti a vyhodnocení
+
+Hra končí jedním ze tří konců podle dvou čísel: kolik z 12 cílů má po páté noci aspoň 50 % odolnosti a kolik rozpočtu zbylo.
+
+| Konec | Cíle nad 50 % | Zbylý rozpočet | Co hráč uvidí |
+| --- | --- | --- | --- |
+| Odveta | 8 a více | 550 000 $ a více | Úder na rafinerii, pak sbírka |
+| Ubráněno | 8 a více | méně než 550 000 $ | Města stojí, na odvetu nezbylo, pak sbírka |
+| Těžké ztráty | méně než 8 | libovolný | Bilance škod a obětí, pak sbírka |
+
+**Zásah.** Cíl, který doletí, ubere bodů podle tabulky hrozeb. Energetický uzel pod 50 % nepřináší ranní bonus. Obytná čtvrť pod 50 % zvyšuje oběti dalších zásahů o polovinu (herní hodnota).
+
+**Oběti při zásahu obytné čtvrti** (herní model ke kalibraci):
+
+| Co dopadlo | Mrtví | Zranění |
+| --- | --- | --- |
+| Skupina dronů | 1 na každé dvě skupiny | 3 |
+| Střela s plochou dráhou letu | 1 | 5 |
+| Balistická střela | 2 | 8 |
+
+Model je seřízený na dvě skutečné noci za předpokladu, že polovina zásahů míří na obytné čtvrti. 19. 12. 2026 prošlo 29 dronů a 3 balistické střely a regiony hlásily nejméně 4 mrtvé, model dává 4 až 5. 11. 12. 2026 prošlo 28 dronů a nejméně 2 střely, zemřelo 5 lidí a 11 bylo zraněno. Zásah energetického uzlu oběti nepočítá, ukáže počet měst bez proudu.
+
+**Ranní hlášení** má pět řádků: zneškodněno z celkem (a procento), zásahy podle měst, mrtví a zranění, spotřebovaná munice v dolarech, rozpočet na další noc. Vedle procenta stojí skutečné číslo z noci, která byla předlohou.
+
+## Odveta a obrazovka sbírky
+
+Sbírka je ve hře dvakrát: během hry jako žádost o zahraniční pomoc v každém brífinku a na konci jako jediné hlavní tlačítko.
+
+**Závěrečná odveta (30 s, jen konec „Odveta“).** Hráč pošle zbylý rozpočet na jeden ze tří cílů z tabulky úderů do týlu. Zásah se ukáže krátkou animací a jednou větou o tom, co úder znamená pro ruské zásobování.
+
+**Obrazovka sbírky** ukáže čtyři čísla a jedno tlačítko:
+
+- Úspěšnost hráče vedle skutečných 81 % z noci na 19. 12. 2026 (126 ze 155 dronů).
+- Kolik jeho obrana stála v dolarech a kolik stály útoky Rusko (pro 19. 12. odhadem 20 mil. $).
+- Co ta cena znamená v kusech: záchytný dron za 3 000 $, střela Patriot za 4 mil. $.
+- Kolik balíčků zahraniční pomoci hráč dostal a co by se stalo bez nich.
+
+Tlačítko „Přispět“ vede na stránku sbírky v novém okně. Hra sama peníze nevybírá. Pod ním jsou dvě menší volby: sdílet výsledek a hrát znovu.
+
+**Měření:** odkaz z karty pomoci a odkaz ze závěru mají různé značení, aby bylo vidět, který z nich lidi na sbírku přivádí.
+
+Partner sbírky: Dárek pro Putina. Souhlas s použitím jména, cílová adresa a značení odkazů: \[Chybějící údaj - pozor\].
+
+## Ovládání, UI a technika
+
+Hra je statický web ovládaný jedním prstem: 2D radarová mapa, 3D modely jen v kartách techniky.
+
+**Ovládání**
+
+- Rozmístění: přetažení jednotky do úseku koridoru.
+- Noc: klepnutí na mobilní skupinu a na nový úsek ji přesune (přesun trvá 5 s). Klepnutí na cíl a na stíhačky nebo Patriot vydá rozkaz.
+- Ostatní jednotky střílejí samy, hráč jim může jen zakázat palbu na označenou skupinu (kvůli návnadám).
+- Na počítači totéž myší, mezerník je pauza.
+
+**Obrazovka noci** má čtyři stálé prvky: mapu, hodiny 18:00–06:00, rozpočet se zásobami a lištu jednotek. Nic dalšího.
+
+**Technika**
+
+| Vrstva | Volba | Proč |
+| --- | --- | --- |
+| Sestavení | Vite + TypeScript | Statický výstup, žádný server |
+| Mapa a boj | PixiJS (2D, WebGL) | Desítky ikon plynule i na starším telefonu |
+| Karty techniky | Three.js, modely GLB | Věrné modely tam, kde jsou vidět |
+| Modely | Meshy z referenčních fotek, úprava v Blenderu | Rychlá výroba, ruční dočištění |
+| Hosting | Cloudflare Pages, bezplatný tarif | Neomezený přenos dat |
+| Měření | Cloudflare Web Analytics + vlastní události | Bez cookies lišty |
+| Žebříček (volitelně) | Neon přes Cloudflare Worker | Jediná serverová část |
+
+**Datové limity (cíle návrhu)**
+
+- První načtení do 3 MB, hratelné do 5 sekund na mobilních datech.
+- Jeden model do 1,5 MB po kompresi, načítá se až při otevření karty.
+- Modelů 8: vrtulový a proudový Šáhed, Iskander-M, záchytný dron, mobilní skupina, Patriot, stíhačka, FP-1.
+- Boj běží na 30 snímcích za sekundu i na telefonu střední třídy.
+
+**Měřené události:** start hry, dokončená noc 1 až 5, typ konce, klik na sbírku, sdílení. Cíl návrhu: na sbírku klikne aspoň 5 % hráčů, kteří hru dohrají.
+
+**Denní režim (druhá verze):** jedna noc se skutečnými čísly z hlášení ukrajinského letectva za předchozí den. Data jako jeden soubor JSON, aktualizovaný jednou denně.
+
+## Otevřené otázky a playtest
+
+Před stavbou je potřeba rozhodnout čtyři věci a první playtest má ověřit pět čísel.
+
+**Rozhodnout**
+
+- [ ] Souhlas Dárku pro Putina s použitím jména a cílová adresa odkazu.
+- [ ] Český název hry a doména.
+- [ ] Směry náletů dronů pro šest koridorů podle hlášení ukrajinského letectva.
+- [ ] Co s hrou při příměří: jeden zdroj uvádí vánoční příměří od 24. 12. 2026, neověřeno. Denní režim by ztratil data, základní hra ne.
+
+**Ověřit playtestem**
+
+- [ ] Průměrný hráč zneškodní 70 až 85 % cílů. Pod 60 % je hra frustrující, nad 90 % ztrácí sdělení.
+- [ ] Konec „Odveta“ získá 15 až 25 % hráčů při první hře.
+- [ ] Noc 120 s se dá uhrát jedním prstem bez pauzy aspoň v prvních dvou nocích.
+- [ ] Oběti v ranním hlášení řádově odpovídají skutečným nocím (kalibrační bod 19. 12.).
+- [ ] Hru dohraje aspoň polovina těch, kdo dokončí první noc.
+
+Cílová pásma jsou návrh, ne změřená data.
+
+- [ ] Úder po 1. noci nesmí být vždy správná volba. Pokud ho v playtestu zvolí přes 80 % hráčů, zdražit ho nebo snížit účinek z 8 na 6 %.
+- [ ] Na kartu sbírky klikne z brífinku aspoň 10 % hráčů a hru potom dohrají.
+
+**Stále chybí:** počet balistických střel vypuštěných 11. 12., cena střely Ch-22/32 a munice mobilních skupin (v dokumentu je můj odhad).
+
+## Zdroje čísel
+
+Reálná čísla pocházejí z výsledků vyhledávání z 21. 12. 2026. Články jsem nečetl celé, před zveřejněním hry je potřeba každé číslo ověřit v původním textu.
+
+| Údaj | Zdroj |
+| --- | --- |
+| 1. 12.: 105 dronů, z toho 86 proudových | [Ukraine desk note, Óskar Hallgrímsson](https://oskarhallgrimsson.substack.com/p/ukraine-desk-note-1-december-2026) |
+| 16. 12.: 140 dronů, 75 proudových, 116 zneškodněno | [Ukrajinska pravda](https://www.pravda.com.ua/eng/news/2026/12/16/8067978/) |
+| 19. 12.: 155 dronů, 127 proudových, 3 balistické, 126 zneškodněno, 14 míst zásahu | [LB.ua](https://en.lb.ua/news/2026/12/19/55260_russia_attacks_ukraine_overnight.html), [Censor.net](https://censor.net/en/news/4039513/russian-night-attack-on-december-19-air-defense-destroyed-and-suppressed-126-enemy-uavs) |
+| 19. 12.: nejméně 4 mrtví; zmínka o vánočním příměří | [N Globe](https://nglobenews.com/en/article/ukraine-russia-overnight-barrage-155-drones-three-missiles-four-killed-2026-12-19) |
+| 11. 12.: přes 150 dronů a 28 střel, dva zásahy mostu v Kyjevě | [Ukrinform](https://www.ukrinform.net/rubric-ato/4194175-russia-attacks-kyiv-and-12-ukrainian-regions-overnight-with-over-150-drones-28-missiles.html) |
+| Záchytný dron kolem 3 000 $, až dva na Šáhed | [The Insider](https://theins.press/en/politics/293341) |
+| Šáhed až 50 000 $, levná raketa 20 000 až 30 000 $ | [Ukrajinska pravda](https://www.pravda.com.ua/eng/news/2026/04/23/8031503) |
+| Úspěšnost mise záchytných dronů přes 60 % | [RNBO Ukrajiny](https://www.rnbo.gov.ua/en/Diialnist/7375.html) |
+| Poměr nákladů 85 : 1 při použití Patriotu na dron | [Defense News](https://www.defensenews.com/global/europe/2026/03/05/novel-interceptor-drones-bend-air-defense-economics-in-ukraines-favor/) |
+| Proudové drony: úspěšnost kolem 50 %, dvojnásobná rychlost | [Steptoe](https://www.steptoe.com/en/news-publications/stepwise-risk-outlook/ukraines-air-defense-disadvantage-outlook-for-us-defense-exports-and-interceptor-investment.html) |
+| Střela Patriot asi 4 mil. $ | [Kyiv Post](https://www.kyivpost.com/post/87203) |
+| Dvě střely Patriot na balistický cíl | [Kyiv Independent](https://kyivindependent.com/kyivs-air-defense-increasingly-under-pressure-amid-missile-shortage) |
+| Mirage: 98 % zásahů | [CEPA](https://cepa.org/article/ukraines-air-defenses-world-class-and-improving/) |
+| FP-1 za 55 000 $ | [Tom’s Hardware](https://www.tomshardware.com/tech-industry/drones/ukraines-55000-plywood-drone-flew-2500-km-and-shut-down-russias-largest-oil-refinery) |
+| Cloudflare Pages: neomezený přenos dat | [Cloudflare](https://www.cloudflare.com/products/pages) |
+| Dárek pro Putina: 385,3 mil. Kč k listopadu 2026 | [Expats.cz](https://www.expats.cz/czech-news/article/a-gift-for-putin-keeps-on-giving-czech-donors-surpass-last-year-s-ukraine-total) |
+
+Ceny a údaje dohledané dodatečně:
+
+| Údaj | Zdroj |
+| --- | --- |
+| Proudový Šáhed kolem 80 000 $, dvojnásobek vrtulového | [IEEE Spectrum](https://spectrum.ieee.org/jet-powered-shahed-drone) |
+| Vrtulový Šáhed 20 000 až 50 000 $ | [United24 Media](https://united24media.com/latest-news/new-russian-jet-drone-mimics-cruise-missile-and-its-already-hitting-ukrainian-cities-10315) |
+| Návnada Gerbera kolem 10 000 $ | [Institute for Science and International Security](https://isis-online.org/isis-reports/detail/russian-decoy-drones-that-depend-on-western-parts-pose-a-great-challenge) |
+| Ch-101 a Kalibr kolem 2 mil. $ podle ruských zakázek | [Militarnyi](https://militarnyi.com/en/articles/from-kalibr-to-kinzhal-how-much-do-russian-missiles-really-cost/), [United24 Media](https://united24media.com/latest-news/what-it-costs-russia-to-bomb-ukraine-from-iskander-to-kinzhal-12779) |
+| Starší odhady Forbes Ukraine: Ch-101 13 mil. $, Iskander 3 mil. $ | [Ukrajinska pravda](https://www.pravda.com.ua/eng/news/2024/01/02/7435545/) |
+| Střela IRIS-T SL 430 000 až 500 000 $, AMRAAM 1 až 1,5 mil. $ | [Norsk Luftvern](https://norskluftvern.com/2026/01/03/air-defense-systems-cost-database-acquisition-interceptor-and-lifecycle-costs/) |
+| Ceny střel vzduch–vzduch (IRIS-T 450 000 $, AIM-9X 1,18 mil. $) | [Missile Defense Advocacy Alliance](https://www.missiledefenseadvocacy.org/missile-defense-systems/missile-interceptors-by-cost/) |
+| Ruská výroba 3 000 proudových dronů měsíčně | [Euromaidan Press](https://euromaidanpress.com/2026/08/12/russia-geran-drones-production) |
+| 11. 12.: 158 dronů (107 proudových), 33 Ch-101, 3 Ch-22/32; sestřeleno 34 střel a 130 dronů | [Ukrinform](https://www.ukrinform.net/rubric-ato/4194191-air-defenses-down-34-missiles-130-drones-in-russian-overnight-attack-on-ukraine.html), [Ukrajinska pravda](https://www.pravda.com.ua/eng/news/2026/12/11/8067292/) |
+| 11. 12.: 5 mrtvých a 11 zraněných | [LB.ua](https://en.lb.ua/news/2026/12/11/53949_russia_attacks_ukraine_28.html) |

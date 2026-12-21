@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "nazev": "",
+  "url": "",
+  "znaceniBrifink": "utm_source=hra&utm_medium=brifink",
+  "znaceniZaver": "utm_source=hra&utm_medium=zaver",
+  "poznamka": "Vyplní se až po souhlasu partnera sbírky nad hotovou hrou. Dokud je enabled false, hra jméno partnera nezobrazuje a tlačítko Přispět je neaktivní s vysvětlením."
+}
