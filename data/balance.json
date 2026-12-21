@@ -543,15 +543,15 @@
   "obeti": {
     "skupinaDronu": {
       "mrtvi": 0.5,
-      "zranenych": 3
+      "zranenych": 2
     },
     "plocha": {
       "mrtvi": 1,
-      "zranenych": 5
+      "zranenych": 3
     },
     "balisticka": {
       "mrtvi": 2,
-      "zranenych": 8
+      "zranenych": 6
     },
     "zvyseniPodObytne": 0.5,
     "podilObytnychKalibrace": 0.5,

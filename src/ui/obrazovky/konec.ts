@@ -62,7 +62,6 @@ export function konecObrazovka(r: Ridic): Uklid {
   const cenaDronu = b.jednotky.zachytne.cenaDronu ?? 3000;
   const cenaPatriot = b.jednotky.patriot.realnaCenaZasahu;
   // Odhad: každý doručený balíček udrží zhruba jeden cíl. Skutečné srovnání bez pomoci hra neprovádí.
-  const rozdil = sh.baliciku;
 
   const hlaseni = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
   const { text, url } = textKeSdileni(uspesnost);
@@ -98,7 +97,6 @@ export function konecObrazovka(r: Ridic): Uklid {
       el('p', { text: t('sbirka.zaverCena', { cenaObrany: pr.dolary(sh.municeUSD) }) }),
       el('p', { text: t('sbirka.zaverKusy') }),
       el('p', { text: t('sbirka.zaverPomoc', { n: sh.baliciku }) }),
-      sh.baliciku > 0 ? el('p', { text: t('sbirka.zaverRozdil', { n: rozdil }) }) : null,
       blokSbirky('zaver'),
       el(
         'div',

@@ -13,11 +13,11 @@ import {
 } from './pomocne';
 
 describe('škody a oběti', () => {
-  it('model obětí: skupina dronů 0,5 / 3, plochá 1 / 5, balistická 2 / 8, návnada nic', () => {
-    expect(obetiZasahu(B, 'vrtulovy')).toEqual({ mrtvi: 0.5, zranenych: 3 });
-    expect(obetiZasahu(B, 'proudovy')).toEqual({ mrtvi: 0.5, zranenych: 3 });
-    expect(obetiZasahu(B, 'plocha')).toEqual({ mrtvi: 1, zranenych: 5 });
-    expect(obetiZasahu(B, 'balisticka')).toEqual({ mrtvi: 2, zranenych: 8 });
+  it('model obětí odpovídá balance.json, návnada nic', () => {
+    expect(obetiZasahu(B, 'vrtulovy')).toEqual(B.obeti.skupinaDronu);
+    expect(obetiZasahu(B, 'proudovy')).toEqual(B.obeti.skupinaDronu);
+    expect(obetiZasahu(B, 'plocha')).toEqual({ mrtvi: B.obeti.plocha.mrtvi, zranenych: B.obeti.plocha.zranenych });
+    expect(obetiZasahu(B, 'balisticka')).toEqual({ mrtvi: B.obeti.balisticka.mrtvi, zranenych: B.obeti.balisticka.zranenych });
     expect(obetiZasahu(B, 'navnada')).toEqual({ mrtvi: 0, zranenych: 0 });
   });
 
@@ -69,7 +69,7 @@ describe('škody a oběti', () => {
     odehrajNoc(s);
     const n = s.history[0]!;
     expect(n.mrtvi).toBe(1);
-    expect(n.zranenych).toBe(5);
+    expect(n.zranenych).toBe(B.obeti.plocha.zranenych);
     expect(s.targets.find((t) => t.koridor === 0 && t.druh === 'obytna')!.hp).toBe(
       B.cile.odolnost - B.hrozby.plocha.skoda,
     );
@@ -103,7 +103,7 @@ describe('škody a oběti', () => {
     nastavFronu(t, [{ tick: 0, vlna: 1, druh: 'balisticka', koridor: 2, kusu: 1, cil: 'obytna' }]);
     odehrajNoc(t);
     expect(t.history[0]!.mrtviPresne).toBe(3);
-    expect(t.history[0]!.zranenychPresne).toBe(12);
+    expect(t.history[0]!.zranenychPresne).toBe(B.obeti.balisticka.zranenych * (1 + B.obeti.zvyseniPodObytne));
   });
 
   it('škoda se nedostane pod nulu a hrozba mimo koridor města nic nezasáhne', () => {

@@ -195,11 +195,11 @@ Hra končí jedním ze tří konců podle dvou čísel: kolik z 12 cílů má po
 
 | Co dopadlo | Mrtví | Zranění |
 | --- | --- | --- |
-| Skupina dronů | 1 na každé dvě skupiny | 3 |
-| Střela s plochou dráhou letu | 1 | 5 |
-| Balistická střela | 2 | 8 |
+| Skupina dronů | 1 na každé dvě skupiny | 2 |
+| Střela s plochou dráhou letu | 1 | 3 |
+| Balistická střela | 2 | 6 |
 
-Model je seřízený na dvě skutečné noci za předpokladu, že polovina zásahů míří na obytné čtvrti. 19. 12. 2026 prošlo 29 dronů a o sestřelu 3 balistických střel hlášení mlčí. Regiony hlásily nejméně 4 mrtvé a 16 zraněných (součet regionů, jediný zdroj). Pokud prošly všechny 3 balistické střely, model dává 4 až 5 mrtvých a asi 21 zraněných. 11. 12. 2026 prošlo 28 dronů a nejméně 5 střel s plochou dráhou letu (4 Ch-101, 1 Ch-22/32), počet balistických je neznámý. Zemřelo 5 lidí a 11 bylo zraněno. Model bez balistických střel dává asi 4 mrtvé a 21 zraněných, takže zranění nadhodnocuje a kalibrace je otevřená. Zásah energetického uzlu oběti nepočítá, ukáže počet měst bez proudu.
+Model je seřízený na dvě skutečné noci za předpokladu, že polovina zásahů míří na obytné čtvrti. 19. 12. 2026 prošlo 29 dronů a o sestřelu 3 balistických střel hlášení mlčí. Regiony hlásily nejméně 4 mrtvé a 16 zraněných (součet regionů, jediný zdroj). Pokud prošly všechny 3 balistické střely, model dává 4 až 5 mrtvých a asi 15 zraněných, bez nich 1 až 2 mrtvé a asi 6 zraněných. 11. 12. 2026 prošlo 28 dronů a nejméně 5 střel s plochou dráhou letu (4 Ch-101, 1 Ch-22/32), počet balistických je neznámý. Zemřelo 5 lidí a 11 bylo zraněno. Model bez balistických střel dává asi 4 mrtvé a 13 zraněných. Zásah energetického uzlu oběti nepočítá, ukáže počet měst bez proudu.
 
 **Ranní hlášení** má pět řádků: zneškodněno z celkem (a procento), zásahy podle měst, mrtví a zranění, spotřebovaná munice v dolarech, rozpočet na další noc. Vedle procenta stojí skutečné číslo z noci, která byla předlohou.
 
@@ -293,10 +293,11 @@ Cílová pásma jsou návrh, ne změřená data.
 
 **Výsledek robotů** (300 her na robota, hodnoty jsou z automatických hráčů, ne od lidí):
 
-- Průměrný robot zneškodní 83,6 % cílů. Konec Odveta získá 22,7 %, Ubráněno 38,0 % a Těžké ztráty 39,3 % her.
-- Optimální robot zneškodní 85,3 % cílů a konec Odveta získá v 92,7 % her.
-- Pasivní robot zneškodní 60 % cílů a vždy skončí s Těžkými ztrátami.
-- Nejlepší jednotlivá hra zneškodnila 92,3 % cílů. 100 % nepadlo nikdy.
+- Průměrný robot zneškodní 85,2 % cílů. Konec Odveta získá 36,0 %, Ubráněno 35,7 % a Těžké ztráty 28,3 % her.
+- Optimální robot zneškodní 86,6 % cílů a konec Odveta získá v 97,3 % her.
+- Pasivní robot zneškodní 64,7 % cílů a v 88,3 % her skončí s Těžkými ztrátami.
+- Nejlepší jednotlivá hra zneškodnila 93,9 % cílů. 100 % nepadlo nikdy.
+- Průměrný robot je těsně nad cílovým pásmem (70 až 85 % zneškodněných, Odveta 15 až 25 %). Čísla se nezpřísňují, dokud hru nezahrají lidé: robot nedělá chyby z nepozornosti a nehraje na telefonu.
 
 **Stále chybí:** počet balistických střel vypuštěných 11. 12., cena střely Ch-32 a munice mobilních skupin (v dokumentu je můj odhad). Cena Ch-22 je asi 1 mil. $ (Forbes Ukraine, 2024).
 
