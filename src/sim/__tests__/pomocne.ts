@@ -1,5 +1,5 @@
 import { command, createGame, step, vychoziBalance } from '../index';
-import type { Balance, Command, DruhHrozby, GameState, Koridor, Threat } from '../types';
+import type { Balance, Command, DruhHrozby, GameState, Koridor, Spawn, Threat } from '../types';
 
 export const B: Balance = vychoziBalance;
 
@@ -77,4 +77,20 @@ export function jednotka(s: GameState, id: string) {
 export function jakoRano(s: GameState, noc: 1 | 2 | 3 | 4 | 5): void {
   s.night = noc;
   s.phase = 'rano';
+}
+
+/** Nahradí frontu zrodů vlastní a přepočítá celkové počty noci. */
+export function nastavFronu(s: GameState, fronta: Spawn[]): void {
+  s.spawnQueue = fronta;
+  const st = s.nightStats;
+  st.kusuCelkem = 0;
+  st.skupinCelkem = 0;
+  st.navnadKusu = 0;
+  for (const sp of fronta) {
+    if (sp.druh === 'navnada') st.navnadKusu += sp.kusu;
+    else {
+      st.kusuCelkem += sp.kusu;
+      st.skupinCelkem += 1;
+    }
+  }
 }

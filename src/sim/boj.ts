@@ -197,13 +197,6 @@ export function step(state: GameState): void {
     return;
   }
   const b = state.balance;
-  for (const u of state.units) {
-    if (u.presun && state.tick >= u.presun.doTicku) {
-      u.koridor = u.presun.koridor;
-      u.usek = u.presun.usek;
-      u.presun = null;
-    }
-  }
   while (state.spawnQueue.length > 0 && (state.spawnQueue[0] as { tick: number }).tick <= state.tick)
     zrod(state, 0);
   for (const u of state.units) {
@@ -212,6 +205,13 @@ export function step(state: GameState): void {
   for (const t of [...state.threats]) posun(state, t);
   state.tick += 1;
   state.time = casZeTicku(b, state.tick);
+  for (const u of state.units) {
+    if (u.presun && state.tick >= u.presun.doTicku) {
+      u.koridor = u.presun.koridor;
+      u.usek = u.presun.usek;
+      u.presun = null;
+    }
+  }
   if (
     state.time >= b.casovani.delkaNoci &&
     state.threats.length === 0 &&
