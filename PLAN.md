@@ -157,7 +157,20 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 | --- | --- | --- | --- | --- | --- |
 | 9.1 | Cloudflare Web Analytics | Haiku | S | agent | návštěvy vidět v přehledu |
 | 9.2 | Události: start, noc 1–5, konec, klik na sbírku (brífink vs. závěr), sdílení | Haiku | S | agent | události chodí z ostrého webu |
-| 9.3 | Žebříček přes Cloudflare Worker a Neon (volitelné) | Sonnet | M | agent | jde vypnout bez zásahu do hry |
+| 9.3 | Žebříček se v první verzi nestaví (bezpečnost: jediná část se serverem a cizími daty) | — | — | — | — |
+
+## Fáze 9b – Bezpečnost
+
+Podrobně `docs/BEZPECNOST.md`. Hra je politicky exponovaná a vede k darům, počítáme s cílenými útoky.
+
+| # | Úkol | Model | Velikost | Kdo | Hotovo, když |
+| --- | --- | --- | --- | --- | --- |
+| 9b.1 | Hlavičky a CSP v `public/_headers`, PixiJS bez `unsafe-eval` | Sonnet | S | agent | hra běží s CSP bez chyb v konzoli |
+| 9b.2 | Test povolených domén sbírky, ověření uložené hry a parametrů adresy | Sonnet | S | agent | podvržený stav se zahodí, cizí doména neprojde testem |
+| 9b.3 | CI: `npm audit`, akce připnuté na hash, token jen ke čtení, Dependabot | Haiku | S | agent | workflow projde |
+| 9b.4 | Denní kontrola celistvosti ostrého webu proti buildu z `main` | Sonnet | M | agent | pozměněný soubor vyvolá poplach |
+| 9b.5 | Bezpečnostní revize celého kódu a konfigurace | Opus | M | agent | zpráva bez nálezů vysoké závažnosti |
+| 9b.6 | Účty, doména, Cloudflare, záložní nasazení (seznam v `docs/BEZPECNOST.md`) | — | M | Josef | všechny body odškrtnuté |
 
 ## Fáze 10 – Ověření faktů
 
@@ -201,6 +214,7 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 2. Ověřená čísla (10.1).
 3. Schválené texty o obětech a sbírce (7.2) a překlady zkontrolované rodilými mluvčími (7.7).
 4. Playtest v cílových pásmech (11.3).
+5. Bezpečnostní revize bez nálezů vysoké závažnosti (9b.5) a zabezpečené účty (9b.6).
 
 ## Rizika plánu
 

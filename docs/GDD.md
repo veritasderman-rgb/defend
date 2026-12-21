@@ -317,3 +317,25 @@ Ceny a údaje dohledané dodatečně:
 | Ruská výroba 3 000 proudových dronů měsíčně | [Euromaidan Press](https://euromaidanpress.com/2026/08/12/russia-geran-drones-production) |
 | 11. 12.: 158 dronů (107 proudových), 33 Ch-101, 3 Ch-22/32; sestřeleno 34 střel a 130 dronů | [Ukrinform](https://www.ukrinform.net/rubric-ato/4194191-air-defenses-down-34-missiles-130-drones-in-russian-overnight-attack-on-ukraine.html), [Ukrajinska pravda](https://www.pravda.com.ua/eng/news/2026/12/11/8067292/) |
 | 11. 12.: 5 mrtvých a 11 zraněných | [LB.ua](https://en.lb.ua/news/2026/12/11/53949_russia_attacks_ukraine_28.html) |
+
+## Doplněné herní hodnoty
+
+Hodnoty, které GDD neuvádí a simulace je potřebuje. Jsou v `data/balance.json` a vyjmenované v poli `herniHodnoty`. Všechny jsou herní, bez zdroje.
+
+| Klíč v `balance.json` | Hodnota | K čemu |
+| --- | --- | --- |
+| `cile.pomerObytnaPodleNoci` | 0,5 / 0,5 / 0,5 / 0,5 / 0,3 | Podíl cílů mířících na obytné čtvrti. Zbytek míří na energetiku, v 5. noci je to 70 %. |
+| `koridory.hlavniPodil`, `koridory.pocetHlavnichSmeru` | 0,6 a 2 | Dva hlavní směry noci dostanou dohromady 60 % cílů, zbylé čtyři koridory 40 %. Koridor si každý cíl vybírá náhodně váženě. Brífink ukazuje hlavní směry. |
+| `rozvedka.chybaPoctu` | 0,3 | Když rozvědka s 30% pravděpodobností netrefí počet, odhad je o 30 % nižší nebo vyšší. Počet a směry se rozhodují nezávisle, každé s přesností 70 %. Chybný směr znamená, že jeden z hlavních směrů je v odhadu nahrazen jiným. |
+| `hrozby.*.cenaKusu` | 35 000 / 80 000 / 10 000 / 2 200 000 / 3 000 000 $ | Reprezentativní cena kusu uvnitř rozpětí ze zdrojů. Používá se jen v textech a při počítání nákladů Ruska. |
+| `jednotky.*.vychoziRozmisteni` | viz soubor | Rozmístění jednotek na začátku 1. noci, aby mapa nebyla prázdná. Mobilní skupiny jsou po jedné v každém koridoru, ostatní jednotky v prvních koridorech. |
+| `jednotky.mobilni.realnaCenaZasahu` | 300 $ | GDD říká jen „stovky dolarů“. Počítá se do ranního hlášení jako spotřebovaná munice. |
+| `jednotky.stihacka.realnaCenaZasahu` | 800 000 $ | Střed rozpětí 0,45 až 1,2 mil. $ za střelu vzduch–vzduch. |
+| `konce.odolnostMin` | 5 bodů z 10 | GDD říká „nad 50 %“ i „aspoň 50 %“. Simulace všude používá jednu hranici: cíl s odolností 5 a více je v pořádku. Platí pro bonus za energetiku, zvýšené oběti pod hranicí i počítání cílů na konci. |
+| `udery.posledniRanoZakaz` | ano | Po 5. noci se údery na sklad a letiště už nedají poslat (nemají komu uškodit). Rozpočet jde do závěrečné odvety. |
+
+Pravidla simulace, která GDD jen naznačuje:
+
+- Noc má tři vlny po 40 s a poslední zrod nastane nejpozději v 120. sekundě. Noc skončí, až je čas aspoň 120 s a na mapě už nic nelétá, takže poslední vlna může doletět po 120. sekundě.
+- Střela Patriotu se objednává ručně na cíl mířící na město baterie, v kterémkoli místě koridoru.
+- Neodhalenou návnadu odhalí REB v témže úseku, jinak se odhalí sama po dosažení 3. úseku. Odhalenou návnadu automatické jednotky dál ostřelují, dokud hráč nezakáže palbu.
