@@ -16,6 +16,8 @@ import { rozmisteniObrazovka } from './obrazovky/rozmisteni';
 import { stranka, type DruhStranky } from './obrazovky/stranky';
 import { uvodObrazovka } from './obrazovky/uvod';
 import { nacti, smaz, uloz } from './uloziste';
+import { mlc } from './zvuk/hlas';
+import { zvuk } from './zvuk/zvuk';
 
 export type Uklid = (() => void) | void;
 
@@ -38,20 +40,34 @@ export class Ridic {
   readonly horni: HTMLElement;
   readonly mapaHost: HTMLElement;
   readonly obsah: HTMLElement;
+  /** vrstva nad mapou: hlášky, rozkazy a poplach; na telefonu drží u spodního okraje */
+  readonly dok: HTMLElement;
+  readonly nadMapou: HTMLElement;
   readonly paticka: HTMLElement;
   private uklid: Uklid = undefined;
   private konecOhlasen = false;
-  private mapaSlib: Promise<MapaView> | null = null;
+  private mapaSlib: Promise<MapaView | null> | null = null;
   private prekryti: HTMLElement | null = null;
 
   constructor(readonly koren: HTMLElement) {
     this.okno = el('div', { cls: 'okno' });
     this.horni = el('header', { cls: 'horni' });
     this.mapaHost = el('div', { cls: ['mapa-host', 'skryto'] });
+    this.dok = el('div', { cls: 'dok' });
+    this.nadMapou = el('div', { cls: 'nad-mapou' });
+    this.mapaHost.append(this.nadMapou);
     this.obsah = el('main', { cls: 'obsah', attrs: { id: 'obsah' } });
     this.paticka = el('footer', { cls: 'paticka' });
-    this.okno.append(this.horni, this.mapaHost, this.obsah, this.paticka);
+    this.okno.append(this.horni, this.mapaHost, this.obsah, this.paticka, this.dok);
     koren.appendChild(this.okno);
+    // zvuk smí začít až po dotyku; každé tlačítko krátce klapne
+    const odemkni = (): void => zvuk.odemkni();
+    document.addEventListener('pointerdown', odemkni);
+    document.addEventListener('keydown', odemkni);
+    document.addEventListener('click', (e) => {
+      odemkni();
+      if ((e.target as Element | null)?.closest('button')) zvuk.hraj('klik');
+    });
   }
 
   /** Spustí aplikaci: úvodní obrazovka, případně s nabídkou pokračování. */
@@ -69,6 +85,7 @@ export class Ridic {
     smaz();
     this.stav = createGame(novySeed(), vychoziBalance);
     this.tutorialHotovo = false;
+    this.mapa?.vycistiEfekty();
     this.konecOhlasen = false;
     this.uvod = false;
     udalost('start');
@@ -120,24 +137,28 @@ export class Ridic {
     this.zobraz();
   }
 
-  async zajistiMapu(): Promise<MapaView> {
+  /** Vytvoří 3D plátno. Vrátí null, když ho prohlížeč nezvládne; hra pak jede přes tabulku. */
+  async zajistiMapu(): Promise<MapaView | null> {
     if (this.mapa) return this.mapa;
-    this.mapaSlib ??= import('./mapa/mapa').then(async (m) => {
-      const v = await m.MapaView.vytvor(this.mapaHost);
-      this.mapa = v;
-      return v;
-    });
+    this.mapaSlib ??= import('./mapa/mapa')
+      .then(async (m) => {
+        this.mapaHost.classList.remove('skryto');
+        this.mapa = await m.MapaView.vytvor(this.mapaHost);
+        return this.mapa;
+      })
+      .catch(() => null);
     const v = await this.mapaSlib;
     this.popiskyMapy();
     return v;
   }
 
   popiskyMapy(): void {
-    this.mapa?.nastavPopisky({ mesta: MESTA.map((m) => t(`mesta.${m.id}`)) });
+    this.mapa?.nastavPopisky({ mesta: MESTA.map((m) => t(`mesta.${m.id}`)) }, t('noc.celaMapa'));
   }
 
   zobrazMapu(zap: boolean): void {
     this.mapaHost.classList.toggle('skryto', !zap);
+    this.okno.classList.toggle('s-mapou', zap);
   }
 
   async zmenJazyk(j: Jazyk): Promise<void> {
@@ -164,8 +185,17 @@ export class Ridic {
     this.zavriStranku();
     if (typeof this.uklid === 'function') this.uklid();
     this.uklid = undefined;
+    zvuk.ticho();
+    mlc();
+    if (this.mapa) {
+      this.mapa.naKlepnuti = null;
+      this.mapa.zemniRezim(false);
+      this.mapa.soustred(null, true);
+    }
     vyprazdni(this.horni);
     vyprazdni(this.obsah);
+    vyprazdni(this.dok);
+    vyprazdni(this.nadMapou);
     this.okno.className = 'okno';
     this.obsah.scrollTop = 0;
     this.postavPatici();
@@ -176,7 +206,6 @@ export class Ridic {
     this.okno.classList.add(`faze-${faze}`);
     switch (faze) {
       case 'uvod':
-        this.zobrazMapu(false);
         this.uklid = uvodObrazovka(this);
         break;
       case 'brifink':
@@ -189,11 +218,9 @@ export class Ridic {
         this.uklid = nocObrazovka(this);
         break;
       case 'rano':
-        this.zobrazMapu(false);
         this.uklid = ranoObrazovka(this);
         break;
       case 'odveta':
-        this.zobrazMapu(false);
         this.uklid = odvetaObrazovka(this);
         break;
       default:

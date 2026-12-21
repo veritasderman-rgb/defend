@@ -112,6 +112,8 @@ export interface Balance {
   jednotky: Record<DruhJednotky, BalanceJednotka>;
   ucinnost: Record<KlicUcinnosti, Record<DruhUcinnosti, number>>;
   patriot: { varovaniPomer: number };
+  /** hráč nasvítí skupinu dronů: mobilní skupiny na ni střílejí přednostně a přesněji */
+  svetlomet: { trvani: number; pridavekMobilni: number };
   ekonomika: {
     start: number;
     ranniPrijem: number;
@@ -290,6 +292,8 @@ export interface GameState {
   pausesLeft: number;
   /** zbývající kroky aktivní pauzy */
   pauzaKroku: number;
+  /** cíl nasvícený hráčem, vždy nejvýš jeden */
+  nasviceni: { threatId: number; doTicku: number } | null;
   stihacka: { vzletyZbyva: number; vzletOtevrenOdTicku: number | null; ciluVeVzletu: number };
   /** hlavní směry noci, rozhoduje se při brífinku */
   plan: { hlavni: Koridor[] };
@@ -315,6 +319,7 @@ export type Command =
   | { typ: 'presunout'; unitId: string; koridor: Koridor; usek: number }
   | { typ: 'stihacka'; threatId: number }
   | { typ: 'patriot'; unitId: string; threatId: number; pocet: 1 | 2 }
+  | { typ: 'nasvitit'; threatId: number }
   | { typ: 'zakazPalby'; threatId: number; ano: boolean }
   | { typ: 'pauza' }
   | { typ: 'uder'; cil: DruhUderu }
@@ -346,7 +351,8 @@ export type Duvod =
   | 'pauza-bezi'
   | 'limit-uderu'
   | 'posledni-rano'
-  | 'neplatny-uder';
+  | 'neplatny-uder'
+  | 'svetlomet-nedosahne';
 
 export type CommandResult =
   | {
@@ -374,6 +380,7 @@ export interface VisibleThreat {
   kusu: number;
   odhalenaNavnada: boolean;
   zakazPalby: boolean;
+  nasviceno: boolean;
 }
 
 export interface Briefing {
@@ -385,3 +392,25 @@ export interface Briefing {
   /** zda se dá ještě požádat o pomoc */
   lzeZadatOPomoc: boolean;
 }
+
+/** Co se v kroku stalo. Jen pro vykreslování, do stavu ani do uložené hry se nezapisuje. */
+export type BojovaUdalost =
+  | {
+      typ: 'vystrel';
+      druhJednotky: DruhJednotky;
+      unitId: string;
+      threatId: number;
+      druh: DruhHrozby;
+      odhaleno: boolean;
+      kusu: number;
+      koridor: number;
+      poloha: number;
+      zasah: boolean;
+    }
+  | {
+      typ: 'dopad';
+      druh: DruhHrozby;
+      koridor: number;
+      cil: 'obytna' | 'energeticky';
+      kusu: number;
+    };

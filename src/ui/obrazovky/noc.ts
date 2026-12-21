@@ -1,18 +1,20 @@
-// Obrazovka noci: pevný krok simulace 0,1 s podle skutečného času, mapa v Pixi, ovládání v DOM.
+// Obrazovka noci: pevný krok simulace 0,1 s podle skutečného času, 3D bojiště nebo pohled střelce,
+// ovládání v DOM a jeden velký pokyn, co má hráč právě udělat.
 
 import { preklad, t } from '../../i18n';
 import { step, visibleThreats } from '../../sim';
-import type { DruhHrozby, Unit, VisibleThreat } from '../../sim';
+import type { BojovaUdalost, DruhHrozby, DruhJednotky, Unit, VisibleThreat } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import { BARVY_HROZEB, css, ikonaHrozby } from '../ikony';
 import type { MapaView } from '../mapa/mapa';
 import type { Ridic, Uklid } from '../ridic';
 import { povolPretahovani } from './pretahovani';
-import { nazevHrozby, nazevMesta } from './spolecne';
+import { naDostrel, stoji, ukolNoci, ukolStrelce, type Ukol } from '../ukol';
+import { zvuk, type Zvuk } from '../zvuk/zvuk';
+import { PruhUkolu, nazevHrozby, nazevMesta, tlZvuk } from './spolecne';
 import { Tabulka, cipJednotky } from './tabulka';
 
 const DRONY: DruhHrozby[] = ['vrtulovy', 'proudovy', 'navnada'];
-const KROKY_TUTORIALU = 4;
 
 export function nocObrazovka(r: Ridic): Uklid {
   const s = r.stav;
@@ -25,10 +27,15 @@ export function nocObrazovka(r: Ridic): Uklid {
   let raf = 0;
   let predchozi = 0;
   let akumulator = 0;
-  let tutorial = s.night === 1 && !r.tutorialHotovo ? 1 : 0;
+  /** první noc začíná krátkým vysvětlením, čas se do té doby nehýbe */
+  let uvodNoci = s.night === 1 && !r.tutorialHotovo;
+  let strelec: string | null = null;
+  let stisk = false;
   let mapa: MapaView | null = null;
   let videne: VisibleThreat[] = [];
   let zpravaDo = 0;
+  let rychlost: 1 | 2 = 1;
+  let udalosti: BojovaUdalost[] = [];
 
   const pr = preklad();
 
@@ -46,6 +53,25 @@ export function nocObrazovka(r: Ridic): Uklid {
   );
   const pauzaPopis = el('span', { cls: 'hud-pauza-popis' });
   pauzaTl.appendChild(pauzaPopis);
+  const rychlostTl = tlacitko(
+    '1×',
+    () => {
+      rychlost = rychlost === 1 ? 2 : 1;
+      rychlostTl.textContent = `${rychlost}×`;
+      rychlostTl.classList.toggle('tl-zapnuto', rychlost === 2);
+    },
+    'tl-druhotne hud-rychlost',
+    { 'aria-label': t('noc.rychlost') },
+  );
+  const bilance = el('span', { cls: 'zasoba zasoba-bilance' });
+  const zneskodneno = el('strong', { cls: 'bilance-ok' });
+  const proslo = el('strong', { cls: 'bilance-zle' });
+  bilance.append(
+    el('span', { text: t('noc.zneskodneno') }),
+    zneskodneno,
+    el('span', { text: t('noc.proslo') }),
+    proslo,
+  );
   const zasobyEl = el('div', { cls: 'hud-zasoby' });
   const zasobaNode: Record<string, HTMLElement> = {};
   for (const k of ['zachytne', 'protidronove', 'stredni', 'patriot'] as const) {
@@ -56,12 +82,12 @@ export function nocObrazovka(r: Ridic): Uklid {
     );
   }
   const vzlety = el('span', { cls: 'zasoba zasoba-vzlety' });
-  zasobyEl.appendChild(vzlety);
+  zasobyEl.append(vzlety, bilance);
   r.horni.append(
     el(
       'div',
       { cls: 'hud' },
-      el('div', { cls: 'hud-radek' }, hodiny, postup, rozpocet, pauzaTl),
+      el('div', { cls: 'hud-radek' }, hodiny, postup, rozpocet, tlZvuk(), rychlostTl, pauzaTl),
       zasobyEl,
     ),
   );
@@ -73,16 +99,33 @@ export function nocObrazovka(r: Ridic): Uklid {
   const zprava = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
   const cipy = el('div', { cls: 'cipy' });
   const tabulka = new Tabulka(s, { naBunku: (k, u) => presunout(k, u) });
+  const pruh = new PruhUkolu();
+  // u kulometu: zaměřovač, šipka k cíli a návrat
+  const krizek = el('div', { cls: 'zamerovac', attrs: { 'aria-hidden': 'true' } });
+  const sipka = el('div', { cls: ['sipka-cile', 'skryto'], attrs: { 'aria-hidden': 'true' } });
+  const strelecTl = tlacitko(t('noc.strelec'), () => keKulometu(), 'tl-hlavni tl-strelec');
+  const jinaTl = tlacitko(t('noc.jinaSkupina'), () => keKulometu(true), 'tl-druhotne');
+  const strelecVrstva = el(
+    'div',
+    { cls: ['strelec-vrstva', 'skryto'] },
+    krizek,
+    sipka,
+    el(
+      'div',
+      { cls: 'strelec-tl' },
+      tlacitko(t('noc.zpetMapa'), () => zpetNaMapu(), 'tl-druhotne'),
+      jinaTl,
+    ),
+  );
+  r.nadMapou.append(pruh.koren, pauzaBanner, zprava);
+  r.mapaHost.append(strelecVrstva, strelecTl);
+  r.dok.append(balistika, panel);
   r.obsah.append(
-    pauzaBanner,
-    balistika,
-    panel,
     el(
       'section',
       { cls: 'karta karta-ovladani' },
       el('p', { cls: 'poznamka', text: t('noc.napoveda') }),
       cipy,
-      zprava,
       tabulka.koren,
     ),
   );
@@ -98,7 +141,7 @@ export function nocObrazovka(r: Ridic): Uklid {
   }
 
   function presunout(koridor: number, usek: number): void {
-    if (tutorial > 0) return;
+    if (uvodNoci) return;
     const u = vybranaMobilni();
     if (!u) {
       hlas(t('noc.vyberSkupinu'));
@@ -107,14 +150,17 @@ export function nocObrazovka(r: Ridic): Uklid {
     const res = r.poslat({ typ: 'presunout', unitId: u.id, koridor, usek });
     if (res.ok) {
       vybranaJ = null;
+      zvuk.hraj('potvrzeni');
       hlas(t('noc.presunZahajen'));
     } else hlas(t(`duvody.${res.duvod}`));
     sestavCipy();
   }
 
   function vysledek(res: ReturnType<Ridic['poslat']>): void {
-    if (!res.ok) hlas(t(`duvody.${res.duvod}`));
-    else hlas(res.zneskodneno === true ? t('noc.zasah') : t('noc.minulo'));
+    if (!res.ok) {
+      zvuk.hraj('chyba');
+      hlas(t(`duvody.${res.duvod}`));
+    } else hlas(res.zneskodneno === true ? t('noc.zasah') : t('noc.minulo'));
   }
 
   function patriotPro(h: VisibleThreat): Unit | null {
@@ -122,11 +168,34 @@ export function nocObrazovka(r: Ridic): Uklid {
     return kandidati.find((u) => s.tick >= u.prebitiDoTicku) ?? kandidati[0] ?? null;
   }
 
+  /** Výstřel na rozkaz se vyhodnotí hned, na mapu se ale musí teprve dostat. */
+  function ukazVystrel(
+    res: ReturnType<Ridic['poslat']>,
+    h: VisibleThreat,
+    u: Unit | undefined,
+  ): void {
+    if (!res.ok || !u) return;
+    udalosti.push({
+      typ: 'vystrel',
+      druhJednotky: u.druh,
+      unitId: u.id,
+      threatId: h.id,
+      druh: h.odhalenaNavnada ? 'navnada' : h.druh,
+      odhaleno: h.odhalenaNavnada,
+      kusu: h.kusu,
+      koridor: h.koridor,
+      poloha: h.poloha,
+      zasah: res.zneskodneno === true,
+    });
+  }
+
   function vystrelPatriot(h: VisibleThreat, pocet: 1 | 2): void {
     const u = patriotPro(h);
     if (!u) return;
     cekaPatriot = null;
-    vysledek(r.poslat({ typ: 'patriot', unitId: u.id, threatId: h.id, pocet }));
+    const res = r.poslat({ typ: 'patriot', unitId: u.id, threatId: h.id, pocet });
+    ukazVystrel(res, h, u);
+    vysledek(res);
     podpisPanelu = '';
   }
 
@@ -182,7 +251,15 @@ export function nocObrazovka(r: Ridic): Uklid {
     akce.appendChild(
       tlacitko(
         t('noc.stihacka'),
-        () => vysledek(r.poslat({ typ: 'stihacka', threatId: h.id })),
+        () => {
+          const res = r.poslat({ typ: 'stihacka', threatId: h.id });
+          ukazVystrel(
+            res,
+            h,
+            s.units.find((u) => u.druh === 'stihacka'),
+          );
+          vysledek(res);
+        },
         'tl-hlavni',
         h.druh === 'balisticka' ? { disabled: '' } : {},
       ),
@@ -254,7 +331,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     for (const u of s.units) {
       if (u.druh !== 'mobilni') continue;
       const c = cipJednotky(u, u.id === vybranaJ, () => {
-        if (tutorial > 0) return;
+        if (uvodNoci) return;
         vybranaJ = vybranaJ === u.id ? null : u.id;
         sestavCipy();
       });
@@ -272,56 +349,127 @@ export function nocObrazovka(r: Ridic): Uklid {
   }
   sestavCipy();
 
-  // ---------- tutoriál ----------
-  const tutorialEl = el('div', {
-    cls: 'tutorial skryto',
+  // ---------- vysvětlení před první nocí ----------
+  const uvodEl = el('div', {
+    cls: ['tutorial', uvodNoci ? '' : 'skryto'],
     attrs: { role: 'dialog', 'aria-modal': 'false' },
   });
-  document.body.appendChild(tutorialEl);
-  function vykresliTutorial(): void {
-    r.okno.classList.remove('zv-mapa', 'zv-tabulka', 'zv-hrozby', 'zv-hud');
-    if (tutorial === 0) {
-      tutorialEl.classList.add('skryto');
-      return;
-    }
-    tutorialEl.classList.remove('skryto');
-    vyprazdni(tutorialEl);
-    r.okno.classList.add(['', 'zv-mapa', 'zv-tabulka', 'zv-hrozby', 'zv-hud'][tutorial] as string);
-    const dalsi = (): void => {
-      if (tutorial >= KROKY_TUTORIALU) {
-        tutorial = 0;
-        r.tutorialHotovo = true;
-      } else tutorial += 1;
-      vykresliTutorial();
-    };
-    tutorialEl.append(
-      el('p', {
-        cls: 'tutorial-krok',
-        text: t('tutorial.krok', { n: tutorial, z: KROKY_TUTORIALU }),
-      }),
-      el('h2', { text: t(`tutorial.k${tutorial}Nadpis`) }),
-      el('p', { text: t(`tutorial.k${tutorial}Text`) }),
+  if (uvodNoci) {
+    const bod = (klic: string, promenne = {}): HTMLElement =>
+      el('li', { text: t(`tutorial.${klic}`, promenne) });
+    uvodEl.append(
+      el('h2', { text: t('tutorial.nadpis') }),
       el(
-        'div',
-        { cls: 'tutorial-tl' },
-        tlacitko(
-          t('tutorial.preskocit'),
-          () => {
-            tutorial = 0;
-            r.tutorialHotovo = true;
-            vykresliTutorial();
-          },
-          'tl-druhotne',
-        ),
-        tlacitko(
-          tutorial >= KROKY_TUTORIALU ? t('tutorial.hotovo') : t('tutorial.dalsi'),
-          dalsi,
-          'tl-hlavni',
-        ),
+        'ol',
+        { cls: 'kroky' },
+        bod('bod1'),
+        bod('bod2'),
+        bod('bod3', { s: b.hrozby.balisticka.casPruletu }),
+        bod('bod4'),
+      ),
+      tlacitko(
+        t('tutorial.hotovo'),
+        () => {
+          uvodNoci = false;
+          r.tutorialHotovo = true;
+          uvodEl.remove();
+          zvuk.hraj('sirena');
+        },
+        'tl-hlavni tl-velke',
       ),
     );
+    r.dok.appendChild(uvodEl);
+  } else zvuk.hraj('sirena');
+
+  // ---------- u kulometu ----------
+  /** Skupina, u které se právě něco děje. `jina` přeskočí tu současnou. */
+  function vyberStrelce(jina: boolean): Unit | null {
+    const volne = s.units.filter((u) => stoji(u) && !(jina && u.id === strelec));
+    const skore = (u: Unit): number =>
+      videne.reduce((n, h) => {
+        const d = u.usek + 0.5 - h.poloha;
+        return h.koridor === u.koridor && DRONY.includes(h.druh) && d > -0.6 && d < 2
+          ? n + 2 - Math.abs(d)
+          : n;
+      }, 0);
+    const vybrana = volne.find((u) => u.id === vybranaJ);
+    return vybrana ?? [...volne].sort((a, c) => skore(c) - skore(a))[0] ?? null;
   }
-  vykresliTutorial();
+
+  function keKulometu(jina = false): void {
+    const u = vyberStrelce(jina);
+    if (!u || !mapa || uvodNoci) return;
+    if (strelec === null) mapa.zem.vycisti();
+    strelec = u.id;
+    vybranaJ = null;
+    vybranaH = null;
+    mapa.zemniRezim(true);
+    mapa.strelecDotyk((ano) => {
+      stisk = ano;
+    });
+    mapa.zem.natocK({ hrozby: videne, koridor: u.koridor as number, usek: u.usek, cas: 0 });
+    strelecVrstva.classList.remove('skryto');
+    strelecTl.classList.add('skryto');
+    r.okno.classList.add('u-kulometu');
+    zvuk.hraj('potvrzeni');
+    hlas(nazevMesta(u.koridor as number));
+  }
+
+  function zpetNaMapu(): void {
+    strelec = null;
+    stisk = false;
+    if (mapa) {
+      mapa.zem.strili = false;
+      mapa.zemniRezim(false);
+    }
+    strelecVrstva.classList.add('skryto');
+    strelecTl.classList.remove('skryto');
+    r.okno.classList.remove('u-kulometu');
+    sestavCipy();
+  }
+
+  function nasvit(id: number): boolean {
+    const res = r.poslat({ typ: 'nasvitit', threatId: id });
+    return res.ok;
+  }
+
+  // ---------- zvuky boje ----------
+  const ZVUK_JEDNOTKY: Record<DruhJednotky, Zvuk> = {
+    mobilni: 'kulomet',
+    zachytne: 'zachytny',
+    protidronove: 'raketa',
+    reb: 'ruseni',
+    stredni: 'raketa',
+    stihacka: 'stihacka',
+    patriot: 'patriot',
+  };
+  const bezProudu = new Set<number>();
+  function ozvuc(nove: BojovaUdalost[]): void {
+    for (const u of nove) {
+      if (u.typ !== 'vystrel') continue;
+      zvuk.hraj(ZVUK_JEDNOTKY[u.druhJednotky], {
+        pan: strelec ? 0 : (mapa?.panorama(u.koridor, u.poloha) ?? 0),
+        sila: u.druhJednotky === 'mobilni' ? 0.7 : 1,
+      });
+    }
+    for (const c of s.targets) {
+      if (c.druh !== 'energeticky') continue;
+      const tma = c.hp < b.konce.odolnostMin;
+      if (tma && !bezProudu.has(c.koridor) && s.tick > 5) zvuk.hraj('vypadek');
+      if (tma) bezProudu.add(c.koridor);
+    }
+    if (videne.some((h) => h.druh === 'balisticka')) zvuk.hraj('poplach');
+    const nej = videne.reduce<VisibleThreat | null>(
+      (n, h) => (DRONY.includes(h.druh) && (!n || h.poloha > n.poloha) ? h : n),
+      null,
+    );
+    zvuk.noc(
+      nej ? (strelec ? 0.75 : 0.15 + (0.6 * nej.poloha) / 4) : 0,
+      nej && mapa && !strelec ? mapa.panorama(nej.koridor, nej.poloha) : 0,
+      Math.min(1, videne.length / 9),
+      nej?.druh === 'proudovy',
+    );
+  }
 
   // ---------- hlavní smyčka ----------
   let posledniHodiny = '';
@@ -343,6 +491,10 @@ export function nocObrazovka(r: Ridic): Uklid {
     vzlety.textContent = t('noc.stihackyZbyva', { n: s.stihacka.vzletyZbyva });
     pauzaPopis.textContent = `${t('noc.pauza')} · ${pr.cislo(s.pausesLeft)}`;
     pauzaTl.setAttribute('aria-label', t('noc.pauzZbyva', { n: s.pausesLeft }));
+    zneskodneno.textContent = pr.cislo(s.nightStats.kusuZneskodneno);
+    proslo.textContent = pr.cislo(s.nightStats.kusuProslo);
+    for (const k of ['zachytne', 'protidronove', 'stredni', 'patriot'] as const)
+      zasobaNode[k]!.classList.toggle('dosla', s.stock[k] < 1);
     pauzaTl.toggleAttribute('disabled', s.pausesLeft <= 0 || s.pauzaKroku > 0);
     if (s.pauzaKroku > 0) {
       pauzaBanner.classList.remove('skryto');
@@ -354,19 +506,54 @@ export function nocObrazovka(r: Ridic): Uklid {
     }
   }
 
+  let dalsiMireni = 0;
+  function snimekStrelce(
+    u: Unit,
+    m: MapaView,
+    nove: BojovaUdalost[],
+    cas: number,
+    naMape: Ukol,
+  ): Ukol {
+    const k = u.koridor as number;
+    m.zem.pridejUdalosti(nove, k, u.usek);
+    m.zem.strili = stisk && !uvodNoci && s.pauzaKroku === 0;
+    m.zem.strelec({ hrozby: videne, koridor: k, usek: u.usek, cas });
+    const cil = m.zem.zamereno;
+    krizek.classList.toggle('na-cili', cil !== null);
+    sipka.classList.toggle('skryto', m.zem.naznak === 0);
+    sipka.classList.toggle('vlevo', m.zem.naznak < 0);
+    if (m.zem.strili) {
+      if (cas > dalsiMireni) {
+        dalsiMireni = cas + 430;
+        zvuk.hraj('kulomet');
+        // střelba do zaměřeného cíle ho nasvítí, zásah počítá simulace
+        if (cil !== null) nasvit(cil);
+      }
+    }
+    const leti = videne.some(
+      (h) =>
+        h.koridor === k &&
+        DRONY.includes(h.druh) &&
+        h.poloha > u.usek - 1.3 &&
+        h.poloha < u.usek + 1.8,
+    );
+    return ukolStrelce(leti, cil !== null, naMape);
+  }
+
   function snimek(cas: number): void {
     if (zruseno) return;
     const delta = predchozi ? Math.min(0.25, (cas - predchozi) / 1000) : 0;
     predchozi = cas;
-    if (tutorial === 0) {
-      akumulator += delta;
+    if (!uvodNoci) {
+      akumulator += delta * rychlost;
       while (akumulator >= dt - 1e-9 && s.phase === 'noc') {
-        step(s);
+        step(s, udalosti);
         akumulator -= dt;
       }
     }
     if (s.phase !== 'noc') {
       zruseno = true;
+      zvuk.hraj('konecPoplachu');
       r.poFazi();
       return;
     }
@@ -376,19 +563,45 @@ export function nocObrazovka(r: Ridic): Uklid {
     obnovPanel();
     obnovBalistiku();
     tabulka.aktualizuj(vybranaMobilni(), videne);
-    mapa?.vykresli({
-      state: s,
-      vybranaJednotka: vybranaJ,
-      vybranaHrozba: vybranaH,
-      zvyraznit: [],
-      zobrazHrozby: true,
-      cas,
-    });
+    const nove = udalosti;
+    udalosti = [];
+    ozvuc(nove);
+    const u = strelec ? s.units.find((x) => x.id === strelec) : null;
+    let ukol = ukolNoci(s, videne, { vybranaJednotka: vybranaJ, vybranaHrozba: vybranaH });
+    if (u && mapa) ukol = snimekStrelce(u, mapa, nove, cas, ukol);
+    else if (mapa) {
+      if (strelec) zpetNaMapu();
+      if (nove.length > 0) mapa.pridejUdalosti(nove, cas);
+      // kamera jde za tím, o čem mluví pokyn; při výběru místa pro auto ukáže celou mapu
+      const poplach = ukol.uroven === 'poplach';
+      const svitim = videne.find((h) => h.nasviceno);
+      const blizko =
+        ukol.klic === 'nasvit' || ukol.klic === 'stihacka' || poplach
+          ? ukol.koridor
+          : ukol.klic === 'strili'
+            ? (svitim?.koridor ?? null)
+            : null;
+      mapa.soustred(uvodNoci ? null : blizko, poplach, cas);
+      mapa.vykresli({
+        state: s,
+        svitani: Math.max(0, (s.time / b.casovani.delkaNoci - 0.82) * 3),
+        vybranaJednotka: vybranaJ,
+        vybranaHrozba: vybranaH,
+        zvyraznit: [],
+        zobrazHrozby: true,
+        cas,
+        ukazatel: uvodNoci ? null : ukol.ukazatel,
+      });
+    }
+    if (!uvodNoci) pruh.ukaz(ukol, true);
+    panel.classList.toggle('zv-stihacka', ukol.prvek === 'stihacka');
+    jinaTl.classList.toggle('pulzuje', ukol.prvek === 'jina');
+    strelecTl.classList.toggle('pulzuje', !strelec && ukol.klic === 'nasvit');
     raf = requestAnimationFrame(snimek);
   }
 
   const klavesa = (e: KeyboardEvent): void => {
-    if (e.code === 'Space' && tutorial === 0) {
+    if (e.code === 'Space' && !uvodNoci) {
       e.preventDefault();
       const res = r.poslat({ typ: 'pauza' });
       if (!res.ok) hlas(t(`duvody.${res.duvod}`));
@@ -396,34 +609,72 @@ export function nocObrazovka(r: Ridic): Uklid {
   };
   document.addEventListener('keydown', klavesa);
 
-  let odhlasit: (() => void) | null = null;
   void r.zajistiMapu().then((m) => {
     if (zruseno) return;
+    if (!m) {
+      // bez 3D se hraje v tabulce
+      strelecTl.classList.add('skryto');
+      hlas(t('hra.bez3d'));
+      raf = requestAnimationFrame(snimek);
+      return;
+    }
     mapa = m;
+    if (s.tick === 0) m.vycistiEfekty();
     r.zobrazMapu(true);
-    const klik = (e: PointerEvent): void => {
-      if (tutorial > 0) return;
-      const h = m.hitHrozba(e.clientX, e.clientY);
+    m.naEfekt = (druh, pan, sila) => zvuk.hraj(druh, { pan, sila });
+    m.zem.naEfekt = (druh, pan, sila) => zvuk.hraj(druh, { pan, sila });
+    m.naKlepnuti = (cx, cy) => {
+      if (uvodNoci) return true;
+      const h = m.hitHrozba(
+        cx,
+        cy,
+        naDostrel(s, videne).map((x) => x.id),
+      );
       if (h !== null) {
         vybranaH = h;
+        vybranaJ = null;
         cekaPatriot = null;
         podpisPanelu = '';
-        return;
+        const cil = videne.find((x) => x.id === h);
+        if (cil && DRONY.includes(cil.druh) && nasvit(h)) {
+          zvuk.hraj('svetlomet', { pan: m.panorama(cil.koridor, cil.poloha) });
+          const dosah = s.units.some(
+            (u) => stoji(u) && u.koridor === cil.koridor && u.usek === cil.usek,
+          );
+          hlas(t(dosah ? 'noc.nasviceno' : 'noc.nasvicenoDaleko'));
+        } else zvuk.hraj('vyber');
+        sestavCipy();
+        return true;
       }
-      const hit = m.hitUsek(e.clientX, e.clientY);
-      if (hit && vybranaMobilni()) presunout(hit.koridor, hit.usek);
+      const j = s.units.find((u) => u.id === m.hitJednotka(cx, cy));
+      if (j?.druh === 'mobilni' && j.id !== vybranaJ) {
+        vybranaJ = j.id;
+        vybranaH = null;
+        zvuk.hraj('vyber');
+        sestavCipy();
+        return true;
+      }
+      const hit = m.hitUsek(cx, cy);
+      if (hit && vybranaMobilni()) {
+        presunout(hit.koridor, hit.usek);
+        return true;
+      }
+      vybranaH = null;
+      return false;
     };
-    m.platno().addEventListener('pointerdown', klik);
-    odhlasit = () => m.platno().removeEventListener('pointerdown', klik);
     raf = requestAnimationFrame(snimek);
   });
 
   return () => {
     zruseno = true;
     cancelAnimationFrame(raf);
-    odhlasit?.();
     document.removeEventListener('keydown', klavesa);
-    tutorialEl.remove();
-    r.okno.classList.remove('zv-mapa', 'zv-tabulka', 'zv-hrozby', 'zv-hud');
+    strelecVrstva.remove();
+    strelecTl.remove();
+    if (mapa) {
+      mapa.naEfekt = null;
+      mapa.zem.naEfekt = null;
+      mapa.zem.vycisti();
+    }
   };
 }

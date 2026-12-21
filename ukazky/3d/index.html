@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technika v noci: vzorek 3D</title>
+<meta name="claude:search" content="Vzorek 3D grafiky pro hru o protivzdušné obraně: tři stroje vymodelované kódem v noční scéně. Model jde otáčet prstem a přepínat mezi útočným dronem, záchytným dronem a odpalovacím zařízením.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a1322;color:#eef3ff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.popis{position:fixed;left:0;right:0;top:0;padding:18px 20px 44px;pointer-events:none;background:linear-gradient(#0a1322e6 35%,transparent)}
+h1{margin:0 0 4px;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+.popis p{margin:0;max-width:440px;color:#b9c7e0;text-wrap:pretty}
+.dole{position:fixed;left:0;right:0;bottom:0;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px;align-items:center;background:linear-gradient(transparent,#0a1322cc 45%)}
+.udaje{margin:0;font-size:14px;color:#b9c7e0;text-align:center;font-variant-numeric:tabular-nums}
+.volby{display:flex;gap:8px;width:100%;max-width:560px}
+button{flex:1;min-height:48px;padding:6px 8px;border:1px solid #3b5378;border-radius:10px;background:#15243dcc;color:inherit;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#ffd046;border-color:#ffd046;color:#14203a}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="platno" aria-label="Otočný 3D model"></canvas>
+<div class="popis"><h1 id="nazev">Útočný dron</h1><p id="text">Načítám scénu.</p></div>
+<div class="dole"><p class="udaje" id="udaje"></p><div class="volby" id="volby"></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { utocnyDron, zachytnyDron, odpalovac, pocetTrojuhelniku } from './modely.js';
+
+const $ = (i) => document.getElementById(i);
+const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MODELY = [
+  { nazev: 'Útočný dron', tl: 'Útočný dron', text: 'Deltovité křídlo, tlačná vrtule. Ve hře takových letí pět na jednu ikonu.', f: utocnyDron, kam: 0.7, vzd: 5.6, vyska: 0.42, delka: '3,5 m' },
+  { nazev: 'Záchytný dron', tl: 'Záchytný dron', text: 'Tělo jako náboj a čtyři vrtule. Stojí asi 3 000 dolarů a míří na dron za desítky tisíc.', f: zachytnyDron, kam: 0.9, vzd: 5.2, vyska: 0.35, delka: '0,5 m' },
+  { nazev: 'Odpalovací zařízení', tl: 'Odpalovač', text: 'Čtyři kontejnery se střelami na návěsu. Jediná obrana proti balistickým střelám.', f: odpalovac, kam: 0.95, vzd: 8.4, vyska: 0.2, delka: '13 m' },
+];
+
+const r = new THREE.WebGLRenderer({ canvas: $('platno'), antialias: true });
+r.setPixelRatio(Math.min(2, devicePixelRatio));
+r.shadowMap.enabled = true;
+r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping;
+r.toneMappingExposure = 1.15;
+const s = new THREE.Scene();
+s.fog = new THREE.FogExp2(0x0e1a2e, 0.036);
+const kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+
+// obloha: přechod od záře města k noci, slouží i jako odlesky
+const nebeC = document.createElement('canvas'); nebeC.width = 1024; nebeC.height = 512;
+{
+  const g = nebeC.getContext('2d');
+  const z = g.createLinearGradient(0, 0, 0, 512);
+  z.addColorStop(0, '#0a1424'); z.addColorStop(0.36, '#14264a'); z.addColorStop(0.47, '#33476e'); z.addColorStop(0.5, '#8a6a58'); z.addColorStop(0.515, '#141a26'); z.addColorStop(1, '#0a0f18');
+  g.fillStyle = z; g.fillRect(0, 0, 1024, 512);
+  for (const [x, w, a] of [[250, 210, .8], [700, 260, .55], [930, 130, .5]]) { const q = g.createRadialGradient(x, 254, 0, x, 254, w); q.addColorStop(0, `rgba(255,170,90,${a})`); q.addColorStop(1, 'rgba(255,150,70,0)'); g.save(); g.translate(0, 254); g.scale(1, .36); g.translate(0, -254); g.fillStyle = q; g.fillRect(0, -200, 1024, 900); g.restore(); }
+  g.fillStyle = '#0a0f18'; g.fillRect(0, 258, 1024, 254);
+  let n = 7; const h = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(220,232,255,${.15 + .6 * h()})`; const v = .5 + h(); g.fillRect(h() * 1024, h() * 215, v, v); }
+}
+const nebe = new THREE.CanvasTexture(nebeC); nebe.mapping = THREE.EquirectangularReflectionMapping; nebe.colorSpace = THREE.SRGBColorSpace;
+s.background = nebe; s.environment = nebe; s.environmentIntensity = 1.5; s.backgroundRotation.y = s.environmentRotation.y = 2.2;
+
+// mokrá betonová plocha
+const zemC = document.createElement('canvas'); zemC.width = zemC.height = 512;
+{ const g = zemC.getContext('2d'); g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, 512, 512); let n = 3; const h = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) { const x = h() * 512, y = h() * 512, w = 20 + h() * 90, v = h() > .5 ? 30 : 200; const q = g.createRadialGradient(x, y, 0, x, y, w); q.addColorStop(0, `rgba(${v},${v},${v},.35)`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); for (const a of [-512, 0, 512]) for (const b of [-512, 0, 512]) { g.setTransform(1, 0, 0, 1, a, b); g.fillStyle = q; g.fillRect(x - w, y - w, 2 * w, 2 * w); } } g.setTransform(1, 0, 0, 1, 0, 0);
+  g.strokeStyle = 'rgba(20,20,20,.8)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512); }
+const zemT = new THREE.CanvasTexture(zemC); zemT.wrapS = zemT.wrapT = THREE.RepeatWrapping; zemT.repeat.set(26, 26); zemT.anisotropy = 8;
+const zem = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x323a47, roughness: 0.95, roughnessMap: zemT, bumpMap: zemT, bumpScale: 0.6, metalness: 0.15 }));
+zem.rotation.x = -Math.PI / 2; zem.receiveShadow = true; s.add(zem);
+
+// světlometky na obzoru
+const boky = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x0b111c, fog: false }), 150);
+const okna = []; { const m = new THREE.Matrix4(); let n = 11; const h = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) { const a = h() * 6.283, d = 48 + h() * 14, v = 1 + h() ** 3 * 5.5, w = 1.2 + h() * 3; m.makeRotationY(-a); m.setPosition(Math.cos(a) * d, v / 2, Math.sin(a) * d); m.scale(new THREE.Vector3(w, v, w)); boky.setMatrixAt(i, m);
+    for (let k = 0; k < v * 1.6; k++) if (h() < .5) okna.push(Math.cos(a) * (d - w * .8) - Math.sin(a) * (h() - .5) * w, .4 + h() * (v - .5), Math.sin(a) * (d - w * .8) + Math.cos(a) * (h() - .5) * w); } }
+s.add(boky);
+const okG = new THREE.BufferGeometry(); okG.setAttribute('position', new THREE.Float32BufferAttribute(okna, 3));
+s.add(new THREE.Points(okG, new THREE.PointsMaterial({ color: 0xffc67a, size: 0.17, fog: false, transparent: true, opacity: 0.85 })));
+
+const mesic = new THREE.DirectionalLight(0xaecbff, 3.1); mesic.position.set(-5, 9, 3); mesic.castShadow = true; mesic.shadow.mapSize.set(2048, 2048); Object.assign(mesic.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 }); mesic.shadow.bias = -0.0004; mesic.shadow.normalBias = 0.02; mesic.shadow.radius = 5; s.add(mesic);
+const mesto = new THREE.SpotLight(0xffa35c, 240, 40, 0.7, 0.9, 1.7); mesto.position.set(7, 3.2, -6.5); s.add(mesto, mesto.target);
+const celni = new THREE.SpotLight(0xffe2bd, 60, 30, 0.55, 1, 1.7); celni.position.set(4.5, 5, 7); s.add(celni, celni.target);
+
+let model, akt = 0, uhel = 0.75, nadhled = 0, rychl = 0, drzi = false, px = 0, py = 0;
+const nosic = new THREE.Group(); s.add(nosic);
+function ukaz(i) {
+  akt = i; const d = MODELY[i];
+  if (model) nosic.remove(model);
+  d.hotovy ??= d.f(); model = d.hotovy; nosic.add(model);
+  const troj = pocetTrojuhelniku(model);
+  $('nazev').textContent = d.nazev; $('text').textContent = d.text;
+  $('udaje').textContent = `Skutečná délka asi ${d.delka} · ${troj.toLocaleString('cs')} trojúhelníků · tvar vzniká z kódu, žádný soubor s modelem se nestahuje`;
+  [...$('volby').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  mesto.target.position.set(0, d.kam, 0); celni.target.position.set(0, d.kam, 0);
+  uhel = [0.8, 0.95, 0.72][i]; nadhled = 0;
+}
+MODELY.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.tl; b.onclick = () => ukaz(i); $('volby').append(b); });
+const c = $('platno');
+c.onpointerdown = (e) => { drzi = true; px = e.clientX; py = e.clientY; c.setPointerCapture(e.pointerId); };
+c.onpointermove = (e) => { if (!drzi) return; rychl = (px - e.clientX) * 0.008; uhel += rychl; nadhled = Math.max(-0.25, Math.min(0.75, nadhled + (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY; };
+c.onpointerup = c.onpointercancel = () => { drzi = false; };
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') uhel -= 0.15; if (e.key === 'ArrowRight') uhel += 0.15; });
+
+function velikost() { r.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix(); }
+addEventListener('resize', velikost); velikost(); ukaz(+(location.hash.slice(1).match(/^model-([123])$/)?.[1] ?? 1) - 1);
+let pred = 0;
+r.setAnimationLoop((t) => {
+  const dt = Math.min(0.05, (t - pred) / 1000); pred = t;
+  if (!drzi) { rychl *= 0.94; uhel += rychl + (klid ? 0 : dt * 0.14); }
+  const d = MODELY[akt], u = model.userData;
+  model.position.y = u.vyska + (u.letici && !klid ? Math.sin(t / 900) * 0.05 : 0);
+  model.rotation.x = u.naklon ?? 0;
+  model.rotation.z = u.letici && !klid ? Math.sin(t / 1300) * 0.045 : 0;
+  model.traverse((o) => { if (o.userData.toci) o.rotation.z += (klid ? 0 : dt * 31) * (o.userData.smer ?? 1); });
+  const uzky = Math.max(1, 1.3 / kamera.aspect), v = d.vzd * uzky, cy = d.kam + (u.letici ? u.vyska - d.kam : 0);
+  const n = d.vyska + nadhled * 0.9;
+  kamera.position.set(Math.sin(uhel) * v * Math.cos(n), Math.max(0.25, cy + Math.sin(n) * v), Math.cos(uhel) * v * Math.cos(n));
+  kamera.lookAt(0, cy - 0.12 * uzky, 0);
+  r.render(s, kamera);
+});
+</script>
+</body>
+</html>

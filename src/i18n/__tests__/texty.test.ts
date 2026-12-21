@@ -55,10 +55,7 @@ describe('texty: shoda jazykových souborů', () => {
       for (const [klic, text] of Object.entries(slovniky[j])) {
         const { zaklad } = rozdelKlic(klic);
         // porovnání s týmž tvarem v cs, jinak s libovolným tvarem téhož základu
-        const ref =
-          slovniky.cs[klic] ??
-          slovniky.cs[`${zaklad}_other`] ??
-          slovniky.cs[zaklad];
+        const ref = slovniky.cs[klic] ?? slovniky.cs[`${zaklad}_other`] ?? slovniky.cs[zaklad];
         expect(ref, klic).toBeDefined();
         expect(promenne(text), klic).toEqual(promenne(ref as string));
       }

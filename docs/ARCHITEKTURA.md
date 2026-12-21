@@ -92,6 +92,9 @@ Cílová pásma: průměrný robot 70–85 % zneškodněných cílů, optimáln�
 
 ## Rozhraní (`src/ui/`)
 
+- Podklad mapy (`mapa/podklad.ts`) se kreslí jednou při startu kódem, obrysy jsou v `mapa/zeme.ts` (původ v `docs/LICENCE-DAT.md`).
+- `step(state, udalosti?)` umí do pole zapsat výstřely, zásahy a dopady. Slouží jen k vykreslení efektů, hru neovlivní. Hlídá to `udalosti.test.ts`.
+- `npm run zkusebni` sestaví hru do jednoho souboru na vyzkoušení. Na produkci se nenasazuje, má vložený skript.
 - PixiJS kreslí mapu a boj, DOM kreslí brífink, nákup, ranní hlášení a závěr.
 - Jedna obrazovka = jeden modul. Stav čte ze simulace každý snímek, sám si herní stav nedrží.
 - Uložení: `GameState` do `localStorage` v try/catch po každé fázi.

@@ -143,5 +143,29 @@ export function ranoObrazovka(r: Ridic): Uklid {
     ),
   );
   obnov();
-  return undefined;
+  let zruseno = false;
+  let raf = 0;
+  // mapa za svítání: kde hoří a která města jsou bez proudu
+  void r.zajistiMapu().then((m) => {
+    if (zruseno || !m) return;
+    r.zobrazMapu(true);
+    const smyc = (cas: number): void => {
+      m.vykresli({
+        state: s,
+        vybranaJednotka: null,
+        vybranaHrozba: null,
+        zvyraznit: [],
+        zobrazHrozby: false,
+        bezJednotek: true,
+        svitani: 1,
+        cas,
+      });
+      raf = requestAnimationFrame(smyc);
+    };
+    raf = requestAnimationFrame(smyc);
+  });
+  return () => {
+    zruseno = true;
+    cancelAnimationFrame(raf);
+  };
 }

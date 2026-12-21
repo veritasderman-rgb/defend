@@ -150,6 +150,7 @@ function zacitNoc(state: GameState): CommandResult {
   state.spawnQueue = vytvorFronuZrodu(state);
   state.pausesLeft = b.casovani.pauzyZaNoc;
   state.pauzaKroku = 0;
+  state.nasviceni = null;
   state.stihacka = {
     vzletyZbyva: b.jednotky.stihacka.vzletyZaNoc ?? 0,
     vzletOtevrenOdTicku: null,
@@ -303,6 +304,17 @@ export function command(state: GameState, cmd: Command): CommandResult {
       return stihacka(state, cmd.threatId);
     case 'patriot':
       return patriot(state, cmd.unitId, cmd.threatId, cmd.pocet);
+    case 'nasvitit': {
+      if (!vFazi(state, 'noc')) return odmitni('spatna-faze');
+      const t = najdiHrozbu(state, cmd.threatId);
+      if (!t) return odmitni('neznamy-cil');
+      if (ucinnost(b, 'mobilni', t.druh) <= 0) return odmitni('svetlomet-nedosahne');
+      state.nasviceni = {
+        threatId: t.id,
+        doTicku: state.tick + dobaVKrocich(b, b.svetlomet.trvani),
+      };
+      return OK;
+    }
     case 'zakazPalby': {
       if (!vFazi(state, 'noc')) return odmitni('spatna-faze');
       const t = najdiHrozbu(state, cmd.threatId);

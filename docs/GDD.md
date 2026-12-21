@@ -106,6 +106,15 @@ Ceny AIM-9X a AMRAAM z databáze MDAA jsou vedené pro pozemní NASAMS, ne pro s
 
 Patriot použitý na dron hra dovolí, ale ukáže varování s poměrem nákladů zhruba 85 : 1.
 
+### Světlomet a střelba od kulometu
+
+Hráč může nasvítit jednu skupinu dronů. Klepne na ni na mapě, nebo na ni míří a střílí z pohledu střelce. Obojí dělá v pravidlech totéž (`svetlomet` v `balance.json`):
+
+- Nasvícení trvá 5 sekund a drží se nejvýš jednoho cíle. Další klepnutí ho přesune.
+- Mobilní skupiny na nasvícený cíl střílejí přednostně a jejich šance na zásah stoupne o 20 procentních bodů (vrtulový Šáhed z 35 % na 55 %).
+- Na střely s plochou dráhou letu a balistické střely světlomet nefunguje, kulomet je nezastaví.
+- Míření v pohledu střelce rozhoduje jen o tom, na který cíl se svítí. O zásahu vždy rozhoduje simulace, takže stejné semínko a stejné příkazy dají stejný výsledek.
+
 ## Ekonomika
 
 Hráč dostane za celou hru nejvýš 7,9 mil. $, plná obrana kupovanou municí by stála 9,875 mil. $. Rozpočet tedy pokryje nejvýš 80 %.
@@ -224,7 +233,7 @@ Tlačítko „Přispět“ vede na stránku sbírky v novém okně. Hra sama pen
 
 ## Ovládání, UI a technika
 
-Hra je statický web ovládaný jedním prstem: 2D radarová mapa, 3D modely jen v kartách techniky.
+Hra je statický web ve 3D: bojiště nad Ukrajinou, pohled střelce u kulometu, otočné modely v kartách a let odvetných dronů. Tabulka koridorů pod bojištěm umí totéž a slouží i tam, kde 3D nejde spustit.
 
 **Ovládání**
 
@@ -232,6 +241,8 @@ Hra je statický web ovládaný jedním prstem: 2D radarová mapa, 3D modely jen
 - Noc: klepnutí na mobilní skupinu a na nový úsek ji přesune (přesun trvá 5 s). Klepnutí na cíl a na stíhačky nebo Patriot vydá rozkaz.
 - Ostatní jednotky střílejí samy, hráč jim může jen zakázat palbu na označenou skupinu (kvůli návnadám).
 - Na počítači totéž myší, mezerník je pauza.
+- Noc jde zrychlit na dvojnásobek. Noc trvá asi dvě minuty, při dvojnásobku asi minutu.
+- Každý výstřel, zásah a dopad je na mapě vidět. Města po zásahu energetiky ztmavnou, požáry hoří do rána.
 
 **Obrazovka noci** má čtyři stálé prvky: mapu, hodiny 18:00–06:00, rozpočet se zásobami a lištu jednotek. Nic dalšího.
 
@@ -240,9 +251,10 @@ Hra je statický web ovládaný jedním prstem: 2D radarová mapa, 3D modely jen
 | Vrstva | Volba | Proč |
 | --- | --- | --- |
 | Sestavení | Vite + TypeScript | Statický výstup, žádný server |
-| Mapa a boj | PixiJS (2D, WebGL) | Desítky ikon plynule i na starším telefonu |
-| Karty techniky | Three.js, modely GLB | Věrné modely tam, kde jsou vidět |
-| Modely | Meshy z referenčních fotek, úprava v Blenderu | Rychlá výroba, ruční dočištění |
+| 3D bojiště, pohled střelce, karty | Three.js | Jedna knihovna na všechno, načte se zvlášť |
+| Modely | Napsané kódem (`src/ui/svet/modely.ts`) | Nic se nestahuje, tvar se opraví změnou čísla, žádná licence na předlohu |
+| Zvuky | Web Audio, počítané v prohlížeči (`src/ui/zvuk/`) | Nic se nestahuje, žádná licence |
+| Mluvené pokyny | Hlas nainstalovaný v zařízení | Nic se neposílá na cizí server |
 | Hosting | Cloudflare Pages, bezplatný tarif | Neomezený přenos dat. Přenos se neplatí, takže útok zahlcením nevyrobí účet |
 | Měření | Cloudflare Web Analytics + vlastní události | Bez cookies lišty |
 | Žebříček | V první verzi se nestaví | Bezpečnost: byl by jediná část se serverem a daty od cizích lidí |

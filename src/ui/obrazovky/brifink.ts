@@ -1,9 +1,30 @@
 import { preklad, t } from '../../i18n';
-import { briefing } from '../../sim';
+import { briefing, type DruhHrozby } from '../../sim';
 import { el, tlacitko } from '../dom';
+import { BARVY_HROZEB, css, ikonaHrozby } from '../ikony';
 import type { Ridic, Uklid } from '../ridic';
 import { otevriPomoc } from './pomoc';
-import { horniLista, karta, nazevHrozby, smerSMestem } from './spolecne';
+import { horniLista, karta, modelHost, nazevHrozby, smerSMestem } from './spolecne';
+
+/** Co dnes poletí: přepínač strojů a otočný 3D model. */
+function kartaHrozeb(typy: DruhHrozby[], cas: (d: DruhHrozby) => number): HTMLElement {
+  const detail = el('div', { cls: 'hrozba-detail' });
+  const volby = el('div', { cls: 'hrozba-volby', attrs: { role: 'group' } });
+  const ukaz = (d: DruhHrozby): void => {
+    detail.replaceChildren(
+      modelHost(d, ikonaHrozby(d, 60), css(BARVY_HROZEB[d])),
+      el('strong', { text: nazevHrozby(d) }),
+      el('p', { text: t(`hrozbyPopis.${d}`) }),
+      el('p', { cls: 'poznamka', text: t('brifink.prulet', { s: cas(d) }) }),
+    );
+    for (const tl of volby.children)
+      tl.setAttribute('aria-pressed', String((tl as HTMLElement).dataset['druh'] === d));
+  };
+  for (const d of typy)
+    volby.appendChild(tlacitko(nazevHrozby(d), () => ukaz(d), 'tl-druhotne', { 'data-druh': d }));
+  if (typy[0]) queueMicrotask(() => ukaz(typy[0] as DruhHrozby));
+  return karta(el('h2', { text: t('brifink.technika') }), volby, detail);
+}
 
 export function brifinkObrazovka(r: Ridic): Uklid {
   const s = r.stav;
@@ -14,7 +35,6 @@ export function brifinkObrazovka(r: Ridic): Uklid {
   r.horni.appendChild(horniLista(t('brifink.nadpis', { noc: s.night }), s.budget));
 
   const smery = preklad().seznam(br.hlavniSmery.map((k) => smerSMestem(s, k)));
-  const typy = preklad().seznam(br.typy.map((d) => nazevHrozby(d)));
   const pomocStav = s.aid.late
     ? t('brifink.pomocPozde')
     : s.aid.requestedThisNight !== null
@@ -36,9 +56,9 @@ export function brifinkObrazovka(r: Ridic): Uklid {
     karta(
       el('p', { cls: 'rozvedka', text: t('brifink.rozvedka', { pocet: br.odhadKusu, smery }) }),
       el('p', { cls: 'poznamka', text: t('brifink.rozvedkaPoznamka') }),
-      el('p', { text: t('brifink.typy', { typy }) }),
       el('p', { cls: 'uci', text: t('brifink.ucime', { text: t(`ucime.n${s.night}`) }) }),
     ),
+    kartaHrozeb(br.typy, (d) => s.balance.hrozby[d].casPruletu),
     karta(pomocTl, pomocStav ? el('p', { cls: 'poznamka', text: pomocStav }) : null),
     tlacitko(
       t('brifink.dal'),
@@ -51,7 +71,7 @@ export function brifinkObrazovka(r: Ridic): Uklid {
   );
 
   void r.zajistiMapu().then((m) => {
-    if (zruseno) return;
+    if (zruseno || !m) return;
     r.zobrazMapu(true);
     const smyc = (t0: number): void => {
       m.vykresli({

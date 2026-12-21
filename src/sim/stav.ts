@@ -1,7 +1,7 @@
 // Vytvoření hry a čtení stavu pro hráče.
 
 import { DRUHY_JEDNOTEK } from './balance';
-import { usekHrozby } from './boj';
+import { jeNasviceno, usekHrozby } from './boj';
 import { novaStatistika, pripravBrifink } from './scenar';
 import type {
   Balance,
@@ -61,6 +61,7 @@ export function createGame(seed: number, balance: Balance): GameState {
     strikesRano: { sklad: 0, letiste: 0 },
     pausesLeft: balance.casovani.pauzyZaNoc,
     pauzaKroku: 0,
+    nasviceni: null,
     stihacka: { vzletyZbyva: 0, vzletOtevrenOdTicku: null, ciluVeVzletu: 0 },
     plan: { hlavni: [] },
     brief: {
@@ -98,6 +99,7 @@ export function visibleThreats(state: GameState): VisibleThreat[] {
       kusu: t.kusu,
       odhalenaNavnada: t.druh === 'navnada' && t.odhaleno,
       zakazPalby: t.zakaz,
+      nasviceno: jeNasviceno(state, t),
     }))
     .sort((a, c) => a.id - c.id);
 }

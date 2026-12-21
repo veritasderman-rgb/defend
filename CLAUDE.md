@@ -8,6 +8,7 @@ Prohlížečová hra o protivzdušné obraně Ukrajiny. Pět nocí, do 15 minut,
 - `docs/ARCHITEKTURA.md` – jak je kód rozdělený. Čti před každou změnou v `src/sim/`.
 - `PLAN.md` – plán práce a přiřazení modelů.
 - `docs/BEZPECNOST.md` – model hrozeb a závazná bezpečnostní pravidla. Čti před každou změnou v `src/ui/`, závislostech, CI a konfiguraci.
+- `docs/GRAFIKA.md` – seznam 3D modelů a grafických funkcí s prioritami.
 - `data/balance.json` – všechna herní čísla. Jediné místo, kde čísla žijí.
 - `config/sbirka.json` – odkaz na sbírku. Bez souhlasu partnera je `enabled: false`.
 - `texty/<jazyk>.json` – všechny texty rozhraní. Jazyky: cs (výchozí a zdrojový), uk, en, fr, de, it.
@@ -31,6 +32,7 @@ Prohlížečová hra o protivzdušné obraně Ukrajiny. Pět nocí, do 15 minut,
 - `npm run dev` – vývojový server
 - `npm test` – testy simulace (Vitest)
 - `npm run build` – statický výstup do `dist/`
+- `npm run zkusebni` – celá hra v jednom souboru na vyzkoušení, do produkce nepatří
 - `npm run balance` – roboti-hráči odehrají stovky her a vypíšou tabulku vyvážení
 
 ## Před commitem

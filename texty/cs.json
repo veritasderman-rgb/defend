@@ -6,7 +6,8 @@
     "start": "Převzít velení",
     "pokracovat": "Pokračovat v rozehrané hře",
     "uvod": "Je 18:00. Do rána poletí na ukrajinská města drony a střely. Máš méně jednotek, než je koridorů, a méně peněz, než by bylo potřeba. Tak to chodí každou noc.",
-    "novaHra": "Začít novou hru"
+    "novaHra": "Začít novou hru",
+    "bez3d": "Tenhle prohlížeč neumí 3D. Hrát můžeš v tabulce pod mapou."
   },
   "brifink": {
     "nadpis": "Brífink, noc {noc} z 5",
@@ -17,7 +18,9 @@
     "pomocPozde": "Tahle žádost už nestihne dorazit. Pomoc, která přijde pozdě, nepomůže.",
     "dal": "K rozmístění",
     "typy": "Čekej: {typy}.",
-    "ucime": "Tahle noc učí: {text}."
+    "ucime": "Tahle noc učí: {text}.",
+    "technika": "Co dnes poletí",
+    "prulet": "K městu doletí za {s} s"
   },
   "pomoc": {
     "nadpis": "Zahraniční pomoc",
@@ -70,7 +73,13 @@
     "patriotMesto": "Patriot chrání město {mesto}.",
     "usek": "Úsek {n}",
     "vyberJednotku": "Nejdřív vyber jednotku.",
-    "zasobyPomoc": "Střední dosah: {stredni}, Patriot: {patriot}. Tyhle střely přicházejí jen jako pomoc."
+    "zasobyPomoc": "Střední dosah: {stredni}, Patriot: {patriot}. Tyhle střely přicházejí jen jako pomoc.",
+    "dosah": "Dosah",
+    "sance": "Šance na zásah",
+    "vyber": "Vyber jednotku a uvidíš, co umí.",
+    "bezMunice": "Týmy záchytných dronů nemají munici. Bez ní nevystřelí.",
+    "pripravit": "Připravit za mě",
+    "pripraveno": "Jednotky stojí podle brífinku a munice je koupená."
   },
   "noc": {
     "pauza": "Pauza",
@@ -86,7 +95,7 @@
     "stihackyZbyva_other": "{n} vzletů stíhaček",
     "pauzaBezi": "Pauza, ještě {s} s",
     "hodiny": "Čas noci",
-    "napoveda": "Klepni na mobilní skupinu a pak na úsek. Klepni na letící cíl na mapě pro rozkaz.",
+    "napoveda": "Tažením posuneš mapu, dvěma prsty ji přiblížíš a otočíš. Jednotky můžeš řídit i tady v tabulce.",
     "vyberSkupinu": "Nejdřív klepni na mobilní skupinu.",
     "presunZahajen": "Přesun začal. Trvá pět sekund.",
     "zasah": "Zneškodněno.",
@@ -97,7 +106,16 @@
     "stihacka": "Stíhačka",
     "patriot1": "Patriot ×1",
     "patriot2": "Patriot ×2",
-    "povolitPalbu": "Povolit palbu"
+    "povolitPalbu": "Povolit palbu",
+    "zneskodneno": "Zneškodněno",
+    "proslo": "Prošlo",
+    "rychlost": "Rychlost hry",
+    "strelec": "Ke kulometu",
+    "zpetMapa": "Zpět na mapu",
+    "jinaSkupina": "Jiná skupina",
+    "celaMapa": "Celá mapa",
+    "nasviceno": "Světlomet drží cíl.",
+    "nasvicenoDaleko": "Nasvíceno. Kulomety na ně zatím nedosáhnou."
   },
   "rano": {
     "nadpis": "Ráno po {noc}. noci",
@@ -147,7 +165,7 @@
   "odveta": {
     "nadpis": "Odveta",
     "text": "Zbylo ti {rozpocet}. Vyber cíl.",
-    "sklad": "Sklad paliva zasažen. Fronta dostane méně nafty.",
+    "sklad": "Sklad dronů zasažen. Část z nich už nevzlétne.",
     "letiste": "Letiště zasaženo. Bombardéry odtud nějakou dobu nevzlétnou.",
     "rafinerie": "Rafinerie hoří. Ukrajina tomu říká sankce dlouhého doletu.",
     "dal": "Dál",
@@ -220,18 +238,12 @@
     "patriot": "Patriot"
   },
   "tutorial": {
-    "krok": "Krok {n} z {z}",
-    "preskocit": "Přeskočit",
-    "dalsi": "Dál",
-    "hotovo": "Rozumím",
-    "k1Nadpis": "Mapa",
-    "k1Text": "Drony a střely letí od hranice k městům po šesti koridorech. Každé město má obytnou čtvrť a energetický uzel. Když cíl doletí, ztratí odolnost.",
-    "k2Nadpis": "Jednotky",
-    "k2Text": "Většina jednotek střílí sama na cíle ve svém dosahu. Mobilní skupinu přesuneš klepnutím na ni a pak na úsek v tabulce.",
-    "k3Nadpis": "Rozkazy",
-    "k3Text": "Klepni na letící cíl na mapě. Můžeš poslat stíhačku, Patriot, nebo zakázat palbu. Označená návnada je levná, nepromrhej na ni dobré střely.",
-    "k4Nadpis": "Čas a zásoby",
-    "k4Text": "Noc trvá od 18:00 do 06:00. Nahoře vidíš rozpočet a zásoby. Pauzu máš třikrát za noc, vždy na deset sekund."
+    "nadpis": "Tvoje první noc",
+    "bod1": "Drony letí po modrých drahách od červených bodů k městům.",
+    "bod2": "Klepni na drony. Světlomet je ukáže kulometům a ty trefí častěji.",
+    "bod3": "Balistická střela letí {s} sekundy. Až zazní rychlý poplach, vystřel Patriot.",
+    "bod4": "Chceš střílet sám? Tlačítko Ke kulometu tě posadí za zbraň.",
+    "hotovo": "Jdeme na to"
   },
   "predlohy": {
     "n1": "1. prosince 2026: 105 dronů",
@@ -272,6 +284,45 @@
     "pauza-bezi": "Pauza už běží.",
     "limit-uderu": "Tenhle úder už nejde opakovat.",
     "posledni-rano": "Po poslední noci už úder nemá smysl.",
-    "neplatny-uder": "Neplatný cíl úderu."
+    "neplatny-uder": "Neplatný cíl úderu.",
+    "svetlomet-nedosahne": "Tenhle cíl je na kulomety moc rychlý."
+  },
+  "role": {
+    "mobilni": "Kulomety na autech. Munice nedojde, trefují se hůř. V noci je můžeš přesouvat.",
+    "zachytne": "Levná obrana proti vrtulovým dronům. Každý zásah ubere ze zásob, které kupuješ.",
+    "protidronove": "Dražší, ale stačí i na proudové drony.",
+    "reb": "Neničí, ruší signál. Každý cíl zkusí shodit jednou a pozná návnadu.",
+    "stredni": "Silná a vzácná. Střely se nedají koupit, jen dostat.",
+    "patriot": "Jediná obrana proti balistickým střelám. Vystřelí jen na tvůj rozkaz."
+  },
+  "hrozbyPopis": {
+    "vrtulovy": "Pomalý a levný, letí jich nejvíc. Stačí na něj kulomet nebo záchytný dron.",
+    "proudovy": "Dvakrát rychlejší. Kulomet ho skoro netrefí, chce to rakety.",
+    "navnada": "Neškodí, jen vypadá jako Šáhed. Má tě připravit o munici.",
+    "plocha": "Rychlá a silná. Pošli na ni stíhačku nebo raketu středního dosahu.",
+    "balisticka": "Padá shora. Zastaví ji jen Patriot na tvůj rozkaz."
+  },
+  "zvuk": {
+    "zapnout": "Zapnout zvuk",
+    "vypnout": "Vypnout zvuk"
+  },
+  "ukol": {
+    "patriot": "Balistická střela! Cíl: {mesto}. Vystřel Patriot!",
+    "patriotNabiji": "{mesto}: Patriot se ještě nabíjí.",
+    "bezPatriotu": "{mesto}: letí sem balistická střela a Patriot tu není.",
+    "nasvit": "{mesto}: klepni na drony, nasvítíš je kulometům.",
+    "strili": "Světlomet drží cíl. Kulomety střílejí.",
+    "stihacka": "{mesto}: klepni na letící střelu a pošli stíhačku.",
+    "stihackaPosli": "Pošli stíhačku!",
+    "presun": "{mesto} je bez kulometů. Klepni na auto pod šipkou.",
+    "kamPresun": "Klepni na žlutý kruh, kam má auto jet.",
+    "cekej": "Drony letí. Za chvíli budou na dostřel.",
+    "klid": "Zatím klid. Drony přiletí z červených bodů.",
+    "strelecMir": "Zamiř na drony. Táhni prstem nebo myší.",
+    "strelecPal": "Cíl v zaměřovači. Drž a střílej!",
+    "strelecPrazdno": "Tady nic neletí. Přejdi k jiné skupině.",
+    "nakup": "Kup záchytné drony. Bez nich týmy nevystřelí.",
+    "umisti": "Klepni na žlutý kruh, kde má jednotka stát.",
+    "zacni": "Obrana stojí. Můžeš začít noc."
   }
 }
