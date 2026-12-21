@@ -1,125 +1,207 @@
+// Rozmístění: hráč vybere druh jednotky a tlačítky + a − řekne, ke kterému městu pojede.
+// Přesné místo na trase vybere hra sama.
+
 import { preklad, t } from '../../i18n';
-import { doporuceneRozmisteni, doporucenyNakup } from '../../sim';
+import { doplneniZalohy, doporuceneRozmisteni, doporucenyNakup, obvyklyUsek } from '../../sim';
 import type { DruhJednotky, DruhNakupu, Unit } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
+import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
+import type { MapaView } from '../mapa/mapa';
 import type { Ridic, Uklid } from '../ridic';
-import { povolPretahovani } from './pretahovani';
 import { ukolRozmisteni } from '../ukol';
+import { jednaZ, povel } from '../zvuk/hlas';
 import { zvuk } from '../zvuk/zvuk';
-import { PruhUkolu, horniLista, karta, kartaJednotky, nazevJednotky, nazevMesta } from './spolecne';
-import { Tabulka, cipJednotky } from './tabulka';
+import { podleHrozby, radkyRozmisteni } from './mesta';
+import { PruhUkolu, horniLista, karta, kartaJednotky, nazevKratky, nazevMesta } from './spolecne';
 
 const DAVKY = [1, 5];
-const PORADI: DruhJednotky[] = ['mobilni', 'zachytne', 'protidronove', 'stredni', 'reb', 'patriot'];
+const PORADI: DruhJednotky[] = [
+  'mobilni',
+  'zachytne',
+  'protidronove',
+  'stredni',
+  'reb',
+  'patriot',
+  'stihacka',
+];
 
 export function rozmisteniObrazovka(r: Ridic): Uklid {
   const s = r.stav;
   const b = s.balance;
-  let vybrana: string | null = null;
+  let druh: DruhJednotky = 'mobilni';
   let zruseno = false;
+  let mapa: MapaView | null = null;
+  let zpetKamery = 0;
   const dolary = (n: number): string => preklad().dolary(n);
 
   const lista = el('div');
   r.horni.appendChild(lista);
+  const zalozky = el('div', { cls: 'zalozky', attrs: { role: 'tablist' } });
+  const role = el('p', { cls: 'zalozka-role' });
+  const zaloha = el('p', { cls: 'zaloha', attrs: { role: 'status', 'aria-live': 'polite' } });
+  const mesta = el('div');
+  const coUmi = el('details', { cls: 'co-umi' }, el('summary', { text: t('rozmisteni.coUmi') }));
+  const umiObsah = el('div');
+  coUmi.appendChild(umiObsah);
+  coUmi.addEventListener('toggle', () => ukazCoUmi());
   const nakup = el('div', { cls: 'nakup' });
   const zasoby = el('p', { cls: 'zasoby-radek' });
-  const zprava = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
-  const cipy = el('div', { cls: 'skupiny' });
-  const info = el('div', { cls: 'jednotka-info' });
-  const varovani = el('p', { cls: ['upozorneni', 'skryto'], attrs: { role: 'status' } });
-  const tabulka = new Tabulka(s, { naBunku: (k, u) => umistit(k, u) });
-
-  varovani.textContent = t('rozmisteni.bezMunice');
+  const varovani = el('p', {
+    cls: ['upozorneni', 'skryto'],
+    text: t('rozmisteni.bezMunice'),
+    attrs: { role: 'status' },
+  });
   const pruh = new PruhUkolu();
-  const startTl = tlacitko(
-    t('rozmisteni.start'),
-    () => {
-      r.poslat({ typ: 'zacitNoc' });
-      r.poFazi();
-    },
-    'tl-hlavni tl-velke tl-lepkavy',
-  );
+  const startTl = tlacitko(t('rozmisteni.start'), () => start(), 'tl-hlavni tl-velke tl-lepkavy');
+
+  const vZaloze = (d: DruhJednotky): Unit[] =>
+    s.units.filter((u) => u.druh === d && u.koridor === null);
+  const uMesta = (d: DruhJednotky, k: number): Unit[] =>
+    s.units.filter((u) => u.druh === d && u.koridor === k);
+
+  function start(): void {
+    // co zůstalo v záloze, vyrazí samo tam, kde je to nejvíc potřeba
+    for (const m of doplneniZalohy(s)) r.poslat({ typ: 'rozmistit', ...m });
+    r.poslat({ typ: 'zacitNoc' });
+    r.poFazi();
+  }
 
   /** Rozmístí jednotky podle brífinku a koupí rozumnou dávku munice. */
   function pripravit(): void {
     for (const m of doporuceneRozmisteni(s)) r.poslat({ typ: 'rozmistit', ...m });
     const n = doporucenyNakup(s);
-    for (const druh of ['protidronove', 'zachytne'] as const)
-      if (n[druh] > 0) r.poslat({ typ: 'koupit', druh, pocetZasahu: n[druh] });
-    vybrana = null;
-    zprava.textContent = t('rozmisteni.pripraveno');
+    for (const d of ['protidronove', 'zachytne'] as const)
+      if (n[d] > 0) r.poslat({ typ: 'koupit', druh: d, pocetZasahu: n[d] });
     zvuk.hraj('umisteni');
+    povel('napozici', 0, { odstup: 1500 });
     obnov();
+    zaloha.textContent = t('rozmisteni.pripraveno');
   }
 
-  const vybranaJednotka = (): Unit | null => s.units.find((u) => u.id === vybrana) ?? null;
+  /** Kamera na chvíli ukáže město, kterého se změna týká. */
+  function ukazMesto(k: number): void {
+    if (!mapa) return;
+    window.clearTimeout(zpetKamery);
+    mapa.soustred(k, true);
+    zpetKamery = window.setTimeout(() => mapa?.soustred(null, true), 2200);
+  }
 
-  function umistit(koridor: number, usek: number): void {
-    const u = vybranaJednotka();
+  function pridat(k: number): void {
+    if (druh === 'stihacka') return;
+    let u = vZaloze(druh)[0];
+    let odkud: number | null = null;
     if (!u) {
-      zprava.textContent = t('rozmisteni.vyberJednotku');
+      // záloha je prázdná: jednotka přijede z nejméně ohroženého města, kde nějaká stojí
+      odkud =
+        (podleHrozby(s)
+          .reverse()
+          .find((x) => x !== k && uMesta(druh, x).length > 0) as number | undefined) ?? null;
+      if (odkud !== null) u = uMesta(druh, odkud)[0];
+    }
+    const res = u
+      ? r.poslat({ typ: 'rozmistit', unitId: u.id, koridor: k, usek: obvyklyUsek(s, druh) })
+      : null;
+    if (!res?.ok) {
+      zvuk.hraj('chyba');
       return;
     }
-    const res = r.poslat({ typ: 'rozmistit', unitId: u.id, koridor, usek });
-    zprava.textContent = res.ok
-      ? u.druh === 'patriot'
-        ? t('rozmisteni.patriotMesto', { mesto: nazevMesta(koridor) })
-        : ''
-      : t(`duvody.${res.duvod}`);
-    zvuk.hraj(res.ok ? 'umisteni' : 'chyba');
+    zvuk.hraj('umisteni', { pan: mapa?.panorama(k, 3) ?? 0 });
+    povel(jednaZ('vyrazime', 'provedu', 'napozici'), 0, { odstup: 4000 });
+    ukazMesto(k);
+    obnov();
+    if (odkud !== null)
+      zaloha.textContent = t('rozmisteni.presun', {
+        odkud: nazevMesta(odkud),
+        kam: nazevMesta(k),
+      });
+  }
+
+  function ubrat(k: number): void {
+    const u = uMesta(druh, k)[0];
+    if (!u || !r.poslat({ typ: 'stahnout', unitId: u.id }).ok) return;
+    zvuk.hraj('vyber');
+    povel('stahujeme', 0, { odstup: 5000 });
+    ukazMesto(k);
     obnov();
   }
 
-  function umistitNaTah(id: string, cx: number, cy: number): void {
-    vybrana = id;
-    const pod = document.elementFromPoint(cx, cy);
-    const bunka = pod?.closest('[data-k]') as HTMLElement | null;
-    if (bunka) {
-      umistit(Number(bunka.dataset['k']), Number(bunka.dataset['u']));
-      return;
-    }
-    const hit = r.mapa?.hitUsek(cx, cy);
-    if (hit && pod?.closest('.mapa-host')) umistit(hit.koridor, hit.usek);
-    else obnov();
-  }
-
-  function koupit(druh: DruhNakupu, n: number): void {
-    const res = r.poslat({ typ: 'koupit', druh, pocetZasahu: n });
-    zprava.textContent = res.ok ? '' : t(`duvody.${res.duvod}`);
+  function koupit(d: DruhNakupu, n: number): void {
+    const res = r.poslat({ typ: 'koupit', druh: d, pocetZasahu: n });
     zvuk.hraj(res.ok ? 'nakup' : 'chyba');
+    if (res.ok) povel('nalozeno', 0, { odstup: 7000 });
     obnov();
+  }
+
+  // ---------- vykreslení ----------
+
+  const zalozkaTl = new Map<DruhJednotky, { tl: HTMLButtonElement; pocet: HTMLElement }>();
+  for (const d of PORADI) {
+    const ik = el('span', { cls: 'zalozka-ikona' });
+    ik.style.color = css(BARVY_JEDNOTEK[d]);
+    ik.appendChild(ikonaJednotky(d, 30));
+    void import('../svet/prohlizec').then(({ Prohlizec }) => {
+      const p = ik.isConnected ? Prohlizec.ziskej() : null;
+      if (p) ik.replaceChildren(p.nahled(d === 'zachytne' ? 'zachytnyDron' : d, 52));
+    });
+    const pocet = el('span', { cls: 'zalozka-pocet' });
+    const tl = el(
+      'button',
+      {
+        cls: 'zalozka',
+        attrs: { type: 'button', role: 'tab', 'data-druh': d },
+        on: {
+          click: () => {
+            druh = d;
+            zaloha.textContent = '';
+            obnov();
+            tl.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+          },
+        },
+      },
+      ik,
+      el('span', { cls: 'zalozka-nazev', text: nazevKratky(d) }),
+      pocet,
+    );
+    zalozkaTl.set(d, { tl, pocet });
+    zalozky.appendChild(tl);
+  }
+
+  function ukazCoUmi(): void {
+    if (coUmi.open) umiObsah.replaceChildren(kartaJednotky(s, druh));
+    else vyprazdni(umiObsah);
   }
 
   function obnovNakup(): void {
     vyprazdni(nakup);
-    for (const druh of ['zachytne', 'protidronove'] as DruhNakupu[]) {
-      const cena = b.jednotky[druh].cenaZasahu;
-      const radek = el(
-        'div',
-        { cls: 'nakup-radek' },
-        el(
-          'div',
-          { cls: 'nakup-popis' },
-          el('strong', { text: t(`rozmisteni.${druh}`, { cena: dolary(cena) }) }),
-          el('span', { text: t('rozmisteni.naSklade', { n: s.stock[druh] }) }),
-        ),
-      );
+    for (const d of ['zachytne', 'protidronove'] as DruhNakupu[]) {
+      const cena = b.jednotky[d].cenaZasahu;
       const tl = el('div', { cls: 'nakup-tl' });
-      for (const n of DAVKY) {
+      for (const n of DAVKY)
         tl.appendChild(
           tlacitko(
             `+${n}`,
-            () => koupit(druh, n),
+            () => koupit(d, n),
             'tl-druhotne',
             s.budget < n * cena ? { disabled: '' } : {},
           ),
         );
-      }
-      radek.appendChild(tl);
-      nakup.appendChild(radek);
+      nakup.appendChild(
+        el(
+          'div',
+          { cls: 'nakup-radek' },
+          el(
+            'div',
+            { cls: 'nakup-popis' },
+            el('strong', { text: t(`rozmisteni.${d}`, { cena: dolary(cena) }) }),
+            el('span', { text: t('rozmisteni.naSklade', { n: s.stock[d] }) }),
+          ),
+          tl,
+        ),
+      );
     }
   }
 
+  let ukazanyDruh: DruhJednotky | null = null;
   function obnov(): void {
     if (zruseno) return;
     vyprazdni(lista);
@@ -129,41 +211,46 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
       stredni: s.stock.stredni,
       patriot: s.stock.patriot,
     });
-    vyprazdni(cipy);
-    for (const druh of PORADI) {
-      const rada = el('div', { cls: 'cipy' });
-      for (const u of s.units) {
-        if (u.druh !== druh) continue;
-        const c = cipJednotky(u, u.id === vybrana, () => {
-          vybrana = vybrana === u.id ? null : u.id;
-          obnov();
-        });
-        povolPretahovani(c, u.druh, (x, y) => umistitNaTah(u.id, x, y));
-        rada.appendChild(c);
-      }
-      cipy.appendChild(
-        el(
-          'div',
-          { cls: 'skupina' },
-          el('span', { cls: 'skupina-nazev', text: nazevJednotky(druh) }),
-          rada,
-        ),
-      );
+    for (const [d, z] of zalozkaTl) {
+      const n = vZaloze(d).length;
+      z.tl.setAttribute('aria-selected', String(d === druh));
+      z.pocet.textContent = d !== 'stihacka' && n > 0 ? preklad().cislo(n) : '';
+      z.pocet.classList.toggle('skryto', d === 'stihacka' || n === 0);
     }
-    const vyb = vybranaJednotka();
-    info.replaceChildren(
-      vyb ? kartaJednotky(s, vyb.druh) : el('p', { cls: 'poznamka', text: t('rozmisteni.vyber') }),
+    role.textContent = t(`role.${druh}`, {
+      vzletu: b.jednotky.stihacka.vzletyZaNoc ?? 0,
+      cilu: b.jednotky.stihacka.ciluNaVzlet ?? 0,
+    });
+    const n = vZaloze(druh).length;
+    zaloha.classList.toggle('ceka', n > 0);
+    zaloha.textContent =
+      druh === 'stihacka' ? '' : n > 0 ? t('rozmisteni.vZaloze', { n }) : t('rozmisteni.vsePryc');
+    mesta.replaceChildren(
+      ...(druh === 'stihacka' ? [] : [radkyRozmisteni(s, druh, { pridat, ubrat })]),
     );
+    if (ukazanyDruh !== druh) {
+      ukazanyDruh = druh;
+      ukazCoUmi();
+    }
     varovani.classList.toggle('skryto', s.stock.zachytne > 0);
-    tabulka.aktualizuj(vybranaJednotka(), []);
-    const u = ukolRozmisteni(s, vybrana);
+    const u = ukolRozmisteni(s);
     pruh.ukaz(u, true);
     nakup.classList.toggle('zv', u.prvek === 'nakup');
     startTl.classList.toggle('pulzuje', u.prvek === 'start');
   }
+
   r.nadMapou.append(pruh.koren);
   r.obsah.append(
     tlacitko(t('rozmisteni.pripravit'), pripravit, 'tl-druhotne tl-velke tl-pripravit'),
+    karta(
+      el('h2', { text: t('rozmisteni.jednotky') }),
+      el('p', { cls: 'poznamka', text: t('rozmisteni.napoveda') }),
+      zalozky,
+      role,
+      zaloha,
+      mesta,
+      coUmi,
+    ),
     karta(
       el('h2', { text: t('rozmisteni.koupit') }),
       nakup,
@@ -171,37 +258,25 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
       zasoby,
       el('p', { cls: 'poznamka', text: t('rozmisteni.nelzeKoupit') }),
     ),
-    karta(
-      el('h2', { text: t('rozmisteni.jednotky') }),
-      el('p', { cls: 'poznamka', text: t('rozmisteni.napoveda') }),
-      cipy,
-      info,
-      zprava,
-      tabulka.koren,
-    ),
     startTl,
   );
 
   let raf = 0;
-  void r.zajistiMapu().then((mapa) => {
-    if (zruseno || !mapa) return;
+  void r.zajistiMapu().then((m) => {
+    if (zruseno || !m) return;
+    mapa = m;
     r.zobrazMapu(true);
-    mapa.naKlepnuti = (cx, cy) => {
-      const j = mapa.hitJednotka(cx, cy);
-      if (j && (!vybrana || j === vybrana)) {
-        vybrana = j === vybrana ? null : j;
-        zvuk.hraj('vyber');
-        obnov();
-        return true;
-      }
-      const hit = vybrana ? mapa.hitUsek(cx, cy) : null;
-      if (hit) umistit(hit.koridor, hit.usek);
-      return hit !== null;
+    // klepnutí na město na mapě pošle vybranou jednotku rovnou tam
+    m.naKlepnuti = (cx, cy) => {
+      const k = m.mestoPod(cx, cy);
+      if (k === null || druh === 'stihacka') return false;
+      pridat(k);
+      return true;
     };
     const smyc = (cas: number): void => {
-      mapa.vykresli({
+      m.vykresli({
         state: s,
-        vybranaJednotka: vybrana,
+        vybranaJednotka: null,
         vybranaHrozba: null,
         zvyraznit: s.brief.hlavniSmery,
         zobrazHrozby: false,
@@ -211,10 +286,12 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
     };
     raf = requestAnimationFrame(smyc);
   });
+  povel('rozmistit', 1);
   obnov();
 
   return () => {
     zruseno = true;
+    window.clearTimeout(zpetKamery);
     cancelAnimationFrame(raf);
   };
 }

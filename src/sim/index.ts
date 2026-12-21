@@ -4,5 +4,5 @@ export { step, obetiZasahu, ucinnost, sanceZasahu } from './boj';
 export { vychoziBalance, overBalance, pocetSkupin, DRUHY_HROZEB, DRUHY_JEDNOTEK } from './balance';
 export { pocetKusuNoci, skupinyDruhu, podilyKoridoru } from './scenar';
 export { uspesnostNoci, souhrnHry } from './souhrn';
-export { doporuceneRozmisteni, doporucenyNakup } from './doporuceni';
+export { doplneniZalohy, doporuceneRozmisteni, doporucenyNakup, obvyklyUsek } from './doporuceni';
 export type * from './types';

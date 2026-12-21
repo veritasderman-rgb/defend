@@ -60,25 +60,30 @@
   "rozmisteni": {
     "nadpis": "Deployment",
     "rozpocet": "Budget",
-    "koupit": "Restock",
+    "koupit": "Buy ammunition",
     "zachytne": "Interceptor drones ({cena} per intercept)",
     "protidronove": "Counter-drone missiles ({cena} per intercept)",
     "nelzeKoupit": "Patriot and medium-range missiles cannot be bought. They arrive only as aid.",
     "malo": "The budget does not cover that.",
     "start": "Start the night",
-    "jednotky": "Units",
+    "jednotky": "Who goes where",
     "naSklade": "In stock: {n}",
-    "napoveda": "Drag a unit onto a section, or select it and tap a section. The number is corridor and section. Patriot protects the whole city.",
-    "patriotMesto": "Patriot now protects {mesto}.",
-    "usek": "Section {n}",
-    "vyberJednotku": "Select a unit first.",
+    "napoveda": "Pick a unit and press + to send it to a city. The local commander picks the exact spot.",
     "zasobyPomoc": "Medium range: {stredni}, Patriot: {patriot}. These missiles only arrive as aid.",
-    "dosah": "Range",
     "sance": "Chance to hit",
-    "vyber": "Pick a unit to see what it can do.",
     "bezMunice": "Interceptor drone teams have no ammunition. They cannot fire without it.",
     "pripravit": "Set it up for me",
-    "pripraveno": "Units are placed according to the briefing and ammunition is bought."
+    "pripraveno": "Units are placed according to the briefing and ammunition is bought.",
+    "sila3": "Main attack",
+    "sila2": "Medium attack",
+    "sila1": "Light attack",
+    "bezObrany": "Nobody defends it",
+    "pridat": "Add: {jednotka}, {mesto}",
+    "ubrat": "Remove: {jednotka}, {mesto}",
+    "coUmi": "What exactly it does",
+    "vZaloze": "Waiting in reserve: {n}. Send them to a city.",
+    "vsePryc": "All are at cities. Press + to move one from elsewhere.",
+    "presun": "Moving: {odkud} → {kam}"
   },
   "noc": {
     "pauza": "Pause",
@@ -92,9 +97,8 @@
     "stihackyZbyva_other": "{n} fighter sorties left",
     "pauzaBezi": "Paused, {s} s left",
     "hodiny": "Night clock",
-    "napoveda": "Drag to move the map, use two fingers to zoom and rotate. You can also command units in this table.",
-    "vyberSkupinu": "Tap a mobile group first.",
-    "presunZahajen": "Move started. It takes five seconds.",
+    "napoveda": "Tap a city and the searchlight finds the nearest drones. Red dots show how close they are.",
+    "presunZahajen": "Truck on its way: {mesto}. It arrives in five seconds.",
     "zasah": "Neutralized.",
     "minulo": "Missed. The target flies on.",
     "presto": "Fire anyway",
@@ -112,7 +116,15 @@
     "jinaSkupina": "Another team",
     "celaMapa": "Whole map",
     "nasviceno": "Searchlight on target.",
-    "nasvicenoDaleko": "Lit up. The machine guns cannot reach them yet."
+    "nasvicenoDaleko": "Lit up. The machine guns cannot reach them yet.",
+    "presunAuto": "Move a gun truck",
+    "posliAuto": "Send a truck: {mesto}",
+    "zadneAuto": "{mesto}: no free truck here.",
+    "vysliStihacky": "Launch fighter jets",
+    "stihackyVysledek": "Fighter jets destroyed {zasahu} of {poslano} targets.",
+    "stihackyBezCile": "Fighter jets are waiting. No target yet.",
+    "mestoCile": "Targets heading here: {n}",
+    "mestoKlid": "Nothing heading here"
   },
   "rano": {
     "nadpis": "Morning after night {noc}",
@@ -234,10 +246,11 @@
   },
   "tutorial": {
     "nadpis": "Your first night",
-    "bod1": "Drones follow the blue paths from the red points to the cities.",
-    "bod2": "Tap the drones. The searchlight shows them to the machine guns, which then hit more often.",
-    "bod3": "A ballistic missile takes {s} seconds. When you hear the fast alarm, fire Patriot.",
-    "bod4": "Want to shoot yourself? The Man the gun button puts you behind the weapon.",
+    "bod1": "Drones follow the blue routes from the red points to the cities.",
+    "bod2": "Tap the drones or a city name. The searchlight shows them to the gunners.",
+    "bod3": "A ballistic missile takes {s} seconds. When the fast alarm sounds, fire the Patriot.",
+    "bod4": "Overwhelmed? The Fighter jets button sends planes after the worst targets.",
+    "bod5": "Want to shoot yourself? The machine gun button puts you behind the weapon.",
     "hotovo": "Let’s go"
   },
   "predlohy": {
@@ -283,12 +296,13 @@
     "svetlomet-nedosahne": "This target is too fast for machine guns."
   },
   "role": {
-    "mobilni": "Machine guns on trucks. They never run out, but they miss more. You can move them at night.",
+    "mobilni": "Machine guns on trucks. They never run out of ammo but struggle against jet drones. At night you can send them elsewhere.",
     "zachytne": "Cheap defense against propeller drones. Every shot uses stock you have to buy.",
     "protidronove": "More expensive, but good enough for jet drones too.",
-    "reb": "Does not destroy, it jams. It tries each target once and spots decoys.",
+    "reb": "They do not shoot drones down, they jam them. Some fall, and decoys get exposed.",
     "stredni": "Powerful and scarce. Its missiles cannot be bought, only received.",
-    "patriot": "The only defense against ballistic missiles. Fires only on your order."
+    "patriot": "The only defense against ballistic missiles. Fires only on your order.",
+    "stihacka": "You do not place them anywhere. They take off only on your order: at night press the Fighter jets button. They have {vzletu} sorties per night, each good for up to {cilu} targets."
   },
   "hrozbyPopis": {
     "vrtulovy": "Slow and cheap, the most common threat. A machine gun or an interceptor drone can stop it.",
@@ -307,17 +321,27 @@
     "bezPatriotu": "{mesto}: a ballistic missile is coming and there is no Patriot here.",
     "nasvit": "{mesto}: tap the drones to light them up for the machine guns.",
     "strili": "Searchlight on target. The machine guns are firing.",
-    "stihacka": "{mesto}: tap the incoming missile and send a fighter.",
-    "stihackaPosli": "Send the fighter!",
-    "presun": "{mesto} has no machine guns. Tap the truck under the arrow.",
-    "kamPresun": "Tap a yellow circle to send the truck there.",
+    "stihacka": "{mesto}: cruise missile incoming. Launch the jets!",
+    "presun": "{mesto} has no machine guns. Send a truck!",
+    "kamPresun": "Where should the truck go? Tap a city.",
     "cekej": "Drones are on their way. They will be in range soon.",
     "klid": "Quiet for now. Drones will come from the red points.",
     "strelecMir": "Aim at the drones. Drag with your finger or mouse.",
     "strelecPal": "Target in sight. Hold to fire!",
     "strelecPrazdno": "Nothing is flying here. Move to another team.",
     "nakup": "Buy interceptor drones. The teams cannot fire without them.",
-    "umisti": "Tap a yellow circle to place the unit there.",
-    "zacni": "The defence is in place. You can start the night."
+    "zacni": "The defence is in place. You can start the night.",
+    "stihackyPomoc": "Too many of them. Launch the jets!",
+    "odkudPresun": "Which city should the truck leave? Tap it.",
+    "zaloha": "Units are waiting in reserve. Send them to cities."
+  },
+  "kratce": {
+    "mobilni": "Machine guns",
+    "zachytne": "Interceptor drones",
+    "protidronove": "Anti-drone missiles",
+    "stredni": "Medium range",
+    "reb": "Jammers",
+    "patriot": "Patriot",
+    "stihacka": "Fighter jets"
   }
 }

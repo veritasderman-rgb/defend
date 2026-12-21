@@ -3,6 +3,7 @@ import {
   command,
   createGame,
   doporuceneRozmisteni,
+  doplneniZalohy,
   doporucenyNakup,
   sanceZasahu,
   step,
@@ -103,5 +104,21 @@ describe('Připravit za mě', () => {
       expect(n.zachytne).toBeGreaterThan(0);
       expect(cena).toBeLessThanOrEqual(s.budget / b.casovani.pocetNoci);
     }
+  });
+
+  it('stažená jednotka je v záloze a doplnění ji pošle zpět k ohroženému městu', () => {
+    const s = createGame(4, b);
+    expect(command(s, { typ: 'stahnout', unitId: 'mobilni-1' }).ok).toBe(false);
+    command(s, { typ: 'dokoncitBrifink' });
+    expect(command(s, { typ: 'stahnout', unitId: 'mobilni-1' }).ok).toBe(true);
+    expect(command(s, { typ: 'stahnout', unitId: 'mobilni-1' })).toEqual({
+      ok: false,
+      duvod: 'nerozmistena',
+    });
+    expect(command(s, { typ: 'stahnout', unitId: 'stihacka-1' }).ok).toBe(false);
+    const m = doplneniZalohy(s);
+    expect(m).toHaveLength(1);
+    expect(command(s, { typ: 'rozmistit', ...m[0]! }).ok).toBe(true);
+    expect(doplneniZalohy(s)).toHaveLength(0);
   });
 });

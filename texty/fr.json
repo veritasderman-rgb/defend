@@ -60,25 +60,30 @@
   "rozmisteni": {
     "nadpis": "Déploiement",
     "rozpocet": "Budget",
-    "koupit": "Réapprovisionner",
+    "koupit": "Achète des munitions",
     "zachytne": "Drones intercepteurs ({cena} par interception)",
     "protidronove": "Missiles anti-drones ({cena} par interception)",
     "nelzeKoupit": "Les missiles Patriot et de moyenne portée ne s'achètent pas. Ils n'arrivent que sous forme d'aide.",
     "malo": "Le budget ne suffit pas.",
     "start": "Commencer la nuit",
-    "jednotky": "Unités",
+    "jednotky": "Qui va où",
     "naSklade": "En stock : {n}",
-    "napoveda": "Fais glisser une unité sur un tronçon, ou sélectionne-la puis touche un tronçon. Le nombre indique couloir et tronçon. Le Patriot protège toute la ville.",
-    "patriotMesto": "Le Patriot protège désormais {mesto}.",
-    "usek": "Tronçon {n}",
-    "vyberJednotku": "Sélectionne d'abord une unité.",
+    "napoveda": "Choisis une unité et envoie-la vers une ville avec +. Le commandant sur place choisit l’endroit exact.",
     "zasobyPomoc": "Moyenne portée : {stredni}, Patriot : {patriot}. Ces missiles n'arrivent que sous forme d'aide.",
-    "dosah": "Portée",
     "sance": "Chances de toucher",
-    "vyber": "Choisis une unité pour voir ce qu’elle sait faire.",
     "bezMunice": "Les équipes de drones intercepteurs n’ont pas de munitions. Sans elles, elles ne tirent pas.",
     "pripravit": "Préparer pour moi",
-    "pripraveno": "Les unités sont placées selon le briefing et les munitions sont achetées."
+    "pripraveno": "Les unités sont placées selon le briefing et les munitions sont achetées.",
+    "sila3": "Attaque principale",
+    "sila2": "Attaque moyenne",
+    "sila1": "Attaque légère",
+    "bezObrany": "Personne ne la défend",
+    "pridat": "Ajouter : {jednotka}, {mesto}",
+    "ubrat": "Retirer : {jednotka}, {mesto}",
+    "coUmi": "Ce qu’elle sait faire",
+    "vZaloze": "En réserve : {n}. Envoie-les vers une ville.",
+    "vsePryc": "Toutes sont en place. Avec +, tu en déplaces une d’ailleurs.",
+    "presun": "Transfert : {odkud} → {kam}"
   },
   "noc": {
     "pauza": "Pause",
@@ -92,9 +97,8 @@
     "stihackyZbyva_other": "{n} décollages restants",
     "pauzaBezi": "Pause, encore {s} s",
     "hodiny": "Heure de la nuit",
-    "napoveda": "Fais glisser pour déplacer la carte, utilise deux doigts pour zoomer et tourner. Tu peux aussi commander les unités dans ce tableau.",
-    "vyberSkupinu": "Touche d'abord un groupe mobile.",
-    "presunZahajen": "Déplacement lancé. Il dure cinq secondes.",
+    "napoveda": "Touche une ville et le projecteur trouve les drones les plus proches. Les points rouges montrent leur distance.",
+    "presunZahajen": "Véhicule en route : {mesto}. Il arrive dans cinq secondes.",
     "zasah": "Neutralisé.",
     "minulo": "Raté. La cible continue.",
     "presto": "Tirer quand même",
@@ -112,7 +116,15 @@
     "jinaSkupina": "Autre groupe",
     "celaMapa": "Toute la carte",
     "nasviceno": "Le projecteur tient la cible.",
-    "nasvicenoDaleko": "Cible éclairée. Les mitrailleuses sont encore trop loin."
+    "nasvicenoDaleko": "Cible éclairée. Les mitrailleuses sont encore trop loin.",
+    "presunAuto": "Déplacer un véhicule",
+    "posliAuto": "Envoyer un véhicule : {mesto}",
+    "zadneAuto": "{mesto} : aucun véhicule libre ici.",
+    "vysliStihacky": "Envoyer les chasseurs",
+    "stihackyVysledek": "Les chasseurs ont détruit {zasahu} cibles sur {poslano}.",
+    "stihackyBezCile": "Les chasseurs attendent. Pas encore de cible.",
+    "mestoCile": "Cibles en approche : {n}",
+    "mestoKlid": "Rien ne vient par ici"
   },
   "rano": {
     "nadpis": "Matin après la nuit {noc}",
@@ -234,10 +246,11 @@
   },
   "tutorial": {
     "nadpis": "Ta première nuit",
-    "bod1": "Les drones suivent les trajets bleus, des points rouges vers les villes.",
-    "bod2": "Touche les drones. Le projecteur les montre aux mitrailleuses, qui touchent alors plus souvent.",
-    "bod3": "Un missile balistique met {s} secondes. Quand l'alarme rapide retentit, tire Patriot.",
-    "bod4": "Tu veux tirer toi-même ? Le bouton À la mitrailleuse te place derrière l'arme.",
+    "bod1": "Les drones suivent les routes bleues, des points rouges vers les villes.",
+    "bod2": "Touche les drones ou le nom d’une ville. Le projecteur les montre aux mitrailleurs.",
+    "bod3": "Un missile balistique met {s} secondes. Quand l’alarme rapide sonne, tire avec le Patriot.",
+    "bod4": "Débordé ? Le bouton Chasseurs envoie les avions sur les pires cibles.",
+    "bod5": "Tu veux tirer toi-même ? Le bouton de la mitrailleuse te place derrière l’arme.",
     "hotovo": "C'est parti"
   },
   "predlohy": {
@@ -283,12 +296,13 @@
     "svetlomet-nedosahne": "Cette cible est trop rapide pour les mitrailleuses."
   },
   "role": {
-    "mobilni": "Des mitrailleuses sur des véhicules. Munitions illimitées, mais moins précises. Tu peux les déplacer la nuit.",
+    "mobilni": "Mitrailleuses sur véhicules. Jamais à court de munitions, mais dépassées par les drones à réaction. La nuit, tu peux les déplacer.",
     "zachytne": "Une défense bon marché contre les drones à hélice. Chaque tir puise dans le stock que tu achètes.",
     "protidronove": "Plus chers, mais efficaces aussi contre les drones à réaction.",
-    "reb": "Ne détruit pas, brouille le signal. Essaie chaque cible une fois et repère les leurres.",
+    "reb": "Ils n’abattent pas les drones, ils les brouillent. Une partie tombe et les leurres sont démasqués.",
     "stredni": "Puissant et rare. Ses missiles ne s’achètent pas, ils se reçoivent.",
-    "patriot": "La seule défense contre les missiles balistiques. Ne tire que sur ton ordre."
+    "patriot": "La seule défense contre les missiles balistiques. Ne tire que sur ton ordre.",
+    "stihacka": "Tu ne les places nulle part. Ils décollent seulement sur ton ordre : la nuit, appuie sur Chasseurs. Sorties par nuit : {vzletu}, cibles par sortie : {cilu} au plus."
   },
   "hrozbyPopis": {
     "vrtulovy": "Lent et bon marché, c'est le plus fréquent. Une mitrailleuse ou un drone intercepteur suffit.",
@@ -307,17 +321,27 @@
     "bezPatriotu": "{mesto} : un missile balistique arrive et il n'y a pas de Patriot ici.",
     "nasvit": "{mesto} : touche les drones pour les éclairer.",
     "strili": "Le projecteur tient la cible. Les mitrailleuses tirent.",
-    "stihacka": "{mesto} : touche le missile et envoie un chasseur.",
-    "stihackaPosli": "Envoie le chasseur !",
-    "presun": "{mesto} n'a pas de mitrailleuses. Touche le véhicule sous la flèche.",
-    "kamPresun": "Touche un cercle jaune pour y envoyer le véhicule.",
+    "stihacka": "{mesto} : missile de croisière. Envoie les chasseurs !",
+    "presun": "{mesto} n’a pas de mitrailleuse. Envoie un véhicule !",
+    "kamPresun": "Où va le véhicule ? Touche une ville.",
     "cekej": "Les drones arrivent. Ils seront bientôt à portée.",
     "klid": "Calme pour le moment. Les drones viendront des points rouges.",
     "strelecMir": "Vise les drones. Fais glisser le doigt ou la souris.",
     "strelecPal": "Cible dans le viseur. Maintiens pour tirer !",
     "strelecPrazdno": "Rien ne vole ici. Passe à un autre groupe.",
     "nakup": "Achète des drones intercepteurs. Sans eux, les équipes ne tirent pas.",
-    "umisti": "Touche un cercle jaune pour y placer l'unité.",
-    "zacni": "La défense est en place. Tu peux commencer la nuit."
+    "zacni": "La défense est en place. Tu peux commencer la nuit.",
+    "stihackyPomoc": "Ils sont trop nombreux. Envoie les chasseurs !",
+    "odkudPresun": "De quelle ville part le véhicule ? Touche-la.",
+    "zaloha": "Des unités attendent en réserve. Envoie-les vers les villes."
+  },
+  "kratce": {
+    "mobilni": "Mitrailleuses",
+    "zachytne": "Drones intercepteurs",
+    "protidronove": "Missiles anti-drones",
+    "stredni": "Moyenne portée",
+    "reb": "Brouilleurs",
+    "patriot": "Patriot",
+    "stihacka": "Chasseurs"
   }
 }

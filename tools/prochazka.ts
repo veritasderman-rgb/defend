@@ -82,8 +82,11 @@ async function prvniNoc(page: Page): Promise<void> {
   await snimek(page, '03-karta-hrozby');
   await page.click('.obsah > .tl-lepkavy');
   await page.waitForTimeout(2000);
-  await page.click('.tl-pripravit');
+  await page.locator('.krok-plus').first().click();
+  await page.locator('.zalozky').evaluate((e) => e.scrollIntoView());
+  await page.waitForTimeout(1500);
   await snimek(page, '04-rozmisteni');
+  await page.click('.tl-pripravit');
   await page.click('.tl-lepkavy');
   await page.waitForTimeout(2500);
   await snimek(page, '05-navod');
@@ -91,6 +94,12 @@ async function prvniNoc(page: Page): Promise<void> {
   let klepnuti = 0;
   for (const konec = Date.now() + 240000; Date.now() < konec; await page.waitForTimeout(600)) {
     if (!(await page.locator('.faze-noc').count())) break;
+    // pokyn s vlastním tlačítkem: poslat auto nebo stíhačky
+    const tl = page.locator('.tl-posli-auto:not(.skryto), .tl-stihacky.pulzuje').first();
+    if (await tl.count()) {
+      await tl.click({ timeout: 1500 }).catch(() => undefined);
+      continue;
+    }
     const ukazuje = (await page.locator('.ukol[data-uroven="klid"]').count()) === 0;
     if (ukazuje && klepnuti === 0) await snimek(page, '06-pokyn');
     if (ukazuje && (await klepniNaCil(page))) klepnuti++;

@@ -23,7 +23,7 @@ import type {
 } from '../../sim';
 import { el } from '../dom';
 import type { CilUkazatele } from '../ukol';
-import { BARVY_HROZEB, BARVY_JEDNOTEK } from '../ikony';
+import { BARVY_HROZEB, BARVY_JEDNOTEK, ikonaHrozby } from '../ikony';
 import { Castice3D } from '../svet/castice';
 import { Cary, Kruhy, Zare } from '../svet/kresby';
 import { Kusy } from '../svet/kusy';
@@ -221,7 +221,7 @@ export class MapaView {
 
     // popisky měst jsou obyčejný text nad plátnem: ostré v každém jazyce
     this.stitky = el('div', { cls: 'stitky' });
-    MESTA.forEach((_, i) => {
+    MESTA.forEach(() => {
       const nazev = el('span', { cls: 'stitek-nazev' });
       const dum = el('i', { cls: 'stitek-dum' });
       const blesk = el('i', { cls: 'stitek-blesk' });
@@ -233,7 +233,8 @@ export class MapaView {
       );
       this.stitkyMest.push({ koren, nazev, dum, blesk });
       this.stitky.appendChild(koren);
-      const c = el('span', { cls: 'stitek-cislo', text: String(i + 1) });
+      const c = el('span', { cls: 'stitek-cislo', attrs: { 'aria-hidden': 'true' } });
+      c.appendChild(ikonaHrozby('vrtulovy', 14));
       this.cisla.push(c);
       this.stitky.appendChild(c);
     });
@@ -496,6 +497,11 @@ export class MapaView {
       }
     }
     return nej;
+  }
+
+  /** Město přímo pod prstem. */
+  mestoPod(cx: number, cy: number): number | null {
+    return this.hitMesto(...this.mistni(cx, cy));
   }
 
   /** Jednotka přímo pod prstem. */

@@ -1,6 +1,27 @@
-// Zvuky hry. Všechno se počítá v prohlížeči přes Web Audio, žádné nahrávky se nestahují.
+// Zvuky hry. Krátké zvuky se počítají v prohlížeči přes Web Audio, sirény, start stíhaček,
+// hudba a hlášky jsou nahrávky z vlastní domény. Než se nahrávka stáhne, zastoupí ji výpočet.
 // Zvuk vždy něco říká: siréna = začíná noc, rychlý poplach = balistická střela, bzučení = drony jsou blízko.
 // Oběti žádný zvuk nemají.
+
+import { jazykAktualni } from '../../i18n';
+import { hotova, nactiNahravku, nactiVse } from './nahravky';
+
+export type Hudba = 'priprava' | 'poplach';
+
+/** Smyčka v souboru začíná o kousek později, aby navázala bez cvaknutí. Délky jsou celé takty. */
+const SMYCKA: Record<Hudba, { od: number; delka: number; sila: number }> = {
+  priprava: { od: 0.5, delka: 33.589070294784584, sila: 0.5 },
+  poplach: { od: 0.5, delka: 48.009727891156466, sila: 0.55 },
+};
+
+/** Zvuky, které umí nahradit nahrávka, a její hlasitost. */
+const NAHRAVKY: Partial<Record<Zvuk, { nazev: string; sila: number; ozvena: number }>> = {
+  sirena: { nazev: 'z-sirena', sila: 0.55, ozvena: 0 },
+  poplach: { nazev: 'z-klakson', sila: 0.5, ozvena: 0 },
+  stihacka: { nazev: 'z-stihacka', sila: 0.8, ozvena: 0 },
+  patriot: { nazev: 'z-patriot', sila: 1, ozvena: 0.2 },
+  dopad: { nazev: 'z-dopad', sila: 1, ozvena: 0.2 },
+};
 
 export type Zvuk =
   | 'klik'
@@ -46,10 +67,14 @@ class Zvukar {
   private dozvuk!: ConvolverNode;
   private sum!: AudioBuffer;
   private bzuk: { g: GainNode; p: StereoPannerNode; osc: OscillatorNode[] } | null = null;
-  private tep: { g: GainNode; dalsi: number } | null = null;
   private vitr: GainNode | null = null;
   private posledni = new Map<Zvuk, number>();
   private poplachDo = 0;
+  private hudebni: GainNode | null = null;
+  private filtr: BiquadFilterNode | null = null;
+  private tlumeni: GainNode | null = null;
+  private hraje: { co: Hudba; zdroj: AudioBufferSourceNode; g: GainNode } | null = null;
+  private chci: Hudba | null = null;
   zapnuto = nactiVolbu();
 
   /** Prohlížeč pustí zvuk až po prvním dotyku, volá se proto z každého klepnutí. */
@@ -95,6 +120,122 @@ class Zvukar {
     const mokro = c.createGain();
     mokro.gain.value = 0.32;
     this.dozvuk.connect(mokro).connect(this.vystup);
+    // hudba má vlastní cestu: filtr podle napětí a ztlumení, když mluví velitel
+    this.filtr = c.createBiquadFilter();
+    this.filtr.type = 'lowpass';
+    this.filtr.frequency.value = 18000;
+    this.tlumeni = c.createGain();
+    this.hudebni = c.createGain();
+    this.filtr.connect(this.tlumeni).connect(this.hudebni).connect(this.vystup);
+    this.spustHudbu();
+    void nactiVse(c, `${jazykAktualni()}/`).then(() => nactiVse(c, 'z-'));
+  }
+
+  // ---------- hudba a hlášky ----------
+
+  /** Hudba podle toho, co se děje: příprava, poplach, nebo ticho. */
+  hudba(co: Hudba | null): void {
+    this.chci = co;
+    this.spustHudbu();
+  }
+
+  private spustHudbu(): void {
+    const c = this.ctx;
+    if (!c || !this.filtr) return;
+    if (this.hraje && this.hraje.co !== this.chci) {
+      const { zdroj, g } = this.hraje;
+      g.gain.setTargetAtTime(0, c.currentTime, 0.35);
+      zdroj.stop(c.currentTime + 2);
+      this.hraje = null;
+    }
+    const co = this.chci;
+    if (!co || this.hraje) return;
+    this.hudbaNapeti(1);
+    void nactiNahravku(c, `hudba-${co}`).then((b) => {
+      if (!b || this.chci !== co || this.hraje || !this.filtr) return;
+      const { od, delka, sila } = SMYCKA[co];
+      const zdroj = c.createBufferSource();
+      const g = c.createGain();
+      zdroj.buffer = b;
+      zdroj.loop = true;
+      zdroj.loopStart = od;
+      zdroj.loopEnd = Math.min(b.duration, od + delka);
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(sila, c.currentTime + 0.9);
+      zdroj.connect(g).connect(this.filtr);
+      zdroj.start(0, od);
+      this.hraje = { co, zdroj, g };
+    });
+  }
+
+  /** 0 = v dálce a tlumeně, 1 = naplno. V noci roste s počtem a blízkostí cílů. */
+  hudbaNapeti(n: number): void {
+    const c = this.ctx;
+    if (!c || !this.filtr || !this.hudebni) return;
+    this.filtr.frequency.setTargetAtTime(500 * 36 ** Math.min(1, n), c.currentTime, 0.8);
+    this.hudebni.gain.setTargetAtTime(0.45 + 0.55 * Math.min(1, n), c.currentTime, 0.8);
+  }
+
+  /** Po změně jazyka stáhne hlášky v nové řeči. */
+  zmenaJazyka(): void {
+    if (this.ctx) void nactiVse(this.ctx, `${jazykAktualni()}/`);
+  }
+
+  /** Počká, až jsou hlášky stažené a zvuk povolený. */
+  async pripravHlasky(nazvy: string[]): Promise<boolean> {
+    const c = this.ctx;
+    if (!this.zapnuto || !c) return false;
+    await Promise.all([c.resume(), ...nazvy.map((n) => nactiNahravku(c, n))]);
+    return nazvy.some((n) => hotova(n) !== null);
+  }
+
+  /** Přehraje hlášky za sebou a ztlumí pod nimi hudbu. Vrátí délku v sekundách a zastavení. */
+  mluv(nazvy: string[]): { delka: number; stop: () => void } | null {
+    const c = this.ctx;
+    if (!this.zapnuto || !c || c.state !== 'running') return null;
+    if (nazvy.some((n) => !hotova(n))) return null;
+    const g = c.createGain();
+    g.gain.value = 1.25;
+    g.connect(this.vystup);
+    let kdy = c.currentTime + 0.02;
+    const zdroje: AudioBufferSourceNode[] = [];
+    for (const n of nazvy) {
+      const b = hotova(n);
+      if (!b) continue;
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.connect(g);
+      s.start(kdy);
+      kdy += b.duration + 0.02;
+      zdroje.push(s);
+    }
+    if (zdroje.length === 0) return null;
+    this.tlumeni?.gain.cancelScheduledValues(c.currentTime);
+    this.tlumeni?.gain.setTargetAtTime(0.32, c.currentTime, 0.05);
+    this.tlumeni?.gain.setTargetAtTime(1, kdy, 0.35);
+    return {
+      delka: kdy - c.currentTime,
+      stop: () => {
+        g.gain.setTargetAtTime(0, c.currentTime, 0.02);
+        for (const s of zdroje) s.stop(c.currentTime + 0.1);
+      },
+    };
+  }
+
+  private nahravka(z: Zvuk, pan: number, sila: number): boolean {
+    const n = NAHRAVKY[z];
+    const c = this.ctx;
+    const b = n && hotova(n.nazev);
+    if (!n || !c || !b) return false;
+    if (z === 'poplach') {
+      if (c.currentTime < this.poplachDo) return true;
+      this.poplachDo = c.currentTime + b.duration + 0.4;
+    }
+    const s = c.createBufferSource();
+    s.buffer = b;
+    s.connect(this.kam(pan, n.sila * sila, n.ozvena));
+    s.start();
+    return true;
   }
 
   nastav(ano: boolean): void {
@@ -111,16 +252,22 @@ class Zvukar {
     }
   }
 
+  /** Skrytá stránka nesmí hrát dál. */
+  naPozadi(ano: boolean): void {
+    if (ano) {
+      this.ticho();
+      void this.ctx?.suspend();
+    } else if (this.zapnuto) void this.ctx?.resume();
+  }
+
   /** Zastaví trvalé zvuky (konec noci, skrytá stránka). */
   ticho(): void {
     const c = this.ctx;
     if (!c) return;
     for (const o of this.bzuk?.osc ?? []) o.stop();
     this.bzuk?.g.disconnect();
-    this.tep?.g.disconnect();
     this.vitr?.disconnect();
     this.bzuk = null;
-    this.tep = null;
     this.vitr = null;
     this.poplachDo = 0;
   }
@@ -209,6 +356,7 @@ class Zvukar {
     const mezera = z === 'kulomet' || z === 'zasah' ? 0.09 : 0.04;
     if (c.currentTime - (this.posledni.get(z) ?? -1) < mezera) return;
     this.posledni.set(z, c.currentTime);
+    if (this.nahravka(z, pan, sila)) return;
     switch (z) {
       case 'klik': {
         const g = this.kam(0, 0.22, 0);
@@ -441,26 +589,12 @@ class Zvukar {
     this.bzuk.osc.forEach((o, i) =>
       o.frequency.setTargetAtTime(zaklad * ([1, 1.035, 2][i] as number), t, 0.3),
     );
-    // hluboký tep: čím víc cílů, tím rychlejší
-    if (!this.tep) {
-      const g = c.createGain();
-      g.gain.value = 0.5;
-      g.connect(this.vystup);
-      this.tep = { g, dalsi: t + 0.2 };
-    }
-    while (this.tep.dalsi < t + 0.12) {
-      const za = Math.max(0, this.tep.dalsi - t);
-      const sila = 0.12 + 0.34 * napeti;
-      this.ton(this.tep.g, 'sine', 62, 40, za, 0.2, sila, 0.01);
-      this.ton(this.tep.g, 'sine', 55, 36, za + 0.21, 0.2, sila * 0.6, 0.01);
-      this.tep.dalsi += 1.35 - 0.75 * napeti;
-    }
-    if (this.tep.dalsi < t - 1) this.tep.dalsi = t;
+    this.hudbaNapeti(0.25 + 0.45 * napeti + 0.4 * blizkost);
   }
 }
 
 export const zvuk = new Zvukar();
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) zvuk.ticho();
+  zvuk.naPozadi(document.hidden);
 });

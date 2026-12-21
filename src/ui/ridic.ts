@@ -16,7 +16,7 @@ import { rozmisteniObrazovka } from './obrazovky/rozmisteni';
 import { stranka, type DruhStranky } from './obrazovky/stranky';
 import { uvodObrazovka } from './obrazovky/uvod';
 import { nacti, smaz, uloz } from './uloziste';
-import { mlc } from './zvuk/hlas';
+import { mlc, povel } from './zvuk/hlas';
 import { zvuk } from './zvuk/zvuk';
 
 export type Uklid = (() => void) | void;
@@ -163,6 +163,7 @@ export class Ridic {
 
   async zmenJazyk(j: Jazyk): Promise<void> {
     await nastavJazyk(j, true);
+    zvuk.zmenaJazyka();
     this.popiskyMapy();
     this.zobraz();
   }
@@ -204,6 +205,9 @@ export class Ridic {
     if (this.uvod) faze = 'uvod';
     else faze = this.stav.phase;
     this.okno.classList.add(`faze-${faze}`);
+    // příprava má pochod, noc si poplach pustí sama, ráno je ticho
+    zvuk.hudba(faze === 'rano' || faze === 'konec' ? null : 'priprava');
+    if (faze === 'rano') povel('konec', 1, { odstup: 0 });
     switch (faze) {
       case 'uvod':
         this.uklid = uvodObrazovka(this);
