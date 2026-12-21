@@ -21,6 +21,7 @@ import {
 import { jednaZ, povel } from '../zvuk/hlas';
 import { zvuk, type Zvuk } from '../zvuk/zvuk';
 import { PruhUkolu, nazevHrozby, nazevMesta, tlZvuk } from './spolecne';
+import { Ohrozeni, obrazovkaPoplachu } from './hrozba';
 import { MestaNoci } from './mesta';
 
 const DRONY: DruhHrozby[] = ['vrtulovy', 'proudovy', 'navnada'];
@@ -146,8 +147,9 @@ export function nocObrazovka(r: Ridic): Uklid {
       jinaTl,
     ),
   );
-  r.nadMapou.append(pruh.koren, pauzaBanner, zprava);
-  r.mapaHost.append(strelecVrstva, akceMapy);
+  const ohrozeni = new Ohrozeni(s, r.mapaHost);
+  r.nadMapou.append(pruh.koren, pauzaBanner, zprava, ohrozeni.depese);
+  r.mapaHost.append(ohrozeni.okraj, strelecVrstva, akceMapy);
   r.dok.append(balistika, panel);
   r.obsah.append(
     el('section', { cls: 'karta karta-ovladani' }, pokynMest, mesta.koren, rucniPresunTl),
@@ -389,6 +391,8 @@ export function nocObrazovka(r: Ridic): Uklid {
   }
 
   let podpisBalistiky = '';
+  /** odpočty do dopadu balistických střel podle id */
+  const odpocty = new Map<number, HTMLElement>();
   function obnovBalistiku(): void {
     const bal = videne.filter((h) => h.druh === 'balisticka');
     // Kolik střel může baterie právě teď vypustit: 0 znamená, že se nabíjí nebo nemá munici.
@@ -397,15 +401,28 @@ export function nocObrazovka(r: Ridic): Uklid {
     const podpis = bal
       .map((h) => `${h.id}:${patriotPro(h)?.id ?? '-'}:${muze(patriotPro(h))}`)
       .join(',');
-    if (podpis === podpisBalistiky) return;
+    if (podpis !== podpisBalistiky) sestavBalistiku(bal, muze);
     podpisBalistiky = podpis;
+    for (const h of bal) {
+      const e = odpocty.get(h.id);
+      const cas = b.hrozby.balisticka.casPruletu * (1 - h.poloha / b.mapa.pocetUseku);
+      const text = t('noc.dopadZa', { s: Math.max(0, Math.ceil(cas)) });
+      if (e && e.textContent !== text) e.textContent = text;
+    }
+  }
+
+  function sestavBalistiku(bal: VisibleThreat[], muze: (u: Unit | null) => number): void {
     vyprazdni(balistika);
     balistika.classList.toggle('skryto', bal.length === 0);
+    odpocty.clear();
     for (const h of bal) {
+      const odpocet = el('span', { cls: 'odpocet' });
+      odpocty.set(h.id, odpocet);
       const radek = el(
         'div',
         { cls: 'baner-radek' },
-        el('strong', { text: `${t('noc.balisticka')} ${nazevMesta(h.koridor)}` }),
+        el('strong', { text: `${nazevMesta(h.koridor)}: ${t('noc.balisticka')}` }),
+        odpocet,
       );
       const baterie = patriotPro(h);
       if (baterie) {
@@ -437,6 +454,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     zvuk.hraj('sirena');
     zvuk.hudba('poplach');
     povel('poplach', 2, { odstup: 0 });
+    r.nadMapou.parentElement?.appendChild(obrazovkaPoplachu(s.night));
   }
   const uvodEl = el('div', {
     cls: ['tutorial', uvodNoci ? '' : 'skryto'],
@@ -712,6 +730,7 @@ export function nocObrazovka(r: Ridic): Uklid {
     const nove = udalosti;
     udalosti = [];
     ozvuc(nove);
+    ohrozeni.aktualizuj(videne, nove, cas);
     const u = strelec ? s.units.find((x) => x.id === strelec) : null;
     let ukol = ukolNoci(s, videne, { vybranaJednotka: vybranaJ });
     if (presunKrok === 'odkud' && ukol.uroven !== 'poplach')
@@ -821,6 +840,8 @@ export function nocObrazovka(r: Ridic): Uklid {
     cancelAnimationFrame(raf);
     document.removeEventListener('keydown', klavesa);
     strelecVrstva.remove();
+    ohrozeni.uklid();
+    r.mapaHost.querySelector('.poplach')?.remove();
     akceMapy.remove();
     if (mapa) {
       mapa.naEfekt = null;

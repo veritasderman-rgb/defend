@@ -164,7 +164,8 @@ V každém brífinku může hráč jednou požádat zahraniční dárce o pomoc.
 
 - **Jeden balíček na žádost,** hráč si vybírá. Za hru dorazí nejvýš 4 balíčky (žádosti z 1. až 4. noci).
 - **Zpoždění je záměr.** Žádost z 5. brífinku už nestihne dorazit a hra to řekne: pomoc přišla pozdě.
-- **Karta sbírky** říká jednou větou, že takhle pomoc přichází doopravdy, a má tlačítko „Přispět“ (nové okno) a „Zpět do hry“. Dokud je sbírka v konfiguraci vypnutá, je „Přispět“ neaktivní a hra jméno partnera nezobrazuje.
+- **Karta sbírky** říká jednou větou, že takhle pomoc přichází doopravdy, a má tlačítko „Přispět“ (nové okno) a „Zpět do hry“. Pod tlačítkem je napsané, na jaký web vede a že hra peníze nevybírá. Hra předem označí balíček, který se na příští noc hodí nejvíc.
+- **Co pomoc zastavila.** Darovaná munice se střílí jako první a hra počítá, kolik cílů zastavila. Ráno to ukáže spolu s počtem cílů, které prošly kolem jednotek bez munice. V závěru je součet za celou hru.
 - **Herní odměna nezávisí na skutečném daru.** Hra dar neumí ověřit a nesmí vypadat jako placená výhoda. Balíček dostane každý, kdo požádá.
 
 Ve skutečnosti se obrana a dálkové údery neplatí z jedné kasy. Společný rozpočet je herní zjednodušení a závěrečná obrazovka to řekne.
@@ -214,7 +215,7 @@ Model je seřízený na dvě skutečné noci za předpokladu, že polovina zása
 
 ## Odveta a obrazovka sbírky
 
-Sbírka je ve hře dvakrát: během hry jako žádost o zahraniční pomoc v každém brífinku a na konci jako jediné hlavní tlačítko.
+Velké tlačítko sbírky je ve hře dvakrát: po žádosti o zahraniční pomoc v brífinku a na konci. Drobný odkaz je v ranním hlášení a v patičce.
 
 **Závěrečná odveta (30 s, jen konec „Odveta“).** Hráč pošle zbylý rozpočet na jeden ze tří cílů z tabulky úderů do týlu. Zásah se ukáže krátkou animací a jednou větou o tom, co úder znamená pro ruské zásobování.
 
@@ -223,13 +224,16 @@ Sbírka je ve hře dvakrát: během hry jako žádost o zahraniční pomoc v ka�
 - Úspěšnost hráče vedle skutečných 81 % z noci na 19. 12. 2026 (126 ze 155 dronů).
 - Kolik jeho obrana stála v dolarech a kolik stály útoky Rusko (pro 19. 12. odhadem 18 až 20 mil. $).
 - Co ta cena znamená v kusech: záchytný dron za 3 000 $, střela Patriot za 4 mil. $.
-- Kolik balíčků zahraniční pomoci hráč dostal a co by se stalo bez nich.
+- Kolik balíčků zahraniční pomoci hráč dostal a kolik cílů munice z nich zastavila.
+- Kolik lidí po 30 $ zaplatí jeden záchytný dron (`pomoc.prikladDaruUSD`).
 
 Tlačítko „Přispět“ vede na stránku sbírky v novém okně. Hra sama peníze nevybírá. Sbírka je pro každý jazyk zvlášť. Pod ním jsou dvě menší volby: sdílet výsledek a hrát znovu.
 
 **Měření:** odkaz z karty pomoci a odkaz ze závěru mají různé značení, aby bylo vidět, který z nich lidi na sbírku přivádí.
 
-**Partner sbírky.** Souhlas partnera se získává až nad hotovou hrou, aby věděl, s čím souhlasí. Do té doby je sbírka v konfiguraci vypnutá, hra jméno partnera nezobrazuje a tlačítko „Přispět“ je neaktivní. Pro češtinu se počítá s Dárkem pro Putina, pro ostatní jazyky je návrh mezinárodní sbírka UNITED24 (kampaň Sky Defense). Obojí čeká na souhlas. Cílová adresa a značení odkazů: \[Chybějící údaj - pozor\].
+**Partner sbírky** je Dárek pro Putina (Nadační fond pro Ukrajinu, IČO 17964687). Souhlas potvrdil Josef Pavlovic 22. 12. 2026. Čeština vede na `www.darekproputina.cz`, němčina na `weaponstoukraine.com/de`, ostatní jazyky na `weaponstoukraine.com/en`, protože web sbírky ukrajinskou, francouzskou ani italskou verzi nemá. Odkazy nesou značení `utm_source=defend-ukraine` a místo ve hře v `utm_campaign`.
+
+**Pocit ohrožení.** Noc začíná vyhlášením poplachu přes celou mapu s jednou větou o lidech v krytu. Po dopadu se obraz otřese a přijde krátká zpráva z města. Okraj obrazu rudne, jak se cíle blíží, u balistické střely běží odpočet do dopadu. Zprávy jsou napsané pro hru a hra to na stránce „Kde hra zjednodušuje“ říká. Skutečný výsledek předlohové noci je v ranním hlášení. Kdo má v systému omezené animace, otřesy ani pulzování neuvidí.
 
 ## Ovládání, UI a technika
 

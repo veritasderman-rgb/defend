@@ -12,10 +12,12 @@ export interface PolozkaSbirky {
 export interface KonfiguraceSbirky {
   znaceniBrifink: string;
   znaceniZaver: string;
+  znaceniRano?: string;
+  znaceniPaticka?: string;
   jazyky: Record<string, PolozkaSbirky | undefined>;
 }
 
-export type MistoSbirky = 'brifink' | 'zaver';
+export type MistoSbirky = 'brifink' | 'rano' | 'zaver' | 'paticka';
 
 export interface StavSbirky {
   aktivni: boolean;
@@ -23,9 +25,11 @@ export interface StavSbirky {
   nazev: string;
   /** hotový odkaz včetně značení, jen když je sbírka zapnutá */
   odkaz: string;
+  /** holý host, aby hráč předem viděl, kam ho tlačítko pošle */
+  host: string;
 }
 
-const VYPNUTO: StavSbirky = { aktivni: false, nazev: '', odkaz: '' };
+const VYPNUTO: StavSbirky = { aktivni: false, nazev: '', odkaz: '', host: '' };
 
 /**
  * Povolené hosty sbírky (přesná shoda, bez zástupných znaků). Seznam platí za běhu,
@@ -33,7 +37,10 @@ const VYPNUTO: StavSbirky = { aktivni: false, nazev: '', odkaz: '' };
  * jeho přesný host malými písmeny, u domény s diakritikou v podobě punycode (například 'www.priklad.org') a ve stejném pull requestu zapni enabled
  * v config/sbirka.json. Prázdný seznam znamená, že žádný odkaz se nezobrazí.
  */
-export const POVOLENE_HOSTY: readonly string[] = Object.freeze([]);
+export const POVOLENE_HOSTY: readonly string[] = Object.freeze([
+  'www.darekproputina.cz',
+  'weaponstoukraine.com',
+]);
 
 /** Ověří adresu sbírky: jen https, povolený host, bez přihlašovacích údajů a bez portu. */
 export function overAdresuSbirky(
@@ -66,9 +73,19 @@ export function sestavOdkaz(
   if (!polozka || polozka.enabled !== true) return VYPNUTO;
   const u = overAdresuSbirky(polozka.url, povolene);
   if (!u) return VYPNUTO;
-  const znaceni = misto === 'brifink' ? cfg.znaceniBrifink : cfg.znaceniZaver;
+  const znaceni = {
+    brifink: cfg.znaceniBrifink,
+    rano: cfg.znaceniRano ?? '',
+    zaver: cfg.znaceniZaver,
+    paticka: cfg.znaceniPaticka ?? '',
+  }[misto];
   for (const [k, v] of new URLSearchParams(znaceni)) u.searchParams.set(k, v);
-  return { aktivni: true, nazev: String(polozka.nazev), odkaz: u.href };
+  return {
+    aktivni: true,
+    nazev: String(polozka.nazev),
+    odkaz: u.href,
+    host: u.hostname.replace(/^www\./, ''),
+  };
 }
 
 export function sbirka(jazyk: Jazyk | string, misto: MistoSbirky): StavSbirky {

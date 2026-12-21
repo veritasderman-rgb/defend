@@ -20,7 +20,9 @@
     "typy": "Erwarte: {typy}.",
     "ucime": "Diese Nacht lehrt: {text}.",
     "technika": "Was heute Nacht kommt",
-    "prulet": "Erreicht die Stadt in {s} s"
+    "prulet": "Erreicht die Stadt in {s} s",
+    "pomocNadpis": "Morgen wird es schlimmer",
+    "pomocProc": "Die eigene Munition reicht nicht für alle Nächte. Hilfe, die du jetzt anforderst, kommt morgen früh an."
   },
   "pomoc": {
     "nadpis": "Hilfe aus dem Ausland",
@@ -31,7 +33,8 @@
     "stredniPopis": "Gegen Marschflugkörper. Realer Wert etwa 3,6 Mio. $.",
     "patriot": "2 Patriot-Raketen",
     "patriotPopis": "Eine Salve gegen eine ballistische Rakete. Realer Wert etwa 8 Mio. $.",
-    "potvrdit": "Anfrage senden"
+    "potvrdit": "Anfrage senden",
+    "hodiSe": "Für morgen am besten"
   },
   "sbirka": {
     "kartaNadpis": "So kommt Hilfe wirklich an",
@@ -39,11 +42,9 @@
     "kartaPoznamka": "Das Hilfspaket im Spiel bekommst du, ob du spendest oder nicht.",
     "prispet": "Für die Verteidigung der Ukraine spenden",
     "zpet": "Zurück zum Spiel",
-    "vypnutoText": "Den Link zur Spendenaktion fügen wir hier ein, sobald das Spiel fertig ist und der Partner der Aktion es gesehen hat.",
     "zaverNadpis": "Das war ein Spiel. Dort ist es jede Nacht so.",
     "zaverText": "In fünf Nächten hast du {uspesnost} % der Ziele neutralisiert. Die ukrainische Verteidigung hat in der Nacht auf den 19. Dezember 2026 81 % neutralisiert: 126 von 155 Drohnen. Der Rest schlug ein.",
     "zaverCena": "Deine Verteidigung hat {cenaObrany} gekostet. Ein russischer Angriff in einer solchen Nacht kostet schätzungsweise 18 bis 20 Millionen Dollar.",
-    "zaverKusy": "Eine Abfangdrohne kostet etwa 3.000 Dollar. Eine Patriot-Rakete etwa 4 Millionen.",
     "sdilet": "Ergebnis teilen",
     "znovu": "Noch einmal spielen",
     "zaverPomoc_one": "Du hast {n} Paket mit Auslandshilfe erhalten.",
@@ -55,7 +56,14 @@
     "cisloCenaRusko": "eine solche Nacht kostete Russland schätzungsweise 18 bis 20 Millionen Dollar",
     "cisloKusy": "Abfangdrohne · Patriot-Rakete",
     "cisloKusyDodatek": "Preis pro Stück",
-    "cisloBalicky": "Pakete mit Auslandshilfe"
+    "cisloBalicky": "Pakete mit Auslandshilfe",
+    "kam": "Öffnet {host}. Das Geld geht direkt an die Spendenaktion, das Spiel nimmt nichts ein.",
+    "odkaz": "Die echte Spendenaktion: {nazev}",
+    "zaverZastavila": "Ziele, die in deinem Spiel mit Munition aus der Auslandshilfe gestoppt wurden: {n}. Ohne sie wären sie weiter auf die Städte geflogen.",
+    "zaverBezPomoci": "Du hast kein einziges Mal um Hilfe gebeten. Die Ukraine kann sich das nicht leisten.",
+    "zaverBezMunice": "Ziele, die an Einheiten ohne Munition vorbeikamen: {n}. Mannschaft und Gerät waren vor Ort, sie hatten nur nichts mehr zu verschießen.",
+    "zaverLide": "Eine Abfangdrohne bezahlen {lidi} Menschen, wenn jeder {castka} gibt. Für den Preis einer Patriot-Rakete gibt es etwa {dronu} davon.",
+    "zaverDarci": "Das ist keine Theorie. Die Kampagne „Shahed-Killer“ sammelte 31 Millionen tschechische Kronen für Drohnen, die Shaheds abschießen. Geholfen haben eine große Spende und über dreitausend weitere."
   },
   "rozmisteni": {
     "nadpis": "Aufstellung",
@@ -90,7 +98,7 @@
     "varovaniPatriot": "Patriot gegen eine Drohne: eine Rakete für 4 Millionen gegen ein Ziel für 50.000. Etwa 85 zu 1.",
     "navnada": "Köder",
     "zakazPalby": "Nicht schießen",
-    "balisticka": "Ballistische Rakete. Vier Sekunden.",
+    "balisticka": "Ballistische Rakete.",
     "pauzZbyva_one": "{n} Pause übrig",
     "pauzZbyva_other": "{n} Pausen übrig",
     "stihackyZbyva_one": "{n} Jägerstart übrig",
@@ -124,7 +132,8 @@
     "stihackyVysledek": "Kampfjets haben {zasahu} von {poslano} Zielen zerstört.",
     "stihackyBezCile": "Die Kampfjets warten. Noch kein Ziel.",
     "mestoCile": "Ziele im Anflug: {n}",
-    "mestoKlid": "Hier fliegt nichts an"
+    "mestoKlid": "Hier fliegt nichts an",
+    "dopadZa": "Einschlag in {s} s"
   },
   "rano": {
     "nadpis": "Morgen nach der {noc}. Nacht",
@@ -153,7 +162,11 @@
     "posledniRano": "Nach der fünften Nacht schwächt ein Schlag niemanden mehr. Das restliche Budget entscheidet über den Ausgang des Spiels.",
     "provest": "Ausführen ({cena})",
     "uderProveden": "Der Schlag wurde ausgeführt.",
-    "vyhodnotit": "Spiel auswerten"
+    "vyhodnotit": "Spiel auswerten",
+    "pomocNadpis": "Was die Auslandshilfe bewirkt hat",
+    "pomocZastavila": "Mit gespendeter Munition gestoppte Ziele: {n}. Ohne sie wären sie weiter auf die Städte geflogen.",
+    "bezMunice": "Ziele, die an Einheiten ohne Munition vorbeikamen: {n}.",
+    "pomocZadna": "Heute Nacht hast du nur Eigenes verschossen. Fordere im nächsten Briefing Hilfe an."
   },
   "konce": {
     "odveta": {
@@ -185,7 +198,8 @@
     "oslabeni": "Eine erfolgreiche Verteidigung schwächt Russland nicht von selbst. Es baut etwa 3.000 Strahldrohnen im Monat. Schwächen können es nur Schläge auf Lager, Flugplätze und Raffinerien.",
     "poradi": "Die Reihenfolge der Nächte dient dem Lernen. Bei den wirklichen Angriffen im Dezember 2026 waren die meisten Strahldrohnen schon seit Monatsbeginn im Einsatz.",
     "obeti": "Die Opferzahlen im Spiel sind ein Modell, das auf zwei wirkliche Nächte abgestimmt ist. Wirkliche Opfer haben Namen.",
-    "cisla": "Woher die Zahlen stammen"
+    "cisla": "Woher die Zahlen stammen",
+    "hlaseni": "Die kurzen Meldungen aus den Städten während der Nacht sind für das Spiel geschrieben. Die Ergebnisse der echten Nächte im Morgenbericht stammen aus vorläufigen Angaben der ukrainischen Luftwaffe und Behörden."
   },
   "jednotky": {
     "mobilni": "Mobile Feuergruppe",
@@ -343,5 +357,30 @@
     "reb": "Störsender",
     "patriot": "Patriot",
     "stihacka": "Kampfjets"
+  },
+  "skutecnost": {
+    "n1": "Das echte Ergebnis dieser Nacht: 76 von 105 Drohnen unschädlich gemacht.",
+    "n3": "Das echte Ergebnis dieser Nacht: 116 von 140 Drohnen unschädlich gemacht, Einschläge an 20 Orten.",
+    "n4": "Das echte Ergebnis dieser Nacht: 126 von 155 Drohnen unschädlich gemacht, Einschläge an 14 Orten. Mindestens vier Menschen starben.",
+    "n5": "Das echte Ergebnis dieser Nacht: 130 von 158 Drohnen und 34 Raketen unschädlich gemacht. Fünf Menschen starben, elf wurden verletzt."
+  },
+  "poplach": {
+    "nadpis": "Luftalarm",
+    "n1": "Eltern wecken ihre Kinder und tragen sie in den Keller. Du bleibst oben.",
+    "n2": "Zweite Nacht im Schutzraum. Die Schulen öffnen morgen, nur zwei Stunden später.",
+    "n3": "Heute kommen schnellere Drohnen. Zwischen Sirene und Einschlag bleibt weniger Zeit.",
+    "n4": "Heute ist auch mit ballistischen Raketen zu rechnen. Wer oben wohnt, schafft es nicht mehr in den Schutzraum.",
+    "n5": "Fünfte Nacht ohne Schlaf. Heute kommt alles auf einmal."
+  },
+  "hlaseni": {
+    "obytna1": "{mesto}: Einschlag in einem Wohnviertel. Die Feuerwehr ist unterwegs.",
+    "obytna2": "{mesto}: Ein Wohnblock brennt. Nachbarn helfen den Menschen durchs Treppenhaus.",
+    "obytna3": "{mesto}: In der ganzen Straße sind die Fenster weg. Draußen friert es.",
+    "energie1": "{mesto}: Umspannwerk getroffen. Ein Teil der Stadt ist ohne Strom.",
+    "energie2": "{mesto}: Das Krankenhaus läuft jetzt mit Generator.",
+    "energie3": "{mesto}: Die Heizung ist ausgefallen. Draußen friert es.",
+    "kryt1": "{mesto}: Im Schutzraum hört man nur den Generator.",
+    "kryt2": "{mesto}: Auf den Handys leuchtet die Karte, alle zählen, wie viele Drohnen noch da sind.",
+    "kryt3": "{mesto}: Ein Kind fragt, ob es vorbei ist. Ist es nicht."
   }
 }

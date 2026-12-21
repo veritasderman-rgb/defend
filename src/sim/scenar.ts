@@ -67,6 +67,8 @@ export function novaStatistika(noc: number, koridoru: number, rozpocet: number):
     mestaBezProudu: 0,
     cileNad50: 0,
     rozpoctNaKonci: rozpocet,
+    kusuPomoci: 0,
+    kusuBezMunice: 0,
   };
 }
 

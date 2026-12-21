@@ -602,7 +602,7 @@ p {
   margin: 0;
 }
 
-.vypnuto {
+.sbirka-kam {
   font-size: 0.85rem;
   color: var(--text-tlumeny);
   margin: 0;
@@ -1634,5 +1634,156 @@ p {
   .zalozky {
     flex-wrap: wrap;
     overflow: visible;
+  }
+}
+
+/* ---------- zahraniční pomoc ---------- */
+
+.pomoc-cislo {
+  padding: 10px 12px;
+  border-left: 3px solid var(--ok);
+  background: var(--panel-2);
+  font-weight: 700;
+}
+
+.skutecnost {
+  padding-left: 10px;
+  border-left: 3px solid var(--akcent);
+}
+
+.balicek .balicek-hodi {
+  color: var(--akcent);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.tl-pomoc {
+  width: 100%;
+}
+
+.odkaz-sbirka {
+  display: inline-flex;
+  align-items: center;
+  color: var(--akcent);
+}
+
+/* ---------- pocit ohrožení ---------- */
+
+.poplach {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(120, 8, 20, 0.9);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  animation: poplach-pryc 0.5s 3.7s forwards;
+}
+
+.poplach strong {
+  font-size: clamp(2rem, 9vw, 3.4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.poplach p {
+  max-width: 30ch;
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@keyframes poplach-pryc {
+  to {
+    opacity: 0;
+  }
+}
+
+.okraj-hrozby {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 70px 14px rgba(214, 22, 40, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.okraj-hrozby.bije {
+  animation: bije 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes bije {
+  from {
+    box-shadow: inset 0 0 40px 6px rgba(214, 22, 40, 0.7);
+  }
+}
+
+.depese {
+  max-width: 36ch;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--nebezpeci);
+  background: rgba(8, 17, 32, 0.9);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.depese[data-druh='kryt'] {
+  border-left-color: var(--text-tlumeny);
+}
+
+.depese:empty {
+  display: none;
+}
+
+.odpocet {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.otres .mapa-platno {
+  animation: otres 0.32s linear;
+}
+
+.otres-silny .mapa-platno {
+  animation: otres 0.32s linear 2;
+}
+
+@keyframes otres {
+  20% {
+    transform: translate(-5px, 3px);
+  }
+  40% {
+    transform: translate(6px, -4px);
+  }
+  60% {
+    transform: translate(-4px, -2px);
+  }
+  80% {
+    transform: translate(3px, 3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otres .mapa-platno,
+  .otres-silny .mapa-platno,
+  .okraj-hrozby.bije,
+  .poplach {
+    animation: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .cislo-hodnota {
+    font-size: 1.15rem;
   }
 }

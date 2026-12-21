@@ -20,7 +20,9 @@
     "typy": "Čekej: {typy}.",
     "ucime": "Tahle noc učí: {text}.",
     "technika": "Co dnes poletí",
-    "prulet": "K městu doletí za {s} s"
+    "prulet": "K městu doletí za {s} s",
+    "pomocNadpis": "Zítra bude hůř",
+    "pomocProc": "Vlastní munice na všechny noci nestačí. Pomoc, o kterou požádáš teď, dorazí zítra ráno."
   },
   "pomoc": {
     "nadpis": "Zahraniční pomoc",
@@ -31,7 +33,8 @@
     "stredniPopis": "Proti střelám s plochou dráhou letu. Skutečná hodnota asi 3,6 mil. $.",
     "patriot": "2 střely Patriot",
     "patriotPopis": "Jedna salva proti balistické střele. Skutečná hodnota asi 8 mil. $.",
-    "potvrdit": "Odeslat žádost"
+    "potvrdit": "Odeslat žádost",
+    "hodiSe": "Na zítřek se hodí nejvíc"
   },
   "sbirka": {
     "kartaNadpis": "Takhle pomoc přichází doopravdy",
@@ -39,11 +42,9 @@
     "kartaPoznamka": "Balíček ve hře dostaneš, ať přispěješ, nebo ne.",
     "prispet": "Přispět na obranu Ukrajiny",
     "zpet": "Zpět do hry",
-    "vypnutoText": "Odkaz na sbírku sem doplníme, až bude hra hotová a partner sbírky ji uvidí.",
     "zaverNadpis": "Tohle byla hra. Tam je to každou noc.",
     "zaverText": "Za pět nocí jsi zneškodnil {uspesnost} % cílů. Ukrajinská obrana v noci na 19. prosince 2026 zneškodnila 81 %: 126 ze 155 dronů. Zbytek dopadl.",
     "zaverCena": "Tvoje obrana stála {cenaObrany}. Ruský útok z jedné takové noci stojí odhadem 18 až 20 milionů dolarů.",
-    "zaverKusy": "Záchytný dron stojí asi 3 000 dolarů. Střela Patriot asi 4 miliony.",
     "sdilet": "Sdílet výsledek",
     "znovu": "Hrát znovu",
     "zaverPomoc_one": "Dostal jsi {n} balíček zahraniční pomoci.",
@@ -56,7 +57,14 @@
     "cisloCenaRusko": "jedna taková noc stála Rusko odhadem 18 až 20 milionů dolarů",
     "cisloKusy": "záchytný dron · střela Patriot",
     "cisloKusyDodatek": "cena jednoho kusu",
-    "cisloBalicky": "balíčků zahraniční pomoci"
+    "cisloBalicky": "balíčků zahraniční pomoci",
+    "kam": "Otevře se {host}. Peníze jdou přímo sbírce, hra nic nevybírá.",
+    "odkaz": "Skutečná sbírka: {nazev}",
+    "zaverZastavila": "Cíle, které ve tvé hře zastavila munice ze zahraniční pomoci: {n}. Bez ní by letěly dál na města.",
+    "zaverBezPomoci": "O pomoc sis neřekl ani jednou. Ukrajina si tohle dovolit nemůže.",
+    "zaverBezMunice": "Cíle, které prošly kolem jednotek bez munice: {n}. Lidé i technika byli na místě, jen neměli čím střílet.",
+    "zaverLide": "Jeden záchytný dron zaplatí {lidi} lidí, když každý pošle {castka}. Za cenu jedné střely Patriot je takových dronů asi {dronu}.",
+    "zaverDarci": "Není to teorie. V kampani Zabijáci Shahedů se na drony, které sestřelují Šáhedy, sešlo 31 milionů korun. Pomohl jeden velký dar a přes tři tisíce dalších."
   },
   "rozmisteni": {
     "nadpis": "Rozmístění",
@@ -91,7 +99,7 @@
     "varovaniPatriot": "Patriot na dron: střela za 4 miliony na cíl za 50 tisíc. Poměr asi 85 : 1.",
     "navnada": "Návnada",
     "zakazPalby": "Nestřílet",
-    "balisticka": "Balistická střela. Čtyři sekundy.",
+    "balisticka": "Balistická střela.",
     "pauzZbyva_one": "Zbývá {n} pauza",
     "pauzZbyva_few": "Zbývají {n} pauzy",
     "pauzZbyva_other": "Zbývá {n} pauz",
@@ -127,7 +135,8 @@
     "stihackyVysledek": "Stíhačky zničily {zasahu} z {poslano} cílů.",
     "stihackyBezCile": "Stíhačky čekají. Zatím nemají cíl.",
     "mestoCile": "Míří sem cílů: {n}",
-    "mestoKlid": "Nic sem neletí"
+    "mestoKlid": "Nic sem neletí",
+    "dopadZa": "Dopad za {s} s"
   },
   "rano": {
     "nadpis": "Ráno po {noc}. noci",
@@ -158,7 +167,11 @@
     "posledniRano": "Po páté noci už úder nemá koho oslabit. Zbylý rozpočet rozhodne o závěru hry.",
     "provest": "Provést ({cena})",
     "uderProveden": "Úder proběhl.",
-    "vyhodnotit": "Vyhodnotit hru"
+    "vyhodnotit": "Vyhodnotit hru",
+    "pomocNadpis": "Co udělala zahraniční pomoc",
+    "pomocZastavila": "Munice z pomoci zastavila tolik cílů: {n}. Bez ní by letěly dál na města.",
+    "bezMunice": "Cíle, které prošly kolem jednotek bez munice: {n}.",
+    "pomocZadna": "Dnes v noci jsi střílel jen z vlastního. Požádej o pomoc v příštím brífinku."
   },
   "konce": {
     "odveta": {
@@ -190,7 +203,8 @@
     "oslabeni": "Úspěšná obrana sama Rusko neoslabuje. Vyrábí kolem 3 000 proudových dronů měsíčně. Útoky oslabují zásahy skladů, letišť a rafinerií.",
     "poradi": "Pořadí nocí je výukové. Skutečné nálety z prosince 2026 měly většinu proudových dronů už od začátku měsíce.",
     "obeti": "Počty obětí ve hře jsou model seřízený na dvě skutečné noci. Skutečné oběti mají jména.",
-    "cisla": "Odkud čísla jsou"
+    "cisla": "Odkud čísla jsou",
+    "hlaseni": "Krátké zprávy z měst během noci jsou napsané pro hru. Výsledky skutečných nocí v ranním hlášení jsou z předběžných údajů ukrajinského letectva a úřadů."
   },
   "jednotky": {
     "mobilni": "Mobilní palebná skupina",
@@ -348,5 +362,30 @@
     "reb": "Rušičky",
     "patriot": "Patriot",
     "stihacka": "Stíhačky"
+  },
+  "skutecnost": {
+    "n1": "Skutečný výsledek té noci: zneškodněno 76 ze 105 dronů.",
+    "n3": "Skutečný výsledek té noci: zneškodněno 116 ze 140 dronů, zásahy na 20 místech.",
+    "n4": "Skutečný výsledek té noci: zneškodněno 126 ze 155 dronů, zásahy na 14 místech. Zemřeli nejméně čtyři lidé.",
+    "n5": "Skutečný výsledek té noci: zneškodněno 130 ze 158 dronů a 34 střel. Zemřelo pět lidí, jedenáct bylo zraněno."
+  },
+  "poplach": {
+    "nadpis": "Letecký poplach",
+    "n1": "Rodiče budí děti a nesou je do sklepa. Ty zůstáváš nahoře.",
+    "n2": "Druhá noc v krytu. Školy ráno otevřou, jen o dvě hodiny později.",
+    "n3": "Dnes letí rychlejší drony. Mezi sirénou a výbuchem zbývá méně času.",
+    "n4": "Dnes čekej i balistické střely. Kdo je v horních patrech, do krytu už nedoběhne.",
+    "n5": "Pátá noc bez spánku. Dnes poletí všechno najednou."
+  },
+  "hlaseni": {
+    "obytna1": "{mesto}: zásah v obytné čtvrti. Hasiči jsou na cestě.",
+    "obytna2": "{mesto}: hoří panelák. Sousedé vynášejí lidi po schodech.",
+    "obytna3": "{mesto}: okna jsou venku v celé ulici. Venku mrzne.",
+    "energie1": "{mesto}: zasažena rozvodna. Část města je bez proudu.",
+    "energie2": "{mesto}: nemocnice přešla na generátor.",
+    "energie3": "{mesto}: přestalo téct teplo do topení. Venku mrzne.",
+    "kryt1": "{mesto}: v krytu není slyšet nic než generátor.",
+    "kryt2": "{mesto}: na telefonech svítí mapa a všichni počítají, kolik dronů zbývá.",
+    "kryt3": "{mesto}: dítě se ptá, jestli už to skončilo. Neskončilo."
   }
 }

@@ -5,7 +5,7 @@ import { vychoziBalance } from '../sim';
 import type { Balance, DruhBalicku, Faze, GameState, Konec, NightStats } from '../sim';
 
 export const KLIC = 'defend-ukraine.hra.v1';
-export const VERZE = 1;
+export const VERZE = 2;
 const FAZE_K_ULOZENI: Faze[] = ['brifink', 'rozmisteni', 'rano', 'odveta', 'konec'];
 const BALICKY: DruhBalicku[] = ['zachytne', 'stredni', 'patriot'];
 const KONCE: Konec[] = ['odveta', 'ubraneno', 'tezke-ztraty'];
@@ -52,6 +52,8 @@ function statistika(x: unknown, koridoru: number): NightStats | null {
     'mestaBezProudu',
     'cileNad50',
     'rozpoctNaKonci',
+    'kusuPomoci',
+    'kusuBezMunice',
   ] as const;
   const out: Record<string, unknown> = {};
   for (const k of klice) {
@@ -146,6 +148,13 @@ export function overStav(raw: unknown, balance: Balance = vychoziBalance): GameS
   const zadano =
     p['requestedThisNight'] === null ? null : jeVSeznamu(p['requestedThisNight'], BALICKY);
   const prichazi = p['arriving'] === null ? null : jeVSeznamu(p['arriving'], BALICKY);
+  const zb = objekt(p['zbyva']);
+  const zbyva = {
+    zachytne: cele(zb?.['zachytne'], 0, 100000),
+    stredni: cele(zb?.['stredni'], 0, 100000),
+    patriot: cele(zb?.['patriot'], 0, 100000),
+  };
+  if (Object.values(zbyva).some((v) => v === null)) return null;
   const doruceno = cele(p['delivered'], 0, balance.pomoc.maxBalicku);
   if (
     (p['requestedThisNight'] !== null && zadano === null) ||
@@ -269,6 +278,7 @@ export function overStav(raw: unknown, balance: Balance = vychoziBalance): GameS
       arriving: prichazi,
       delivered: doruceno,
       late: p['late'] as boolean,
+      zbyva: zbyva as GameState['aid']['zbyva'],
     },
     strikes: { sklad: strikes.sklad, letiste: strikes.letiste, rafinerie: strikes.rafinerie },
     strikesRano: { sklad: strikesRano.sklad, letiste: strikesRano.letiste },

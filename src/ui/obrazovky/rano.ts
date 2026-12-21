@@ -3,6 +3,7 @@ import { ranniBonus } from '../../sim';
 import type { DruhUderu } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import type { Ridic, Uklid } from '../ridic';
+import { odkazSbirky } from './sbirka';
 import { horniLista, nazevMesta, procento } from './spolecne';
 
 const UDERY: { cil: DruhUderu; klic: string }[] = [
@@ -19,6 +20,7 @@ export function ranoObrazovka(r: Ridic): Uklid {
   const posledni = s.night >= b.casovani.pocetNoci;
   const hlavicka = el('div');
   const hlaseni = el('section', { cls: 'karta hlaseni' });
+  const pomoc = el('section', { cls: 'karta karta-pomoc' });
   const udery = el('section', { cls: 'karta' });
   const zprava = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
 
@@ -42,6 +44,9 @@ export function ranoObrazovka(r: Ridic): Uklid {
         text: t('rano.predloha', { predloha: t(`predlohy.n${noc.noc}`) }),
       }),
     );
+    // druhá noc skutečnou předlohu nemá
+    if (noc.noc !== 2)
+      radky.push(el('p', { cls: 'skutecnost', text: t(`skutecnost.n${noc.noc}`) }));
     const zasahy: string[] = [];
     noc.zasahyMesta.forEach((n, k) => {
       if (n > 0) zasahy.push(`${nazevMesta(k)} (${pr.cislo(n)})`);
@@ -65,11 +70,30 @@ export function ranoObrazovka(r: Ridic): Uklid {
       const dalsi = s.budget + b.ekonomika.ranniPrijem + ranniBonus(s);
       radky.push(el('p', { text: t('rano.rozpocet', { rozpocet: pr.dolary(dalsi) }) }));
     }
+    hlaseni.append(...radky);
+  }
+
+  /** Co zastavila darovaná munice, co prošlo, když munice došla, a co dorazilo dnes. */
+  function sestavPomoc(): void {
+    vyprazdni(pomoc);
+    if (!noc) return;
+    pomoc.append(el('h2', { text: t('rano.pomocNadpis') }));
+    if (noc.kusuPomoci > 0)
+      pomoc.append(
+        el('p', { cls: 'pomoc-cislo', text: t('rano.pomocZastavila', { n: noc.kusuPomoci }) }),
+      );
+    if (noc.kusuBezMunice > 0)
+      pomoc.append(
+        el('p', { cls: 'upozorneni', text: t('rano.bezMunice', { n: noc.kusuBezMunice }) }),
+      );
     if (s.aid.arriving)
-      radky.push(
+      pomoc.append(
         el('p', { text: t('rano.pomocDorazila', { balicek: t(`pomoc.${s.aid.arriving}`) }) }),
       );
-    hlaseni.append(...radky);
+    else if (noc.kusuPomoci === 0 && !posledni)
+      pomoc.append(el('p', { text: t('rano.pomocZadna') }));
+    const odkaz = odkazSbirky('rano');
+    if (odkaz) pomoc.append(odkaz);
   }
 
   function mozeUder(cil: DruhUderu): boolean {
@@ -126,12 +150,14 @@ export function ranoObrazovka(r: Ridic): Uklid {
     vyprazdni(hlavicka);
     hlavicka.appendChild(horniLista(t('rano.nadpis', { noc: s.night }), s.budget));
     sestavHlaseni();
+    sestavPomoc();
     sestavUdery();
   }
 
   r.horni.appendChild(hlavicka);
   r.obsah.append(
     hlaseni,
+    pomoc,
     udery,
     tlacitko(
       posledni ? t('rano.vyhodnotit') : t('rano.dal'),

@@ -1,7 +1,7 @@
 // Žádost o zahraniční pomoc: výběr balíčku, potvrzení a karta sbírky.
 
 import { t } from '../../i18n';
-import type { DruhBalicku } from '../../sim';
+import { doporucenaPomoc, type DruhBalicku } from '../../sim';
 import { el, tlacitko } from '../dom';
 import type { Ridic } from '../ridic';
 import { blokSbirky } from './sbirka';
@@ -10,7 +10,8 @@ import { dialog } from './spolecne';
 const BALICKY: DruhBalicku[] = ['zachytne', 'stredni', 'patriot'];
 
 export function otevriPomoc(r: Ridic, naZavreni: () => void): HTMLElement {
-  let vybrany: DruhBalicku | null = null;
+  const hodiSe = doporucenaPomoc(r.stav);
+  let vybrany: DruhBalicku | null = hodiSe;
   const telo = el('div', { cls: 'dialog-telo' });
   let zavrit: () => void = () => undefined;
   const okno = dialog([telo], () => zavrit());
@@ -44,6 +45,7 @@ export function otevriPomoc(r: Ridic, naZavreni: () => void): HTMLElement {
             },
           },
         },
+        hodiSe === b ? el('em', { cls: 'balicek-hodi', text: t('pomoc.hodiSe') }) : null,
         el('strong', { text: t(`pomoc.${b}`) }),
         el('span', { text: t(`pomoc.${b}Popis`) }),
       );

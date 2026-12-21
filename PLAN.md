@@ -188,7 +188,7 @@ Podrobně `docs/BEZPECNOST.md`. Hra je politicky exponovaná a vede k darům, po
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
-| 11.0 | Ukázat hotovou hru Dárku pro Putina a získat souhlas se jménem, adresou a značením odkazů | — | S | Josef | písemný souhlas; do té doby je sbírka v konfiguraci vypnutá |
+| 11.0 | HOTOVO 22. 12. 2026 (souhlas potvrdil Josef). Ukázat hotovou hru Dárku pro Putina a získat souhlas se jménem, adresou a značením odkazů | — | S | Josef | písemný souhlas; do té doby je sbírka v konfiguraci vypnutá |
 | 11.1 | Playtest s 10–15 lidmi mimo projekt | — | L | Josef | data z měření + poznámky |
 | 11.2 | Vyhodnocení proti cílovým pásmům z GDD | Opus | M | agent + Josef | návrh úprav čísel |
 | 11.3 | Úpravy vyvážení a UI podle playtestu | Sonnet | M | agent | druhé kolo playtestu v pásmech |

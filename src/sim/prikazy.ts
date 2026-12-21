@@ -3,7 +3,7 @@
 import { dobaVKrocich, ucinnost } from './boj';
 import { vytvorFronuZrodu, novaStatistika, pripravBrifink, round6 } from './scenar';
 import { nahodne } from './rng';
-import { zneskodni } from './boj';
+import { vydejMunici, zneskodni } from './boj';
 import type {
   Command,
   CommandResult,
@@ -70,9 +70,14 @@ function doruc(state: GameState): void {
   const p = state.balance.pomoc.balicky;
   const co = state.aid.arriving;
   if (co) {
-    if (co === 'zachytne') state.stock.zachytne += p.zachytne.zasahy;
-    else if (co === 'stredni') state.stock.stredni += p.stredni.strely;
-    else state.stock.patriot += p.patriot.strely;
+    const kusu =
+      co === 'zachytne'
+        ? p.zachytne.zasahy
+        : co === 'stredni'
+          ? p.stredni.strely
+          : p.patriot.strely;
+    state.stock[co] += kusu;
+    state.aid.zbyva[co] += kusu;
     state.aid.delivered += 1;
   }
   state.aid.requestedThisNight = null;
@@ -217,12 +222,12 @@ function patriot(state: GameState, unitId: string, threatId: number, pocet: 1 | 
   if (state.tick < u.prebitiDoTicku) return odmitni('preb-jiji-se');
   if (state.stock.patriot < pocet) return odmitni('nedostatek-strel');
   const cfg = b.jednotky.patriot;
-  state.stock.patriot -= pocet;
+  const zPomoci = vydejMunici(state, 'patriot', pocet);
   state.nightStats.municeUSD += pocet * cfg.realnaCenaZasahu;
   u.prebitiDoTicku = state.tick + dobaVKrocich(b, cfg.prebiti);
   const klic: KlicUcinnosti = pocet === 2 ? 'patriot2' : 'patriot1';
   const uspech = nahodne(state) < ucinnost(b, klic, t.druh);
-  if (uspech) zneskodni(state, t);
+  if (uspech) zneskodni(state, t, zPomoci);
   const naDron = t.druh === 'vrtulovy' || t.druh === 'proudovy' || t.druh === 'navnada';
   if (naDron)
     return {

@@ -13,6 +13,7 @@ import { nocObrazovka } from './obrazovky/noc';
 import { odvetaObrazovka } from './obrazovky/odveta';
 import { ranoObrazovka } from './obrazovky/rano';
 import { rozmisteniObrazovka } from './obrazovky/rozmisteni';
+import { odkazSbirky } from './obrazovky/sbirka';
 import { stranka, type DruhStranky } from './obrazovky/stranky';
 import { uvodObrazovka } from './obrazovky/uvod';
 import { nacti, smaz, uloz } from './uloziste';
@@ -252,6 +253,8 @@ export class Ridic {
       if (j === aktualni) o.selected = true;
       vyber.appendChild(o);
     }
+    const odkaz = odkazSbirky('paticka');
+    if (odkaz) this.paticka.append(odkaz);
     this.paticka.append(
       el('button', {
         cls: 'odkaz-tl',
