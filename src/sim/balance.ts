@@ -4,7 +4,13 @@ import type { Balance, DruhHrozby, DruhJednotky } from './types';
 /** Výchozí balance z data/balance.json. */
 export const vychoziBalance: Balance = balanceJson as unknown as Balance;
 
-export const DRUHY_HROZEB: DruhHrozby[] = ['vrtulovy', 'proudovy', 'navnada', 'plocha', 'balisticka'];
+export const DRUHY_HROZEB: DruhHrozby[] = [
+  'vrtulovy',
+  'proudovy',
+  'navnada',
+  'plocha',
+  'balisticka',
+];
 export const DRUHY_JEDNOTEK: DruhJednotky[] = [
   'mobilni',
   'zachytne',
@@ -29,8 +35,7 @@ export function overBalance(b: Balance): string[] {
   if (b.mapa.koridory.length !== 6) chyby.push('koridorů musí být 6');
   const soucetPodilu = b.vlny.podily.reduce((a, c) => a + c, 0);
   if (Math.abs(soucetPodilu - 1) > 1e-9) chyby.push('podíly vln nedávají 1');
-  if (b.vlny.delka * b.vlny.podily.length !== b.casovani.delkaNoci)
-    chyby.push('vlny nevyplní noc');
+  if (b.vlny.delka * b.vlny.podily.length !== b.casovani.delkaNoci) chyby.push('vlny nevyplní noc');
   for (const sc of b.scenare) {
     for (const d of DRUHY_HROZEB) {
       const velikost = b.hrozby[d].kusuNaIkonu;

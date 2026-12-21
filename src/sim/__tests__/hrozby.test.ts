@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { step, pocetKusuNoci } from '../index';
 import type { DruhHrozby } from '../types';
-import { B, bezJednotek, nastavFronu, novaHra, odehrajNoc, ok, vloz, zacniNoc, zacniPrazdnouNoc } from './pomocne';
+import {
+  B,
+  bezJednotek,
+  nastavFronu,
+  novaHra,
+  odehrajNoc,
+  ok,
+  zacniNoc,
+  zacniPrazdnouNoc,
+} from './pomocne';
 
 describe('hrozby: průlet koridorem', () => {
   const casy: [DruhHrozby, number][] = [

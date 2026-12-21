@@ -132,7 +132,8 @@ export function vytvorFronuZrodu(state: GameState): Spawn[] {
     fronta.push({ tick, vlna, druh: p.druh, koridor, kusu: p.kusu, cil });
   };
   for (let v = 0; v < velikosti.length; v++) {
-    for (let i = 0; i < (velikosti[v] as number); i++) pridej(bezBalistiky[index++] as Polozka, v + 1);
+    for (let i = 0; i < (velikosti[v] as number); i++)
+      pridej(bezBalistiky[index++] as Polozka, v + 1);
   }
   for (const p of balisticke) pridej(p, vlnaBal);
   // Stabilní řazení podle času; shodný čas drží pořadí vložení.

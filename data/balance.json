@@ -121,7 +121,14 @@
       "kupuje": false,
       "zasoba": null,
       "pocatecniZasoba": null,
-      "vychoziRozmisteni": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2]]
+      "vychoziRozmisteni": [
+        [0, 2],
+        [1, 2],
+        [2, 2],
+        [3, 2],
+        [4, 2],
+        [5, 2]
+      ]
     },
     "zachytne": {
       "nazev": "Tým záchytných dronů",
@@ -137,7 +144,12 @@
       "kupuje": true,
       "zasoba": "zachytne",
       "pocatecniZasoba": 0,
-      "vychoziRozmisteni": [[0, 2], [1, 2], [2, 2], [3, 2]]
+      "vychoziRozmisteni": [
+        [0, 2],
+        [1, 2],
+        [2, 2],
+        [3, 2]
+      ]
     },
     "protidronove": {
       "nazev": "Protidronové rakety",
@@ -153,7 +165,10 @@
       "kupuje": true,
       "zasoba": "protidronove",
       "pocatecniZasoba": 0,
-      "vychoziRozmisteni": [[0, 2], [2, 2]]
+      "vychoziRozmisteni": [
+        [0, 2],
+        [2, 2]
+      ]
     },
     "reb": {
       "nazev": "REB (rušení)",
@@ -167,7 +182,10 @@
       "kupuje": false,
       "zasoba": null,
       "pocatecniZasoba": null,
-      "vychoziRozmisteni": [[0, 1], [1, 1]]
+      "vychoziRozmisteni": [
+        [0, 1],
+        [1, 1]
+      ]
     },
     "stredni": {
       "nazev": "Komplet středního dosahu",
@@ -181,7 +199,10 @@
       "kupuje": false,
       "zasoba": "stredni",
       "pocatecniZasoba": 10,
-      "vychoziRozmisteni": [[0, 1], [2, 1]]
+      "vychoziRozmisteni": [
+        [0, 1],
+        [2, 1]
+      ]
     },
     "stihacka": {
       "nazev": "Letka stíhaček",
@@ -212,7 +233,10 @@
       "kupuje": false,
       "zasoba": "patriot",
       "pocatecniZasoba": 12,
-      "vychoziRozmisteni": [[0, 3], [1, 3]]
+      "vychoziRozmisteni": [
+        [0, 3],
+        [1, 3]
+      ]
     }
   },
   "ucinnost": {

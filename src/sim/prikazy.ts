@@ -93,6 +93,7 @@ function dalsiNoc(state: GameState): CommandResult {
   state.budget += b.ekonomika.ranniPrijem + bonus;
   doruc(state);
   state.night = (state.night + 1) as GameState['night'];
+  state.strikesRano = { sklad: 0, letiste: 0 };
   state.phase = 'brifink';
   state.threats = [];
   state.spawnQueue = [];
@@ -125,8 +126,7 @@ function uder(state: GameState, cil: DruhUderu, zaverecny: boolean): CommandResu
   if (cil === 'sklad') {
     state.strikes.sklad += 1;
     state.strikesRano.sklad += 1;
-    if (!zaverecny)
-      state.mods.drony = round6(state.strikes.sklad * (u.sklad.oslabeniDronu ?? 0));
+    if (!zaverecny) state.mods.drony = round6(state.strikes.sklad * (u.sklad.oslabeniDronu ?? 0));
   } else if (cil === 'letiste') {
     state.strikes.letiste = true;
     state.strikesRano.letiste += 1;
@@ -258,7 +258,8 @@ export function command(state: GameState, cmd: Command): CommandResult {
       if (!vFazi(state, 'rozmisteni')) return odmitni('spatna-faze');
       const cfg = b.jednotky[cmd.druh];
       if (!cfg || !cfg.kupuje || !cfg.zasoba) return odmitni('neplatny-balicek');
-      if (!Number.isInteger(cmd.pocetZasahu) || cmd.pocetZasahu < 1) return odmitni('neplatny-pocet');
+      if (!Number.isInteger(cmd.pocetZasahu) || cmd.pocetZasahu < 1)
+        return odmitni('neplatny-pocet');
       const cena = cmd.pocetZasahu * cfg.cenaZasahu;
       if (cena > state.budget) return odmitni('malo-penez');
       state.budget -= cena;
@@ -335,4 +336,3 @@ export function command(state: GameState, cmd: Command): CommandResult {
     }
   }
 }
-

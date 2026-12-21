@@ -14,7 +14,12 @@ import type {
 } from './types';
 
 export function createGame(seed: number, balance: Balance): GameState {
-  const stock: Record<DruhZasoby, number> = { zachytne: 0, protidronove: 0, stredni: 0, patriot: 0 };
+  const stock: Record<DruhZasoby, number> = {
+    zachytne: 0,
+    protidronove: 0,
+    stredni: 0,
+    patriot: 0,
+  };
   const units: Unit[] = [];
   for (const druh of DRUHY_JEDNOTEK) {
     const cfg = balance.jednotky[druh];
@@ -88,7 +93,8 @@ export function visibleThreats(state: GameState): VisibleThreat[] {
       koridor: t.koridor,
       poloha: t.poloha,
       usek: usekHrozby(b, t.poloha),
-      druh: t.druh === 'navnada' && !t.odhaleno ? (b.hrozby.navnada.vypadaJako ?? 'vrtulovy') : t.druh,
+      druh:
+        t.druh === 'navnada' && !t.odhaleno ? (b.hrozby.navnada.vypadaJako ?? 'vrtulovy') : t.druh,
       kusu: t.kusu,
       odhalenaNavnada: t.druh === 'navnada' && t.odhaleno,
       zakazPalby: t.zakaz,

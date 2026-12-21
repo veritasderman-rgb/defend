@@ -41,7 +41,13 @@ export function odehrajNoc(s: GameState): number {
 /** Vloží hrozbu přímo do stavu na zadanou polohu. */
 export function vloz(
   s: GameState,
-  o: { druh: DruhHrozby; koridor?: Koridor; poloha?: number; cil?: 'obytna' | 'energeticky'; kusu?: number },
+  o: {
+    druh: DruhHrozby;
+    koridor?: Koridor;
+    poloha?: number;
+    cil?: 'obytna' | 'energeticky';
+    kusu?: number;
+  },
 ): Threat {
   const doba = Math.round(B.hrozby[o.druh].casPruletu / B.casovani.dt);
   const poloha = o.poloha ?? 0;

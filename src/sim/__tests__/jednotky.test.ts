@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { command, step, visibleThreats } from '../index';
-import type { Balance, DruhHrozby, DruhJednotky, GameState } from '../types';
-import { B, bezJednotek, jednotka, kopieBalance, novaHra, ok, vloz, zacniPrazdnouNoc } from './pomocne';
+import type { Balance, DruhHrozby, GameState } from '../types';
+import {
+  B,
+  bezJednotek,
+  jednotka,
+  kopieBalance,
+  novaHra,
+  ok,
+  vloz,
+  zacniPrazdnouNoc,
+} from './pomocne';
 
 function laborator(seed = 7, balance: Balance = B): GameState {
   const s = novaHra(seed, balance);
@@ -17,7 +26,7 @@ const N = 4000;
 const TOL = 0.03;
 
 describe('účinnost jednotek podle tabulky GDD', () => {
-  const auto: [DruhJednotky, string][] = [
+  const auto: ['mobilni' | 'zachytne' | 'protidronove' | 'stredni', string][] = [
     ['mobilni', 'mobilni-1'],
     ['zachytne', 'zachytne-1'],
     ['protidronove', 'protidronove-1'],
@@ -308,20 +317,26 @@ describe('Patriot', () => {
   it('míří jen na cíle mířící na město baterie, vyžaduje zásobu a platný počet', () => {
     const s = patriotLab();
     const cizi = vloz(s, { druh: 'balisticka', koridor: 3, poloha: 1 });
-    expect(command(s, { typ: 'patriot', unitId: 'patriot-1', threatId: cizi.id, pocet: 2 })).toEqual({
+    expect(
+      command(s, { typ: 'patriot', unitId: 'patriot-1', threatId: cizi.id, pocet: 2 }),
+    ).toEqual({
       ok: false,
       duvod: 'mimo-dosah-mesta',
     });
     const svuj = vloz(s, { druh: 'balisticka', koridor: 0, poloha: 1 });
     s.stock.patriot = 1;
-    expect(command(s, { typ: 'patriot', unitId: 'patriot-1', threatId: svuj.id, pocet: 2 })).toEqual({
+    expect(
+      command(s, { typ: 'patriot', unitId: 'patriot-1', threatId: svuj.id, pocet: 2 }),
+    ).toEqual({
       ok: false,
       duvod: 'nedostatek-strel',
     });
     expect(
       command(s, { typ: 'patriot', unitId: 'patriot-1', threatId: svuj.id, pocet: 3 as 1 }),
     ).toEqual({ ok: false, duvod: 'neplatny-pocet' });
-    expect(command(s, { typ: 'patriot', unitId: 'mobilni-1', threatId: svuj.id, pocet: 1 })).toEqual({
+    expect(
+      command(s, { typ: 'patriot', unitId: 'mobilni-1', threatId: svuj.id, pocet: 1 }),
+    ).toEqual({
       ok: false,
       duvod: 'jen-patriot',
     });
@@ -343,7 +358,8 @@ describe('letka stíhaček', () => {
     const s = laborator(5);
     const cil = () => vloz(s, { druh: 'balisticka', koridor: 0, poloha: 0 }).id;
     // vzlet 1: tři cíle
-    for (let i = 0; i < 3; i++) expect(command(s, { typ: 'stihacka', threatId: cil() }).ok).toBe(true);
+    for (let i = 0; i < 3; i++)
+      expect(command(s, { typ: 'stihacka', threatId: cil() }).ok).toBe(true);
     // čtvrtý cíl téhož vzletu: letka se připravuje
     expect(command(s, { typ: 'stihacka', threatId: cil() })).toEqual({
       ok: false,
@@ -358,7 +374,8 @@ describe('letka stíhaček', () => {
     // vzlet 2
     expect(command(s, { typ: 'stihacka', threatId: cil() }).ok).toBe(true);
     expect(s.stihacka.vzletyZbyva).toBe(0);
-    for (let i = 0; i < 2; i++) expect(command(s, { typ: 'stihacka', threatId: cil() }).ok).toBe(true);
+    for (let i = 0; i < 2; i++)
+      expect(command(s, { typ: 'stihacka', threatId: cil() }).ok).toBe(true);
     for (let i = 0; i < 300; i++) step(s);
     // vzlety došly
     expect(command(s, { typ: 'stihacka', threatId: cil() })).toEqual({

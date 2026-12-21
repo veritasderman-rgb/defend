@@ -2,13 +2,7 @@
 
 export type DruhHrozby = 'vrtulovy' | 'proudovy' | 'navnada' | 'plocha' | 'balisticka';
 export type DruhJednotky =
-  | 'mobilni'
-  | 'zachytne'
-  | 'protidronove'
-  | 'reb'
-  | 'stredni'
-  | 'stihacka'
-  | 'patriot';
+  'mobilni' | 'zachytne' | 'protidronove' | 'reb' | 'stredni' | 'stihacka' | 'patriot';
 export type DruhZasoby = 'zachytne' | 'protidronove' | 'stredni' | 'patriot';
 export type DruhNakupu = 'zachytne' | 'protidronove';
 export type DruhBalicku = 'zachytne' | 'stredni' | 'patriot';

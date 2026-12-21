@@ -43,8 +43,7 @@ describe('balance.json', () => {
 
   it('strop rozpočtu za celou hru je 7 900 000 $', () => {
     const e = B.ekonomika;
-    const strop =
-      e.start + (B.casovani.pocetNoci - 1) * e.ranniPrijem + e.bonusMaxZaHru;
+    const strop = e.start + (B.casovani.pocetNoci - 1) * e.ranniPrijem + e.bonusMaxZaHru;
     expect(strop).toBe(7_900_000);
     expect(strop).toBe(B.kontrola.stropRozpoctuUSD);
     expect(e.bonusMaxZaRano * (B.casovani.pocetNoci - 1)).toBe(e.bonusMaxZaHru);
@@ -64,9 +63,9 @@ describe('balance.json', () => {
     expect((B.jednotky.zachytne.dronuNaZasah ?? 0) * (B.jednotky.zachytne.cenaDronu ?? 0)).toBe(
       B.jednotky.zachytne.cenaZasahu,
     );
-    expect((B.jednotky.protidronove.raketNaZasah ?? 0) * (B.jednotky.protidronove.cenaRakety ?? 0)).toBe(
-      B.jednotky.protidronove.cenaZasahu,
-    );
+    expect(
+      (B.jednotky.protidronove.raketNaZasah ?? 0) * (B.jednotky.protidronove.cenaRakety ?? 0),
+    ).toBe(B.jednotky.protidronove.cenaZasahu);
     for (const k of ['sklad', 'letiste', 'rafinerie'] as const) {
       expect(B.udery[k].kusuFP1 * B.udery.cenaFP1).toBe(B.udery[k].cena);
     }

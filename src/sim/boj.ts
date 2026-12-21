@@ -149,7 +149,11 @@ function vystrelJednotky(state: GameState, u: Unit): void {
     const sek = usekHrozby(b, t.poloha);
     if (sek < od || sek > doU) continue;
     if (ucinnost(b, u.druh as KlicUcinnosti, t.druh) <= 0) continue;
-    if (!nejlepsi || t.poloha > nejlepsi.poloha || (t.poloha === nejlepsi.poloha && t.id < nejlepsi.id))
+    if (
+      !nejlepsi ||
+      t.poloha > nejlepsi.poloha ||
+      (t.poloha === nejlepsi.poloha && t.id < nejlepsi.id)
+    )
       nejlepsi = t;
   }
   if (!nejlepsi) return;
@@ -197,7 +201,10 @@ export function step(state: GameState): void {
     return;
   }
   const b = state.balance;
-  while (state.spawnQueue.length > 0 && (state.spawnQueue[0] as { tick: number }).tick <= state.tick)
+  while (
+    state.spawnQueue.length > 0 &&
+    (state.spawnQueue[0] as { tick: number }).tick <= state.tick
+  )
     zrod(state, 0);
   for (const u of state.units) {
     if (b.jednotky[u.druh].rezim === 'auto') vystrelJednotky(state, u);
