@@ -141,7 +141,12 @@
     "stihackyBezCile": "Stíhačky čekají. Zatím nemají cíl.",
     "mestoCile": "Míří sem cílů: {n}",
     "mestoKlid": "Nic sem neletí",
-    "dopadZa": "Dopad za {s} s"
+    "dopadZa": "Dopad za {s} s",
+    "kratceZneskodneno": "zničeno",
+    "kratceProslo": "prošlo",
+    "zasobyNadpis": "Zásoby",
+    "hlaseniNadpis": "Hlášení",
+    "hlaseniPrazdne": "Zatím žádná."
   },
   "rano": {
     "nadpis": "Ráno po {noc}. noci",
@@ -392,5 +397,12 @@
     "kryt1": "{mesto}: v krytu není slyšet nic než generátor.",
     "kryt2": "{mesto}: na telefonech svítí mapa a všichni počítají, kolik dronů zbývá.",
     "kryt3": "{mesto}: dítě se ptá, jestli už to skončilo. Neskončilo."
+  },
+  "proti": {
+    "zachytne": "Na vrtulové drony",
+    "protidronove": "I na proudové drony",
+    "stredni": "Drony i řízené střely",
+    "patriot": "Jediný na balistické střely",
+    "stihacka": "Vzlety na tvůj rozkaz"
   }
 }

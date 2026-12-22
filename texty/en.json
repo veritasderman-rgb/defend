@@ -138,7 +138,12 @@
     "stihackyBezCile": "Fighter jets are waiting. No target yet.",
     "mestoCile": "Targets heading here: {n}",
     "mestoKlid": "Nothing heading here",
-    "dopadZa": "Impact in {s} s"
+    "dopadZa": "Impact in {s} s",
+    "kratceZneskodneno": "stopped",
+    "kratceProslo": "through",
+    "zasobyNadpis": "Supplies",
+    "hlaseniNadpis": "Reports",
+    "hlaseniPrazdne": "Nothing yet."
   },
   "rano": {
     "nadpis": "Morning after night {noc}",
@@ -387,5 +392,12 @@
     "kryt1": "{mesto}: in the shelter you can hear nothing but the generator.",
     "kryt2": "{mesto}: phones glow with the map and everyone counts the drones that are left.",
     "kryt3": "{mesto}: a child asks if it is over. It is not."
+  },
+  "proti": {
+    "zachytne": "Against propeller drones",
+    "protidronove": "Jet drones too",
+    "stredni": "Drones and cruise missiles",
+    "patriot": "Only answer to ballistics",
+    "stihacka": "Sorties on your order"
   }
 }

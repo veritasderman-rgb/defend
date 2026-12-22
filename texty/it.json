@@ -138,7 +138,12 @@
     "stihackyBezCile": "I caccia aspettano. Ancora nessun bersaglio.",
     "mestoCile": "Bersagli in arrivo: {n}",
     "mestoKlid": "Qui non arriva nulla",
-    "dopadZa": "Impatto tra {s} s"
+    "dopadZa": "Impatto tra {s} s",
+    "kratceZneskodneno": "abbattuti",
+    "kratceProslo": "passati",
+    "zasobyNadpis": "Scorte",
+    "hlaseniNadpis": "Rapporti",
+    "hlaseniPrazdne": "Ancora nessuno."
   },
   "rano": {
     "nadpis": "Mattina dopo la notte {noc}",
@@ -387,5 +392,12 @@
     "kryt1": "{mesto}: nel rifugio si sente solo il generatore.",
     "kryt2": "{mesto}: sui telefoni brilla la mappa e tutti contano quanti droni restano.",
     "kryt3": "{mesto}: un bambino chiede se è finita. No."
+  },
+  "proti": {
+    "zachytne": "Contro i droni a elica",
+    "protidronove": "Anche i droni a reazione",
+    "stredni": "Droni e missili da crociera",
+    "patriot": "Unico contro i balistici",
+    "stihacka": "Decolli su tuo ordine"
   }
 }
