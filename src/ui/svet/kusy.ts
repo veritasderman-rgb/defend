@@ -28,7 +28,7 @@ export class Kusy {
     druh: DruhModelu,
     meritko: number,
     private readonly max: number,
-    material: Material = new MeshLambertMaterial({ vertexColors: true, emissive: 0x20262e }),
+    material: Material = new MeshLambertMaterial({ vertexColors: true, emissive: 0x2a323c }),
   ) {
     this.sit = new InstancedMesh(postav(druh, false).naGeometrii(meritko), material, max);
     this.sit.frustumCulled = false;

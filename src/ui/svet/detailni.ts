@@ -28,7 +28,7 @@ interface Soubor {
 
 const SOUBORY = import.meta.glob<{ default: Soubor }>('./blender/*.json');
 
-function bajty(b64: string): ArrayBuffer {
+export function bajty(b64: string): ArrayBuffer {
   const s = atob(b64);
   const u = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);

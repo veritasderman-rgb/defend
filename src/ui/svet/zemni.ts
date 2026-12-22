@@ -8,6 +8,7 @@ import {
   Color,
   ConeGeometry,
   DirectionalLight,
+  FogExp2,
   Float32BufferAttribute,
   Group,
   HemisphereLight,
@@ -40,7 +41,6 @@ import { detailniModel } from './detailni';
 import { postav } from './modely';
 import { odlesky } from './odlesky';
 import type { Platno } from './platno';
-import { texturaOken } from './teren';
 
 type Bod = [number, number, number];
 
@@ -127,6 +127,7 @@ function hvezdy(): Points {
     g,
     new PointsMaterial({
       color: 0xcfdcff,
+      fog: false,
       size: 1.6,
       sizeAttenuation: false,
       transparent: true,
@@ -218,6 +219,128 @@ function smrk(): BufferGeometry {
   return g;
 }
 
+/** Panelová fasáda 8 × 8 buněk: zeď se spárami, okna s rámem, záclony a lodžie. Druhá textura jen svítí. */
+function fasada(podil: number, seminko: number): { zed: CanvasTexture; svit: CanvasTexture } {
+  const B = 64;
+  const platna = [0, 1].map(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 8 * B;
+    return c;
+  });
+  const [z, s] = platna.map((c) => c.getContext('2d') as CanvasRenderingContext2D) as [
+    CanvasRenderingContext2D,
+    CanvasRenderingContext2D,
+  ];
+  let n = seminko;
+  const r = (): number => (n = (n * 16807) % 2147483647) / 2147483647;
+  s.fillStyle = '#000';
+  s.fillRect(0, 0, 8 * B, 8 * B);
+  for (let i = 0; i < 8; i++) {
+    // celý sloupec lodžií pod sebou, jak to u paneláku bývá
+    const lodzie = r() < 0.36;
+    for (let j = 0; j < 8; j++) {
+      const x = i * B;
+      const y = j * B;
+      const o = 150 + Math.floor(r() * 26);
+      z.fillStyle = `rgb(${o},${o - 2},${o - 6})`;
+      z.fillRect(x, y, B, B);
+      z.fillStyle = 'rgba(40,42,50,0.55)';
+      z.fillRect(x, y, B, 2);
+      z.fillRect(x, y, 2, B);
+      z.fillStyle = 'rgba(60,58,60,0.16)';
+      z.fillRect(x + 12 + r() * 30, y + 48, 5 + r() * 8, 16);
+      const ox = x + 13;
+      const oy = y + 14;
+      const w = B - 26;
+      const h = 32;
+      z.fillStyle = '#d9dde2';
+      z.fillRect(ox - 3, oy - 3, w + 6, h + 6);
+      z.fillStyle = '#1b2433';
+      z.fillRect(ox, oy, w, h);
+      z.fillStyle = 'rgba(120,150,200,0.22)';
+      z.fillRect(ox, oy, w, 9);
+      const sviti = r() < podil;
+      if (sviti) {
+        const q = r();
+        const barva = q < 0.62 ? '255,186,104' : q < 0.86 ? '255,222,170' : '176,206,255';
+        const jas = 0.45 + 0.55 * r();
+        s.fillStyle = `rgba(${barva},${jas})`;
+        s.fillRect(ox, oy, w, h);
+        // záclony, lampa a parapet: okno není jen obdélník
+        s.fillStyle = 'rgba(0,0,0,0.34)';
+        if (r() < 0.6) s.fillRect(ox, oy, 7 + r() * 8, h);
+        if (r() < 0.6) s.fillRect(ox + w - 7 - r() * 7, oy, 15, h);
+        if (r() < 0.4) s.fillRect(ox, oy, w, 6 + r() * 12);
+        const l = s.createRadialGradient(ox + w / 2, oy + 10, 1, ox + w / 2, oy + 10, 24);
+        l.addColorStop(0, `rgba(255,240,205,${0.7 * jas})`);
+        l.addColorStop(1, 'rgba(255,220,170,0)');
+        s.fillStyle = l;
+        s.fillRect(ox, oy, w, h);
+      }
+      for (const g of sviti ? [z, s] : [z]) {
+        g.fillStyle = g === z ? '#c9cdd3' : '#000';
+        g.fillRect(ox + w / 2 - 1.5, oy, 3, h);
+        g.fillRect(ox, oy + 9, w / 2, 2);
+      }
+      if (lodzie) {
+        const lp = z.createLinearGradient(0, oy + 18, 0, oy + 36);
+        lp.addColorStop(0, '#8d9096');
+        lp.addColorStop(1, '#6d7078');
+        z.fillStyle = lp;
+        z.fillRect(x + 5, oy + 20, B - 10, 20);
+        z.fillStyle = 'rgba(225,235,246,0.9)';
+        z.fillRect(x + 5, oy + 18, B - 10, 3);
+        s.fillStyle = '#000';
+        s.fillRect(x + 5, oy + 18, B - 10, 22);
+      } else {
+        z.fillStyle = 'rgba(228,236,246,0.85)';
+        z.fillRect(ox - 4, oy + h + 2, w + 8, 3);
+      }
+    }
+  }
+  const [zed, svit] = platna.map((c) => {
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.anisotropy = 4;
+    return t;
+  }) as [CanvasTexture, CanvasTexture];
+  return { zed, svit };
+}
+
+/** Dům z krychle: počet oken se řídí skutečným rozměrem, na střeše leží sníh. */
+function materialDomu(podil: number, seminko: number): MeshLambertMaterial {
+  const { zed, svit } = fasada(podil, seminko);
+  const m = new MeshLambertMaterial({
+    color: 0x8d96aa,
+    map: zed,
+    emissive: 0xffffff,
+    emissiveIntensity: 0.85,
+    emissiveMap: svit,
+  });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vStrecha;')
+      .replace(
+        '#include <uv_vertex>',
+        `#include <uv_vertex>
+        vStrecha = step(.5, normal.y);
+        vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+        vec2 okna = max(vec2(2.), floor(vec2(abs(normal.x) > .5 ? sc.z : sc.x, sc.y)/vec2(3.4,3.1)+.5));
+        vec2 posun = floor(fract(sin(instanceMatrix[3].xz*12.9898)*4375.85)*8.);
+        vMapUv = vEmissiveMapUv = vStrecha > .5 ? vec2(.004) : (uv*okna + posun)/8.;`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vStrecha;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42,.48,.58), vStrecha);`,
+      );
+  };
+  return m;
+}
+
 export class ZemniScena {
   private hotovo = false;
   private obloha!: Mesh;
@@ -228,11 +351,14 @@ export class ZemniScena {
   private readonly okna: MeshLambertMaterial[] = [];
   /** výstražná světla na střechách */
   private readonly majaky: Bod[] = [];
+  /** pouliční lampy před městem */
+  private readonly lampy: Bod[] = [];
   private readonly matCile = {} as Record<DruhUderu, MeshLambertMaterial>;
   private readonly svetlo = new PointLight(0xffa050, 0, 600, 1.2);
   private readonly castice = new Castice3D();
   private zare!: Zare;
   private kour!: Zare;
+  private ohen!: Zare;
   private cary!: Cary;
   private drony!: Record<DruhHrozby, Kusy>;
   private fp1!: Kusy;
@@ -267,6 +393,8 @@ export class ZemniScena {
     if (this.hotovo) return;
     this.hotovo = true;
     const s = this.scena;
+    // opar: vzdálené domy se ztrácejí v záři města
+    s.fog = new FogExp2(0x1d1a2c, 0.0021);
     this.obloha = nebe();
     s.add(this.obloha, hvezdy(), new HemisphereLight(0x8fa9e0, 0x3a2c22, 1.6));
     const mesic = new DirectionalLight(0xc8d8ff, 1.6);
@@ -274,10 +402,11 @@ export class ZemniScena {
     s.add(mesic, this.svetlo);
     const zem = new Mesh(
       new PlaneGeometry(3000, 3000),
-      new MeshLambertMaterial({ color: 0x28303a }),
+      new MeshLambertMaterial({ map: texturaPoli(), color: 0xaab4c6 }),
     );
     zem.rotation.x = -Math.PI / 2;
     this.mesto.add(zem);
+    this.popredi();
     const pole = new Mesh(
       new PlaneGeometry(3000, 3000),
       new MeshLambertMaterial({ map: texturaPoli() }),
@@ -293,19 +422,14 @@ export class ZemniScena {
       [0.42, 190],
       [0.25, 130],
     ] as const) {
-      const matDomu = new MeshLambertMaterial({
-        color: 0x1b2740,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.85,
-        emissiveMap: texturaOken(7, 14, podil),
-      });
+      const matDomu = materialDomu(podil, podil > 0.3 ? 31 : 77);
       this.okna.push(matDomu);
       const im = new InstancedMesh(dum, matDomu, pocet);
       let strech = 0;
       // strojovny výtahů a nástavby na střechách
       const strechy = new InstancedMesh(
         dum,
-        new MeshLambertMaterial({ color: 0x141d30 }),
+        new MeshLambertMaterial({ color: 0x3a4358 }),
         pocet + 1,
       );
       const m = new Matrix4();
@@ -416,6 +540,15 @@ export class ZemniScena {
       g.scale(1.4, 1.4, 1.4);
       this.fp1.vymen(g, m.material as Material[]);
     });
+    // drony vidí střelec zblízka, proto i pro ně detailní modely
+    for (const druh of ['vrtulovy', 'proudovy'] as const)
+      void detailniModel(druh).then((d) => {
+        const sit = d?.children[0];
+        if (!(sit instanceof Mesh)) return;
+        const g = (sit.geometry as BufferGeometry).clone();
+        g.scale(3, 3, 3);
+        this.drony[druh].vymen(g, sit.material as Material[]);
+      });
     s.environment = odlesky();
     s.environmentIntensity = 0.9;
     this.kamera.add(this.zbran);
@@ -423,11 +556,73 @@ export class ZemniScena {
 
     this.zare = new Zare(500, this.tz, true);
     this.kour = new Zare(300, this.tk, false);
+    this.ohen = new Zare(400, this.tk, true);
     this.cary = new Cary(500, true);
     this.kour.sit.renderOrder = 3;
     this.cary.sit.renderOrder = 4;
     this.zare.sit.renderOrder = 5;
-    s.add(this.kour.sit, this.cary.sit, this.zare.sit);
+    this.ohen.sit.renderOrder = 4;
+    s.add(this.kour.sit, this.ohen.sit, this.cary.sit, this.zare.sit);
+  }
+
+  /** Okraj města před panoramatem: silnice s lampami, domky se sněhem na střeše, stromy a sloupy. */
+  private popredi(): void {
+    let n = 41;
+    const r = (): number => (n = (n * 16807) % 2147483647) / 2147483647;
+    const m = new Matrix4();
+    const c = new Color();
+    const silnice = new Mesh(
+      new PlaneGeometry(900, 9),
+      new MeshLambertMaterial({ color: 0x1b2029 }),
+    );
+    silnice.rotation.x = -Math.PI / 2;
+    silnice.position.set(0, 0.05, -78);
+    this.mesto.add(silnice);
+    const kov = new MeshLambertMaterial({ color: 0x4a5363 });
+    const sloup = new CylinderGeometry(0.09, 0.14, 8, 6).translate(0, 4, 0);
+    const lampy = new InstancedMesh(sloup, kov, 26);
+    for (let i = 0; i < 26; i++) {
+      const x = -300 + i * 24;
+      m.makeTranslation(x, 0, -72.5);
+      lampy.setMatrixAt(i, m);
+      this.lampy.push([x, 8.1, -73.4]);
+    }
+    const domky = 46;
+    const zdi = new InstancedMesh(new BoxGeometry(1, 1, 1), materialDomu(0.5, 113), domky);
+    const strecha = new CylinderGeometry(0.0001, 0.76, 1, 4, 1).rotateY(Math.PI / 4);
+    const strechy = new InstancedMesh(strecha, new MeshLambertMaterial({ color: 0x8fa0b8 }), domky);
+    this.okna.push(zdi.material as MeshLambertMaterial);
+    for (let i = 0; i < domky; i++) {
+      const vzadu = i % 2 === 1;
+      const x = -290 + (i >> 1) * 25.5 + r() * 9;
+      const z = vzadu ? -104 - r() * 12 : -90 - r() * 4;
+      const w = 7 + r() * 4;
+      const h = 3.2 + r() * 2.6;
+      const u = (r() - 0.5) * 0.3;
+      m.makeRotationY(u).scale(new Vector3(w, h, w * 0.85));
+      m.setPosition(x, h / 2, z);
+      zdi.setMatrixAt(i, m);
+      zdi.setColorAt(i, c.setHSL(0.08 + r() * 0.05, 0.25 * r(), 0.55 + r() * 0.3));
+      m.makeRotationY(u).scale(new Vector3(w * 0.98, 3, w * 0.84));
+      m.setPosition(x, h + 1.5, z);
+      strechy.setMatrixAt(i, m);
+    }
+    const lesik = new InstancedMesh(smrk(), new MeshLambertMaterial({ vertexColors: true }), 120);
+    for (let i = 0; i < 120; i++) {
+      const strana = r() < 0.5 ? -1 : 1;
+      const blizko = i < 26;
+      const x = blizko ? strana * (17 + r() * 60) : -310 + r() * 620;
+      const z = blizko ? -26 - r() * 34 : -84 - r() * 36;
+      const v = 0.5 + r() * 0.55;
+      m.makeRotationY(r() * 6).scale(new Vector3(v, v * (0.9 + r() * 0.4), v));
+      m.setPosition(x, -0.1, z);
+      lesik.setMatrixAt(i, m);
+      lesik.setColorAt(i, c.setScalar(blizko ? 0.1 + r() * 0.1 : 0.2 + r() * 0.2));
+    }
+    for (const im of [lampy, zdi, strechy, lesik]) {
+      im.frustumCulled = false;
+      this.mesto.add(im);
+    }
   }
 
   vycisti(): void {
@@ -446,7 +641,7 @@ export class ZemniScena {
     this.priprav();
     const dt = MathUtils.clamp((cas - this.posledni) / 1000, 0, 0.1);
     this.posledni = cas;
-    for (const d of [this.zare, this.kour, this.cary]) d.zacni();
+    for (const d of [this.zare, this.kour, this.ohen, this.cary]) d.zacni();
     for (const k of [...Object.values(this.drony), this.fp1]) k.zacni();
     this.svetlo.intensity *= Math.exp(-dt * 8);
     const u = (this.obloha.material as ShaderMaterial).uniforms['uCas'];
@@ -456,7 +651,7 @@ export class ZemniScena {
 
   private skonci(dt: number, cas: number): void {
     this.castice.krok(dt);
-    this.castice.kresli(this.zare, this.kour, this.cary);
+    this.castice.kresli(this.zare, this.kour, this.cary, this.ohen);
     const dal: Vrak[] = [];
     for (const v of this.vraky) {
       v.v.y -= 26 * dt;
@@ -483,7 +678,7 @@ export class ZemniScena {
       dal.push(v);
     }
     this.vraky = dal;
-    for (const d of [this.zare, this.kour, this.cary]) d.skonci();
+    for (const d of [this.zare, this.kour, this.ohen, this.cary]) d.skonci();
     for (const k of [...Object.values(this.drony), this.fp1]) k.skonci();
     const k = this.kamera;
     if (this.otres > 0.01 && !this.platno.klid) {
@@ -507,6 +702,11 @@ export class ZemniScena {
   /** Okna, výstražná světla a požáry v panoramatu. Bez proudu město zhasne. */
   private stavMesta(tma: boolean, pozaru: number, cas: number): void {
     for (const m of this.okna) m.emissiveIntensity = tma ? 0.05 : 0.85;
+    if (!tma)
+      for (const [x, y, z] of this.lampy) {
+        this.zare.dej(x, y, z, 1.1, 0xffc98a, 1);
+        this.zare.dej(x, y - 3, z, 7, 0xff9a4a, 0.14);
+      }
     if (!tma) {
       const sila = this.platno.klid ? 0.5 : 0.35 + 0.35 * Math.sin(cas / 700);
       for (const [x, y, z] of this.majaky) this.zare.dej(x, y, z, 2.6, 0xff3b30, sila);
