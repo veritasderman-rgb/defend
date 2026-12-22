@@ -35,6 +35,34 @@ describe('účet zahraniční pomoci', () => {
     expect(souhrnHry(hra(3, 'zachytne')).kusuBezMunice).toBeLessThan(bez);
   });
 
+  it('munice, která dojde až po průletu, se za chybějící nepočítá', () => {
+    const s = createGame(3, vychoziBalance);
+    command(s, { typ: 'dokoncitBrifink' });
+    command(s, { typ: 'zacitNoc' });
+    s.spawnQueue = [];
+    // ve městě stojí jen skupina, která munici nepotřebuje
+    for (const u of s.units) if (u.druh !== 'mobilni') u.koridor = null;
+    const hrozba = (bezMunice: boolean, id: number) => ({
+      id,
+      druh: 'vrtulovy' as const,
+      koridor: 0,
+      poloha: 3.99,
+      vek: 299,
+      dobaPruletu: 300,
+      kusu: 5,
+      cil: 'obytna' as const,
+      odhaleno: false,
+      zakaz: true,
+      rebHodil: [],
+      bezMunice,
+    });
+    s.threats = [hrozba(false, 901), hrozba(true, 902)];
+    s.stock.zachytne = 0;
+    step(s);
+    expect(s.nightStats.kusuProslo).toBe(10);
+    expect(s.nightStats.kusuBezMunice).toBe(5);
+  });
+
   it('doporučí balíček podle toho, co letí příští noc', () => {
     const s = createGame(1, vychoziBalance);
     expect(doporucenaPomoc(s)).toBe('zachytne');

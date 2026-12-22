@@ -82,19 +82,6 @@ export function obetiZasahu(b: Balance, druh: DruhHrozby): { mrtvi: number; zran
   return obetiZaDruh(b, druh);
 }
 
-/** Stála ve městě jednotka, která na tenhle cíl umí střílet, ale neměla čím? */
-function doslaMunice(state: GameState, t: Threat): boolean {
-  const b = state.balance;
-  return state.units.some((u) => {
-    const zasoba = b.jednotky[u.druh].zasoba;
-    if (!zasoba || u.koridor !== t.koridor || state.stock[zasoba] >= 1) return false;
-    const klic = u.druh === 'patriot' ? 'patriot1' : (u.druh as KlicUcinnosti);
-    // Patriot se na drony neplýtvá, jeho prázdný sklad se počítá jen u balistických střel
-    if (u.druh === 'patriot' && t.druh !== 'balisticka') return false;
-    return ucinnost(b, klic, t.druh) > 0;
-  });
-}
-
 function dopad(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const s = state.nightStats;
@@ -103,7 +90,7 @@ function dopad(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   udalosti?.push({ typ: 'dopad', druh: t.druh, koridor: t.koridor, cil: t.cil, kusu: t.kusu });
   s.kusuProslo += t.kusu;
   s.skupinProslo += 1;
-  if (doslaMunice(state, t)) s.kusuBezMunice += t.kusu;
+  if (t.bezMunice) s.kusuBezMunice += t.kusu;
   const skoda = b.hrozby[t.druh].skoda;
   if (skoda <= 0) return;
   const cil = najdiCil(state, t.koridor, t.cil);
@@ -184,6 +171,11 @@ function zrod(state: GameState, index: number, udalosti?: BojovaUdalost[]): void
     odhaleno: false,
     zakaz: false,
     rebHodil: [],
+    // na balistickou střelu míří jen Patriot, rozhoduje sklad ve chvíli, kdy se objeví
+    bezMunice:
+      sp.druh === 'balisticka' &&
+      state.stock.patriot < 1 &&
+      state.units.some((u) => u.druh === 'patriot' && u.koridor === sp.koridor),
   };
   state.threats.push(t);
   vstupDoUseku(state, t, 0, udalosti);
@@ -206,7 +198,8 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
   const b = state.balance;
   const cfg = b.jednotky[u.druh];
   if (u.koridor === null || u.presun || state.tick < u.prebitiDoTicku) return;
-  if (cfg.zasoba && state.stock[cfg.zasoba] < 1) return;
+  // prázdná jednotka nestřílí, jen se poznamená, že cíl měla na dostřel
+  const prazdna = cfg.zasoba !== null && cfg.zasoba !== undefined && state.stock[cfg.zasoba] < 1;
   const od = u.usek;
   const doU = Math.min(b.mapa.pocetUseku - 1, u.usek + cfg.dosah - 1);
   let nejlepsi: Threat | null = null;
@@ -215,6 +208,10 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
     const sek = usekHrozby(b, t.poloha);
     if (sek < od || sek > doU) continue;
     if (ucinnost(b, u.druh as KlicUcinnosti, t.druh) <= 0) continue;
+    if (prazdna) {
+      t.bezMunice = true;
+      continue;
+    }
     // nasvícený cíl má pro mobilní skupinu přednost
     if (u.druh === 'mobilni' && jeNasviceno(state, t)) {
       nejlepsi = t;
