@@ -58,7 +58,7 @@ describe('údery do týlu', () => {
     jakoRano(s, 1);
     ok(s, { typ: 'uder', cil: 'sklad' });
     ok(s, { typ: 'dalsiNoc' });
-    expect(pocetKusuNoci(s, 2)).toMatchObject({ vrtulovy: 74, navnada: 37, proudovy: 0 });
+    expect(pocetKusuNoci(s, 2)).toMatchObject({ vrtulovy: 110, navnada: 46, proudovy: 0 });
     expect(pocetKusuNoci(s, 4)).toMatchObject({
       vrtulovy: 14,
       proudovy: 115,

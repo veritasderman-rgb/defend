@@ -200,6 +200,8 @@ export class Ridic {
     vyprazdni(this.nadMapou);
     this.okno.className = 'okno';
     this.obsah.scrollTop = 0;
+    // na telefonu se posouvá celá stránka; nová obrazovka začíná vždy nahoře
+    window.scrollTo(0, 0);
     this.postavPatici();
     document.title = t('hra.nazev');
     let faze: string;

@@ -33,7 +33,10 @@ export function doporuceneRozmisteni(state: GameState, usek?: number): Misto[] {
       let k = 0;
       let nej = -1;
       w.forEach((vaha, x) => {
-        const h = vaha / (1 + (pocet[x] as number));
+        // dvě baterie Patriot v jednom městě by nechaly druhý hlavní směr bez ochrany
+        const uzTam =
+          druh === 'patriot' && out.some((m) => m.unitId.startsWith('patriot') && m.koridor === x);
+        const h = uzTam ? 0 : vaha / (1 + (pocet[x] as number));
         if (h > nej) {
           nej = h;
           k = x;
@@ -53,16 +56,30 @@ export function doporuceneRozmisteni(state: GameState, usek?: number): Misto[] {
   return out;
 }
 
-/** Rovnoměrný díl rozpočtu na dnešní noc. Když letí proudové drony, jde většina na rakety. */
+/**
+ * Kolik munice koupit na dnešní noc. Strop je rovnoměrný díl rozpočtu, spodek čekaná spotřeba:
+ * na pomalou skupinu počet výstřelů podle účinnosti, na proudovou jeden záchytný dron a k tomu
+ * rakety. Munice navíc by zůstala ležet, ušetřené peníze jdou na úder do týlu.
+ */
 export function doporucenyNakup(state: GameState): Record<DruhNakupu, number> {
   const b = state.balance;
-  const castka = state.budget / (b.casovani.pocetNoci - state.night + 1);
-  const naRakety = state.brief.typy.includes('proudovy') ? castka * 0.6 : 0;
-  const cenaR = b.jednotky.protidronove.cenaZasahu;
-  const protidronove = Math.floor(naRakety / cenaR);
+  const ceka = b.scenare[state.night - 1]?.ikony;
+  if (!ceka) return { zachytne: 0, protidronove: 0 };
+  let castka = state.budget / (b.casovani.pocetNoci - state.night + 1);
+  const kup = (druh: DruhNakupu, spotreba: number): number => {
+    const cena = b.jednotky[druh].cenaZasahu;
+    const n = Math.min(Math.ceil(spotreba - state.stock[druh]), Math.floor(castka / cena));
+    castka -= Math.max(0, n) * cena;
+    return Math.max(0, n);
+  };
+  // záchytné drony napřed: na zneškodněný cíl vyjdou nejlevněji i proti proudovým dronům
+  const zachytne = kup(
+    'zachytne',
+    (ceka.vrtulovy + ceka.navnada) / b.ucinnost.zachytne.vrtulovy + ceka.proudovy,
+  );
   return {
-    protidronove,
-    zachytne: Math.floor((castka - protidronove * cenaR) / b.jednotky.zachytne.cenaZasahu),
+    zachytne,
+    protidronove: kup('protidronove', ceka.proudovy / b.ucinnost.protidronove.proudovy),
   };
 }
 
@@ -81,15 +98,16 @@ export function doplneniZalohy(state: GameState): Misto[] {
 }
 
 /**
- * Který balíček pomoci se hodí na příští noc: Patriot, když by nezbyla ani jedna salva na každou
- * čekanou balistickou střelu, střely středního dosahu proti řízeným střelám, jinak záchytné drony.
+ * Který balíček pomoci se hodí: Patriot, když by nezbyla ani jedna salva na každou balistickou
+ * střelu příští noci. Jinak střely středního dosahu, dokud jich není dost na proudové drony
+ * a řízené střely, které ještě přijdou; koupit se nedají. Pak záchytné drony.
  * Poslední noc vrací null, pomoc už nemá kam dorazit.
  */
 export function doporucenaPomoc(state: GameState): DruhBalicku | null {
-  const dalsi = state.balance.scenare[state.night];
-  if (!dalsi) return null;
+  const dalsi = state.balance.scenare.slice(state.night);
+  if (!dalsi[0]) return null;
   const salva = state.balance.pomoc.balicky.patriot.strely;
-  if (state.stock.patriot < dalsi.kusy.balisticka * salva) return 'patriot';
-  if (state.stock.stredni < dalsi.kusy.plocha) return 'stredni';
-  return 'zachytne';
+  if (state.stock.patriot < dalsi[0].kusy.balisticka * salva) return 'patriot';
+  const tezkych = dalsi.reduce((a, n) => a + n.ikony.proudovy + n.ikony.plocha, 0);
+  return state.stock.stredni < tezkych ? 'stredni' : 'zachytne';
 }

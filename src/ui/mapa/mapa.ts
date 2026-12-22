@@ -153,6 +153,7 @@ export class MapaView {
   private pozary: Pozar[] = [];
   private vraky: Vrak[] = [];
   private readonly stanoviste = new Map<number, number>();
+  private readonly mista = new Map<number, [number, number][]>();
   private posledniCas = 0;
   private otres = 0;
   private zvetseni = 1;
@@ -162,6 +163,8 @@ export class MapaView {
   private pohled = { x: 0, z: 0, d: 150, az: 0, el: 0.95 };
   private cilPohledu = { ...this.pohled };
   private rucni = false;
+  /** kdy hráč naposledy sáhl na kameru */
+  private dotykCas = 0;
   private soustredeni: number | null = null;
   /** město vybral hráč klepnutím, režie ho nemění */
   private pevne = false;
@@ -266,6 +269,7 @@ export class MapaView {
       tah: (dx, dy, prstu) => {
         const c = this.cilPohledu;
         this.rucni = true;
+        this.dotykCas = performance.now();
         if (prstu >= 2) {
           c.az -= dx * 0.006;
           c.el = MathUtils.clamp(c.el + dy * 0.005, 0.35, 1.35);
@@ -280,6 +284,7 @@ export class MapaView {
       },
       priblizeni: (n) => {
         this.rucni = true;
+        this.dotykCas = performance.now();
         this.cilPohledu.d = MathUtils.clamp(this.cilPohledu.d / n, 32, this.vzdalenostCele() * 1.1);
       },
     };
@@ -344,6 +349,7 @@ export class MapaView {
     this.rucni = false;
     this.soustredeni = this.pevne && this.soustredeni === k ? null : k;
     this.pevne = this.soustredeni !== null;
+    this.dotykCas = performance.now();
   }
 
   private hitMesto(x: number, y: number): number | null {
@@ -365,6 +371,11 @@ export class MapaView {
    * `hned` přeruší i ruční ovládání (balistický poplach). null vrátí celou mapu.
    */
   soustred(k: number | null, hned = false, cas = this.posledniCas): void {
+    // co si hráč nastavil rukou, mu chvíli zůstane; pak se kamera vrátí k boji
+    if ((this.rucni || this.pevne) && cas - this.dotykCas > (this.pevne ? 4500 : 8000)) {
+      this.rucni = this.pevne = false;
+      this.drzDo = 0;
+    }
     if (!hned && (this.rucni || this.pevne || cas < this.drzDo)) return;
     if (hned) this.rucni = false;
     if (k !== this.soustredeni) this.drzDo = cas + (k === null ? 1500 : 4200);
@@ -467,13 +478,29 @@ export class MapaView {
     return t;
   }
 
+  /**
+   * Místo stroje vedle dráhy. Další stroje se staví na druhou stranu a dál od sebe,
+   * ale jen na pevninu; u pobřeží by jinak auta stála v moři.
+   */
   private mistoJednotky(koridor: number, usek: number, poradi: number): Bod {
-    const [nx, nz] = kolmice(koridor);
-    const d = 3.4 + poradi * 4.2;
-    const t = this.pevnaZem(koridor, usek);
-    const [x, z] = this.bodKoridoruSvet(koridor, t);
-    const px = x + nx * d;
-    const pz = z + nz * d;
+    const klic = koridor * POCET_USEKU + usek;
+    let mista = this.mista.get(klic);
+    if (!mista) {
+      mista = [];
+      const [nx, nz] = kolmice(koridor);
+      const zaklad = this.pevnaZem(koridor, usek);
+      const zaloha: [number, number][] = [];
+      for (const posun of [0, 0.1, -0.1])
+        for (const d of [3.4, -3.4, 7.6, -7.6]) {
+          const [x, z] = this.bodKoridoruSvet(koridor, Math.min(0.88, zaklad + posun));
+          const px = x + nx * d;
+          const pz = z + nz * d;
+          (jeUkrajina(px, pz) ? mista : zaloha).push([px, pz]);
+        }
+      if (mista.length === 0) mista = zaloha;
+      this.mista.set(klic, mista);
+    }
+    const [px, pz] = mista[poradi % mista.length] as [number, number];
     return [px, vyskaZeme(px, pz) + 0.05, pz];
   }
 

@@ -27,6 +27,7 @@
   "pomoc": {
     "nadpis": "Hilfe aus dem Ausland",
     "vyber": "Wähle ein Paket. Es trifft morgen früh ein.",
+    "vyberPozde": "Wähle ein Paket. Es kommt erst morgen früh an. Für heute Nacht ist es zu spät.",
     "zachytne": "100 Abfangdrohnen",
     "zachytnePopis": "Zehn Einsätze gegen Drohnen. Realer Wert etwa 300.000 $.",
     "stredni": "8 Raketen mittlerer Reichweite",
@@ -82,7 +83,7 @@
     "jednotky": "Wer fährt wohin",
     "naSklade": "Auf Lager: {n}",
     "napoveda": "Wähle eine Einheit und schick sie mit + zu einer Stadt. Den genauen Platz wählt der Kommandeur vor Ort.",
-    "zasobyPomoc": "Mittlere Reichweite: {stredni}, Patriot: {patriot}. Diese Raketen kommen nur als Hilfe.",
+    "zasobyPomoc": "Im Lager: Mittelstrecke {stredni}, Patriot {patriot}.",
     "sance": "Trefferchance",
     "bezMunice": "Die Abfangdrohnen-Teams haben keine Munition. Ohne sie können sie nicht schießen.",
     "pripravit": "Für mich vorbereiten",
@@ -128,8 +129,7 @@
     "zpetMapa": "Zurück zur Karte",
     "jinaSkupina": "Andere Gruppe",
     "celaMapa": "Ganze Karte",
-    "nasviceno": "Scheinwerfer hält das Ziel.",
-    "nasvicenoDaleko": "Angestrahlt. Die Maschinengewehre reichen noch nicht so weit.",
+    "nasvicenoDaleko": "Angestrahlt. Die Abwehr erreicht sie noch nicht.",
     "presunAuto": "MG-Fahrzeug verlegen",
     "posliAuto": "Fahrzeug schicken: {mesto}",
     "zadneAuto": "{mesto}: Hier ist kein freies Fahrzeug.",
@@ -171,7 +171,8 @@
     "pomocNadpis": "Was die Auslandshilfe bewirkt hat",
     "pomocZastavila": "Mit gespendeter Munition gestoppte Ziele: {n}. Ohne sie wären sie weiter auf die Städte geflogen.",
     "bezMunice": "Ziele, die an Einheiten ohne Munition vorbeikamen: {n}.",
-    "pomocZadna": "Heute Nacht hast du nur Eigenes verschossen. Fordere im nächsten Briefing Hilfe an."
+    "pomocZadna": "Heute Nacht hast du nur Eigenes verschossen. Fordere im nächsten Briefing Hilfe an.",
+    "bezPredlohy": "Diese Nacht hat keine reale Vorlage: 170 Ziele, davon 50 Täuschkörper."
   },
   "konce": {
     "odveta": {
@@ -266,7 +267,7 @@
   "tutorial": {
     "nadpis": "Deine erste Nacht",
     "bod1": "Drohnen fliegen auf blauen Bahnen von den roten Punkten zu den Städten.",
-    "bod2": "Tippe auf die Drohnen oder einen Stadtnamen. Der Scheinwerfer zeigt sie den Schützen.",
+    "bod2": "Tippe auf die Drohnen oder einen Stadtnamen. Der Scheinwerfer zeigt sie den MGs und Abfangdrohnen.",
     "bod3": "Eine ballistische Rakete braucht {s} Sekunden. Beim schnellen Alarm Patriot abfeuern.",
     "bod4": "Zu viel auf einmal? Der Knopf Kampfjets schickt Flugzeuge auf die schlimmsten Ziele.",
     "bod5": "Selbst schießen? Der Knopf zum Maschinengewehr setzt dich an die Waffe.",
@@ -274,7 +275,6 @@
   },
   "predlohy": {
     "n1": "1. Dezember 2026: 105 Drohnen",
-    "n2": "eine Spielnacht ohne reale Vorlage: 120 Drohnen",
     "n3": "16. Dezember 2026: 140 Drohnen, davon 75 strahlgetriebene",
     "n4": "19. Dezember 2026: 155 Drohnen und 3 ballistische Raketen",
     "n5": "11. Dezember 2026: 158 Drohnen (107 strahlgetriebene), 33 Marschflugkörper Ch-101, 3 Ch-22/32 und ballistische Raketen"
@@ -338,8 +338,8 @@
     "patriot": "Ballistische Rakete! Ziel: {mesto}. Patriot abfeuern!",
     "patriotNabiji": "{mesto}: Patriot lädt noch nach.",
     "bezPatriotu": "{mesto}: Eine ballistische Rakete kommt, hier steht kein Patriot.",
-    "nasvit": "{mesto}: Tippe auf die Drohnen und strahle sie an.",
-    "strili": "Scheinwerfer hält das Ziel. Die Maschinengewehre feuern.",
+    "nasvit": "{mesto}: Tippe auf die Drohnen, damit die Abwehr sie sieht!",
+    "strili": "Der Scheinwerfer hält das Ziel. Die Abwehr schießt.",
     "stihacka": "{mesto}: Marschflugkörper im Anflug. Kampfjets starten!",
     "presun": "{mesto} hat keine MGs. Schick ein Fahrzeug!",
     "kamPresun": "Wohin soll das Fahrzeug? Tippe auf eine Stadt.",

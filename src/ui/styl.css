@@ -1872,3 +1872,63 @@ p {
     height: calc(100dvh - 62px);
   }
 }
+
+/* v klidu běží hodiny rychleji, ať je vidět, že čas letí schválně */
+.hud-hodiny {
+  position: relative;
+}
+
+.hud-hodiny.bezi-rychle {
+  color: var(--akcent);
+}
+
+.hud-hodiny.bezi-rychle::after {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: -5px;
+  content: '› › ›';
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+/* v noci musí být na telefonu všech šest měst vidět bez posouvání */
+@media (max-width: 899px) {
+  .faze-noc .karta-ovladani {
+    padding: 8px;
+  }
+
+  .faze-noc .karta-ovladani .poznamka:not(.upozorneni) {
+    display: none;
+  }
+
+  .faze-noc .mapa-host {
+    height: calc(100vh - 348px);
+    height: calc(100dvh - 348px);
+  }
+
+  .faze-noc .obsah {
+    padding: 6px 8px 24px;
+  }
+
+  .mesta-noc {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .mesto-tl {
+    min-height: 70px;
+    padding: 6px 6px 15px 8px;
+    font-size: 0.95rem;
+  }
+
+  .mesto-tl .obrana-druh svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .faze-noc .tl-presun-rucne {
+    min-height: 44px;
+    margin-top: 6px;
+  }
+}

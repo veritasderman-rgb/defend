@@ -9,7 +9,7 @@ describe('balance.json', () => {
     expect(overBalance(B)).toEqual([]);
   });
 
-  it('plná obrana stojí 9 875 000 $ a má 75 + 61 skupin (součty z balance.json)', () => {
+  it('plná obrana stojí 10 175 000 $ a má 85 + 61 skupin (součty z balance.json)', () => {
     let levne = 0;
     let proudove = 0;
     let cena = 0;
@@ -22,9 +22,9 @@ describe('balance.json', () => {
       proudove += p;
       cena += l * cenaLevne + p * cenaProudove;
     }
-    expect(levne).toBe(75);
+    expect(levne).toBe(85);
     expect(proudove).toBe(61);
-    expect(cena).toBe(9_875_000);
+    expect(cena).toBe(10_175_000);
     expect(levne).toBe(B.kontrola.skupinVrtulovychANavnad);
     expect(proudove).toBe(B.kontrola.skupinProudovych);
     expect(cena).toBe(B.kontrola.planaObranaUSD);
@@ -38,7 +38,9 @@ describe('balance.json', () => {
         sc.ikony.proudovy * B.jednotky.protidronove.cenaZasahu
       );
     };
-    expect([1, 2, 3, 4, 5].map(cena)).toEqual([630_000, 720_000, 2_265_000, 3_305_000, 2_955_000]);
+    expect([1, 2, 3, 4, 5].map(cena)).toEqual([
+      630_000, 1_020_000, 2_265_000, 3_305_000, 2_955_000,
+    ]);
   });
 
   it('strop rozpočtu za celou hru je 7 900 000 $', () => {

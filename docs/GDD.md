@@ -74,8 +74,8 @@ Hráč má 7 druhů jednotek a 19 kusů na 6 koridorů. Dva druhy munice se kupu
 
 | Jednotka | Kusů | Cena jednoho zásahu | Zásoba | Dosah | Přebití |
 | --- | --- | --- | --- | --- | --- |
-| Mobilní palebná skupina | 6 | 0 $ ve hře (reálně stovky dolarů za munici, můj odhad) | neomezená | 1 úsek | 6 s |
-| Tým záchytných dronů | 4 | 30 000 $ (10 dronů po 3 000 $) | kupuje se | 2 úseky | 4 s |
+| Mobilní palebná skupina | 6 | 0 $ ve hře (reálně stovky dolarů za munici, můj odhad) | neomezená | 2 úseky | 10 s |
+| Tým záchytných dronů | 4 | 30 000 $ (10 dronů po 3 000 $) | kupuje se | 2 úseky | 8 s |
 | Protidronové rakety | 2 | 125 000 $ (5 raket po 25 000 $) | kupuje se | 2 úseky | 8 s |
 | REB (rušení) | 2 | 0 $ | trvale | 1 úsek | bez |
 | Komplet středního dosahu | 2 | nekupuje se (reálně 430 000 až 500 000 $ za střelu IRIS-T, 1 až 1,5 mil. $ za AMRAAM) | 10 střel + zahraniční pomoc | 3 úseky | 10 s |
@@ -86,12 +86,12 @@ Hráč má 7 druhů jednotek a 19 kusů na 6 koridorů. Dva druhy munice se kupu
 
 | Jednotka | Vrtulový | Proudový | Plochá dráha | Balistická |
 | --- | --- | --- | --- | --- |
-| Mobilní palebná skupina | 35 % | 10 % | 0 % | 0 % |
-| Tým záchytných dronů | 70 % | 30 % | 0 % | 0 % |
-| Protidronové rakety | 85 % | 65 % | 40 % | 0 % |
+| Mobilní palebná skupina | 15 % | 10 % | 0 % | 0 % |
+| Tým záchytných dronů | 45 % | 25 % | 0 % | 0 % |
+| Protidronové rakety | 85 % | 55 % | 40 % | 0 % |
 | REB (rušení) | 25 % | 10 % | 0 % | 0 % |
-| Komplet středního dosahu | 90 % | 85 % | 80 % | 0 % |
-| Letka stíhaček | 95 % | 90 % | 90 % | 0 % |
+| Komplet středního dosahu | 80 % | 75 % | 80 % | 0 % |
+| Letka stíhaček | 95 % | 85 % | 90 % | 0 % |
 | Patriot, salva 2 střel | 95 % | 95 % | 95 % | 80 % |
 | Patriot, 1 střela | 90 % | 90 % | 90 % | 45 % |
 
@@ -111,13 +111,14 @@ Patriot použitý na dron hra dovolí, ale ukáže varování s poměrem náklad
 Hráč může nasvítit jednu skupinu dronů. Klepne na ni na mapě, nebo na ni míří a střílí z pohledu střelce. Obojí dělá v pravidlech totéž (`svetlomet` v `balance.json`):
 
 - Nasvícení trvá 5 sekund a drží se nejvýš jednoho cíle. Další klepnutí ho přesune.
-- Mobilní skupiny na nasvícený cíl střílejí přednostně a jejich šance na zásah stoupne o 20 procentních bodů (vrtulový Šáhed z 35 % na 55 %).
+- Kulomety a záchytné drony střílejí na nasvícený cíl přednostně a jejich šance na zásah stoupne o 30 procentních bodů (vrtulový Šáhed z 15 na 45 % u kulometů a ze 45 na 75 % u záchytných dronů). Světlomet je tak hlavní práce hráče: robot, který nesvítí a nic nerozkazuje, zneškodní asi polovinu cílů.
+- Když hráč nemá co dělat (drony jsou daleko a neletí střela), běží čas třikrát rychleji (`casovani.zrychleniKlidu`). Jakmile se cíl dostane na dostřel, vrátí se na normální rychlost. Na výsledek noci to vliv nemá.
 - Na střely s plochou dráhou letu a balistické střely světlomet nefunguje, kulomet je nezastaví.
 - Míření v pohledu střelce rozhoduje jen o tom, na který cíl se svítí. O zásahu vždy rozhoduje simulace, takže stejné semínko a stejné příkazy dají stejný výsledek.
 
 ## Ekonomika
 
-Hráč dostane za celou hru nejvýš 7,9 mil. $, plná obrana kupovanou municí by stála 9,875 mil. $. Rozpočet tedy pokryje nejvýš 80 %.
+Hráč dostane za celou hru nejvýš 7,9 mil. $, plná obrana kupovanou municí by stála 10,175 mil. $. Rozpočet tedy pokryje nejvýš 78 %.
 
 - **Start:** 2,3 mil. $.
 - **Každé ráno:** +1,1 mil. $ (čtyřikrát, celkem 4,4 mil. $).
@@ -129,11 +130,11 @@ Cena plné obrany, kdyby hráč střílel na každou skupinu včetně návnad a 
 | Noc | Vrtulové a návnady (30 000 $ za skupinu) | Proudové (125 000 $ za skupinu) | Celkem |
 | --- | --- | --- | --- |
 | 1 | 21 skupin | 0 | 630 000 $ |
-| 2 | 24 skupin | 0 | 720 000 $ |
+| 2 | 34 skupin | 0 | 1 020 000 $ |
 | 3 | 13 skupin | 15 skupin | 2 265 000 $ |
 | 4 | 6 skupin | 25 skupin | 3 305 000 $ |
 | 5 | 11 skupin | 21 skupin | 2 955 000 $ |
-| Celkem | 75 skupin | 61 skupin | 9 875 000 $ |
+| Celkem | 85 skupin | 61 skupin | 10 175 000 $ |
 
 Rozdíl hráč dožene jednotkami zdarma (mobilní skupiny, rušení, stíhačky), tím, že nestřílí na návnady za 630 000 $, a údery do týlu.
 
@@ -177,7 +178,7 @@ Každá noc přidá jeden nový problém a její velikost odpovídá skutečném
 | Noc | Předloha | Vrtulové | Proudové | Návnady | Plochá dráha | Balistické | Co noc učí |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1. 12.: 105 dronů | 105 (21) | 0 | 0 | 0 | 0 | Rozmístění do koridorů |
-| 2 | herní, 120 dronů | 80 (16) | 0 | 40 (8) | 0 | 0 | Nestřílet na všechno |
+| 2 | herní, 170 dronů | 120 (24) | 0 | 50 (10) | 0 | 0 | Nestřílet na všechno |
 | 3 | 16. 12.: 140 dronů, z toho 75 proudových, a balistické střely | 40 (8) | 75 (15) | 25 (5) | 0 | 0 | Levná obrana nestačí |
 | 4 | 19. 12.: 155 dronů a 3 balistické střely | 15 (3) | 125 (25) | 15 (3) | 0 | 3 | Kdy pustit Patriot |
 | 5 | 11. 12.: 158 dronů (107 proudových), 33 Ch-101, 3 Ch-22/32, balistické střely a Zirkony | 30 (6) | 105 (21) | 25 (5) | 36 | 8 | Všechno najednou, cíl energetika |
@@ -309,12 +310,12 @@ Cílová pásma jsou návrh, ne změřená data.
 
 **Výsledek robotů** (300 her na robota, hodnoty jsou z automatických hráčů, ne od lidí):
 
-- Průměrný robot zneškodní 86,4 % cílů. Konec Odveta získá 29,7 %, Ubráněno 41,7 % a Těžké ztráty 28,7 % her.
-- Optimální robot zneškodní 89,2 % cílů a konec Odveta získá v 97,3 % her.
-- Pasivní robot zneškodní 64,7 % cílů a v 88,3 % her skončí s Těžkými ztrátami.
-- Nejlepší jednotlivá hra zneškodnila 95,6 % cílů. Celou hru bez průniku neodehrál žádný robot.
-- Jednotlivou noc bez průniku optimální robot uhraje: první v 80 % her, druhou v 83 %, třetí v 24 %, čtvrtou v 0,3 % a pátou nikdy. Jestli má i první noc vždycky bolet, je na rozhodnutí.
-- Průměrný robot je těsně nad cílovým pásmem (70 až 85 % zneškodněných, Odveta 15 až 25 %). Čísla se nezpřísňují, dokud hru nezahrají lidé: robot nedělá chyby z nepozornosti a nehraje na telefonu.
+- Průměrný robot zneškodní 83,0 % cílů. Konec Odveta získá 24,0 %, Ubráněno 39,0 % a Těžké ztráty 37,0 % her. Obě čísla jsou v cílovém pásmu.
+- Optimální robot zneškodní 87,9 % cílů a konec Odveta získá v 95,7 % her.
+- Pasivní robot, který jen kupuje levnou munici a nic nerozkazuje, zneškodní 48,3 % cílů.
+- Nejlepší jednotlivá hra zneškodnila 94,8 % cílů. Celou hru bez průniku neodehrál žádný robot.
+- Jednotlivou noc bez průniku optimální robot uhraje: první v 59 % her, druhou v 54 %, třetí ve 20 %, čtvrtou v 0,7 % a pátou nikdy.
+- 22. 12. 2026 se čísla zpřísnila. V prvních dvou nocích dřív neproniklo skoro nic a hráč většinu času jen čekal. Druhá noc je proto větší, kulomety a záchytné drony samy trefují méně a světlomet jim pomáhá víc.
 
 **Stále chybí:** počet balistických střel vypuštěných 11. 12., cena střely Ch-32 a munice mobilních skupin (v dokumentu je můj odhad). Cena Ch-22 je asi 1 mil. $ (Forbes Ukraine, 2024).
 

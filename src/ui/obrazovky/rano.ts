@@ -41,7 +41,10 @@ export function ranoObrazovka(r: Ridic): Uklid {
     radky.push(
       el('p', {
         cls: 'poznamka',
-        text: t('rano.predloha', { predloha: t(`predlohy.n${noc.noc}`) }),
+        text:
+          noc.noc === 2
+            ? t('rano.bezPredlohy')
+            : t('rano.predloha', { predloha: t(`predlohy.n${noc.noc}`) }),
       }),
     );
     // druhá noc skutečnou předlohu nemá

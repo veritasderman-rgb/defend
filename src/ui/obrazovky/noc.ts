@@ -45,6 +45,9 @@ export function nocObrazovka(r: Ridic): Uklid {
   let videne: VisibleThreat[] = [];
   let zpravaDo = 0;
   let rychlost: 1 | 2 = 1;
+  /** hráč právě nemá co dělat */
+  let klid = false;
+  let tempo = 1;
   let udalosti: BojovaUdalost[] = [];
 
   const pr = preklad();
@@ -300,7 +303,9 @@ export function nocObrazovka(r: Ridic): Uklid {
 
   let podpisPanelu = '';
   function obnovPanel(): void {
-    const h = videne.find((x) => x.id === vybranaH) ?? null;
+    const vybrana = videne.find((x) => x.id === vybranaH) ?? null;
+    // obyčejný dron stačí nasvítit; volby má jen řízená střela a odhalená návnada
+    const h = vybrana && (vybrana.druh === 'plocha' || vybrana.odhalenaNavnada) ? vybrana : null;
     if (!h) {
       if (vybranaH !== null) vybranaH = null;
       cekaPatriot = null;
@@ -545,8 +550,9 @@ export function nocObrazovka(r: Ridic): Uklid {
       return;
     }
     zvuk.hraj('svetlomet', { pan: mapa?.panorama(cil.koridor, cil.poloha) ?? 0 });
-    const dosah = s.units.some((u) => stoji(u) && u.koridor === cil.koridor && u.usek === cil.usek);
-    hlas(t(dosah ? 'noc.nasviceno' : 'noc.nasvicenoDaleko'));
+    const dosah = naDostrel(s, [cil]).length > 0;
+    // když obrana dosáhne, řekne to pokyn nahoře
+    if (!dosah) hlas(t('noc.nasvicenoDaleko'));
   }
 
   function nasvit(id: number): boolean {
@@ -697,7 +703,10 @@ export function nocObrazovka(r: Ridic): Uklid {
     const delta = predchozi ? Math.min(0.25, (cas - predchozi) / 1000) : 0;
     predchozi = cas;
     if (!uvodNoci) {
-      akumulator += delta * rychlost;
+      // dokud drony neletí na dostřel, hráč nečeká: čas se plynule rozběhne a před bojem zase zpomalí
+      const chci = klid && s.pauzaKroku === 0 ? b.casovani.zrychleniKlidu : 1;
+      tempo += (chci - tempo) * Math.min(1, delta * (chci > tempo ? 1.5 : 8));
+      akumulator += delta * Math.max(rychlost, tempo);
       while (akumulator >= dt - 1e-9 && s.phase === 'noc') {
         step(s, udalosti);
         akumulator -= dt;
@@ -767,6 +776,11 @@ export function nocObrazovka(r: Ridic): Uklid {
         ukazatel: uvodNoci ? null : ukol.ukazatel,
       });
     }
+    klid =
+      !presunKrok &&
+      ['klid', 'cekej', 'strelecPrazdno'].includes(ukol.klic) &&
+      !videne.some((h) => h.druh === 'plocha' || h.druh === 'balisticka');
+    hodiny.classList.toggle('bezi-rychle', tempo > 1.4);
     if (!uvodNoci) pruh.ukaz(ukol, true);
     stihackyTl.classList.toggle('pulzuje', ukol.prvek === 'stihacka');
     stihackyTl.classList.toggle('tl-hlavni', ukol.prvek === 'stihacka');

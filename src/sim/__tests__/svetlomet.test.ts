@@ -41,16 +41,19 @@ function pridej(s: GameState, druh: DruhHrozby, koridor: number, poloha: number)
 }
 
 describe('světlomet', () => {
-  it('zvedne šanci mobilní skupiny o přídavek z balance.json, ostatním ne', () => {
+  it('zvedne šanci kulometů a záchytných dronů o přídavek z balance.json, ostatním ne', () => {
     const s = noc();
     const t = pridej(s, 'vrtulovy', 5, 2.1);
     const mobilni = s.units.find((u) => u.druh === 'mobilni' && u.koridor === 5)!;
     const zachytne = s.units.find((u) => u.druh === 'zachytne')!;
     const pred = sanceZasahu(s, mobilni, t);
     const predZ = sanceZasahu(s, zachytne, t);
+    const stredni = s.units.find((u) => u.druh === 'stredni')!;
+    const predS = sanceZasahu(s, stredni, t);
     expect(command(s, { typ: 'nasvitit', threatId: t.id }).ok).toBe(true);
     expect(sanceZasahu(s, mobilni, t)).toBeCloseTo(pred + b.svetlomet.pridavekMobilni);
-    expect(sanceZasahu(s, zachytne, t)).toBe(predZ);
+    expect(sanceZasahu(s, zachytne, t)).toBeCloseTo(predZ + b.svetlomet.pridavekZachytne);
+    expect(sanceZasahu(s, stredni, t)).toBe(predS);
     expect(visibleThreats(s)[0]?.nasviceno).toBe(true);
   });
 

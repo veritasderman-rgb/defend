@@ -103,6 +103,8 @@ export interface Balance {
     delkaOdvety: number;
     pauzyZaNoc: number;
     delkaPauzy: number;
+    /** kolikrát rychleji běží noc, když hráč nemá co dělat */
+    zrychleniKlidu: number;
     presunMobilni: number;
   };
   mapa: { pocetUseku: number; koridory: BalanceKoridor[] };
@@ -113,7 +115,7 @@ export interface Balance {
   ucinnost: Record<KlicUcinnosti, Record<DruhUcinnosti, number>>;
   patriot: { varovaniPomer: number };
   /** hráč nasvítí skupinu dronů: mobilní skupiny na ni střílejí přednostně a přesněji */
-  svetlomet: { trvani: number; pridavekMobilni: number };
+  svetlomet: { trvani: number; pridavekMobilni: number; pridavekZachytne: number };
   ekonomika: {
     start: number;
     ranniPrijem: number;

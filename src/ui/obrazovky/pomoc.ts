@@ -11,7 +11,7 @@ const BALICKY: DruhBalicku[] = ['zachytne', 'stredni', 'patriot'];
 
 export function otevriPomoc(r: Ridic, naZavreni: () => void): HTMLElement {
   const hodiSe = doporucenaPomoc(r.stav);
-  let vybrany: DruhBalicku | null = hodiSe;
+  let vybrany: DruhBalicku | null = hodiSe ?? 'patriot';
   const telo = el('div', { cls: 'dialog-telo' });
   let zavrit: () => void = () => undefined;
   const okno = dialog([telo], () => zavrit());
@@ -23,7 +23,7 @@ export function otevriPomoc(r: Ridic, naZavreni: () => void): HTMLElement {
   const vykresliVyber = (): void => {
     telo.replaceChildren();
     telo.appendChild(el('h2', { text: t('pomoc.nadpis') }));
-    telo.appendChild(el('p', { text: t('pomoc.vyber') }));
+    telo.appendChild(el('p', { text: t(hodiSe ? 'pomoc.vyber' : 'pomoc.vyberPozde') }));
     const seznam = el('div', {
       cls: 'balicky',
       attrs: { role: 'radiogroup', 'aria-label': t('pomoc.nadpis') },

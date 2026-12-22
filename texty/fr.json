@@ -27,6 +27,7 @@
   "pomoc": {
     "nadpis": "Aide étrangère",
     "vyber": "Choisis un colis. Il arrive demain matin.",
+    "vyberPozde": "Choisis un colis. Il n’arrivera que demain matin. Trop tard pour cette nuit.",
     "zachytne": "100 drones intercepteurs",
     "zachytnePopis": "Dix interceptions de drones. Valeur réelle : environ 300 000 $.",
     "stredni": "8 missiles de moyenne portée",
@@ -82,7 +83,7 @@
     "jednotky": "Qui va où",
     "naSklade": "En stock : {n}",
     "napoveda": "Choisis une unité et envoie-la vers une ville avec +. Le commandant sur place choisit l’endroit exact.",
-    "zasobyPomoc": "Moyenne portée : {stredni}, Patriot : {patriot}. Ces missiles n'arrivent que sous forme d'aide.",
+    "zasobyPomoc": "En stock : moyenne portée {stredni}, Patriot {patriot}.",
     "sance": "Chances de toucher",
     "bezMunice": "Les équipes de drones intercepteurs n’ont pas de munitions. Sans elles, elles ne tirent pas.",
     "pripravit": "Préparer pour moi",
@@ -128,8 +129,7 @@
     "zpetMapa": "Retour à la carte",
     "jinaSkupina": "Autre groupe",
     "celaMapa": "Toute la carte",
-    "nasviceno": "Le projecteur tient la cible.",
-    "nasvicenoDaleko": "Cible éclairée. Les mitrailleuses sont encore trop loin.",
+    "nasvicenoDaleko": "Éclairés. La défense ne les atteint pas encore.",
     "presunAuto": "Déplacer un véhicule",
     "posliAuto": "Envoyer un véhicule : {mesto}",
     "zadneAuto": "{mesto} : aucun véhicule libre ici.",
@@ -171,7 +171,8 @@
     "pomocNadpis": "Ce qu’a fait l’aide étrangère",
     "pomocZastavila": "Cibles arrêtées par les munitions données : {n}. Sans elles, elles auraient continué vers les villes.",
     "bezMunice": "Cibles passées devant des unités à court de munitions : {n}.",
-    "pomocZadna": "Cette nuit, tu n’as tiré que tes propres munitions. Demande de l’aide au prochain briefing."
+    "pomocZadna": "Cette nuit, tu n’as tiré que tes propres munitions. Demande de l’aide au prochain briefing.",
+    "bezPredlohy": "Cette nuit n’a pas de modèle réel : 170 cibles, dont 50 leurres."
   },
   "konce": {
     "odveta": {
@@ -266,7 +267,7 @@
   "tutorial": {
     "nadpis": "Ta première nuit",
     "bod1": "Les drones suivent les routes bleues, des points rouges vers les villes.",
-    "bod2": "Touche les drones ou le nom d’une ville. Le projecteur les montre aux mitrailleurs.",
+    "bod2": "Touche les drones ou le nom d’une ville. Le projecteur les montre aux mitrailleuses et aux drones intercepteurs.",
     "bod3": "Un missile balistique met {s} secondes. Quand l’alarme rapide sonne, tire avec le Patriot.",
     "bod4": "Débordé ? Le bouton Chasseurs envoie les avions sur les pires cibles.",
     "bod5": "Tu veux tirer toi-même ? Le bouton de la mitrailleuse te place derrière l’arme.",
@@ -274,7 +275,6 @@
   },
   "predlohy": {
     "n1": "1er décembre 2026 : 105 drones",
-    "n2": "une nuit de jeu sans modèle réel : 120 drones",
     "n3": "16 décembre 2026 : 140 drones, dont 75 à réaction",
     "n4": "19 décembre 2026 : 155 drones et 3 missiles balistiques",
     "n5": "11 décembre 2026 : 158 drones (107 à réaction), 33 missiles Kh-101, 3 Kh-22/32 et des missiles balistiques"
@@ -338,8 +338,8 @@
     "patriot": "Missile balistique ! Cible : {mesto}. Tire Patriot !",
     "patriotNabiji": "{mesto} : Patriot recharge encore.",
     "bezPatriotu": "{mesto} : un missile balistique arrive et il n'y a pas de Patriot ici.",
-    "nasvit": "{mesto} : touche les drones pour les éclairer.",
-    "strili": "Le projecteur tient la cible. Les mitrailleuses tirent.",
+    "nasvit": "{mesto} : touche les drones pour que la défense les voie !",
+    "strili": "Le projecteur tient la cible. La défense tire.",
     "stihacka": "{mesto} : missile de croisière. Envoie les chasseurs !",
     "presun": "{mesto} n’a pas de mitrailleuse. Envoie un véhicule !",
     "kamPresun": "Où va le véhicule ? Touche une ville.",

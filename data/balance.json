@@ -13,7 +13,8 @@
     "konce.odolnostMin",
     "udery.posledniRanoZakaz",
     "cile.opravaZaRano",
-    "svetlomet"
+    "svetlomet",
+    "casovani.zrychleniKlidu"
   ],
   "casovani": {
     "dt": 0.1,
@@ -25,7 +26,8 @@
     "delkaOdvety": 30,
     "pauzyZaNoc": 3,
     "delkaPauzy": 10,
-    "presunMobilni": 5
+    "presunMobilni": 5,
+    "zrychleniKlidu": 3
   },
   "mapa": {
     "pocetUseku": 4,
@@ -144,8 +146,8 @@
       "pocet": 6,
       "rezim": "auto",
       "dosahTyp": "useky",
-      "dosah": 1,
-      "prebiti": 6,
+      "dosah": 2,
+      "prebiti": 10,
       "cenaZasahu": 0,
       "realnaCenaZasahu": 300,
       "kupuje": false,
@@ -184,7 +186,7 @@
       "rezim": "auto",
       "dosahTyp": "useky",
       "dosah": 2,
-      "prebiti": 4,
+      "prebiti": 8,
       "cenaZasahu": 30000,
       "realnaCenaZasahu": 30000,
       "dronuNaZasah": 10,
@@ -325,20 +327,20 @@
   },
   "ucinnost": {
     "mobilni": {
-      "vrtulovy": 0.35,
+      "vrtulovy": 0.15,
       "proudovy": 0.1,
       "plocha": 0,
       "balisticka": 0
     },
     "zachytne": {
-      "vrtulovy": 0.7,
-      "proudovy": 0.3,
+      "vrtulovy": 0.45,
+      "proudovy": 0.25,
       "plocha": 0,
       "balisticka": 0
     },
     "protidronove": {
       "vrtulovy": 0.85,
-      "proudovy": 0.65,
+      "proudovy": 0.55,
       "plocha": 0.4,
       "balisticka": 0
     },
@@ -349,14 +351,14 @@
       "balisticka": 0
     },
     "stredni": {
-      "vrtulovy": 0.9,
-      "proudovy": 0.85,
+      "vrtulovy": 0.8,
+      "proudovy": 0.75,
       "plocha": 0.8,
       "balisticka": 0
     },
     "stihacka": {
       "vrtulovy": 0.95,
-      "proudovy": 0.9,
+      "proudovy": 0.85,
       "plocha": 0.9,
       "balisticka": 0
     },
@@ -378,7 +380,8 @@
   },
   "svetlomet": {
     "trvani": 5,
-    "pridavekMobilni": 0.2
+    "pridavekMobilni": 0.3,
+    "pridavekZachytne": 0.3
   },
   "ekonomika": {
     "start": 2300000,
@@ -471,19 +474,19 @@
     },
     {
       "noc": 2,
-      "predloha": "herní, 120 dronů",
+      "predloha": "herní, 170 dronů",
       "ucime": "Nestřílet na všechno",
       "kusy": {
-        "vrtulovy": 80,
+        "vrtulovy": 120,
         "proudovy": 0,
-        "navnada": 40,
+        "navnada": 50,
         "plocha": 0,
         "balisticka": 0
       },
       "ikony": {
-        "vrtulovy": 16,
+        "vrtulovy": 24,
         "proudovy": 0,
-        "navnada": 8,
+        "navnada": 10,
         "plocha": 0,
         "balisticka": 0
       }
@@ -578,8 +581,8 @@
     "odvetaMinRozpocet": 550000
   },
   "kontrola": {
-    "planaObranaUSD": 9875000,
-    "skupinVrtulovychANavnad": 75,
+    "planaObranaUSD": 10175000,
+    "skupinVrtulovychANavnad": 85,
     "skupinProudovych": 61,
     "stropRozpoctuUSD": 7900000,
     "skutecneZneskodneni19_12": {

@@ -126,7 +126,7 @@ Cílová pásma: průměrný robot 70–85 % zneškodněných cílů, optimáln�
 
 Každé pravidlo z GDD má test v `src/sim/__tests__/`. Povinné kontrolní body:
 
-- součty plné obrany: 9 875 000 $, 75 a 61 skupin
+- součty plné obrany: 10 175 000 $, 85 a 61 skupin
 - strop rozpočtu 7 900 000 $
 - salva dvou střel Patriot zastaví balistický cíl v 80 % ±1 % z 10 000 pokusů
 - žádost o pomoc z 5. brífinku nedorazí
@@ -137,6 +137,8 @@ Každé pravidlo z GDD má test v `src/sim/__tests__/`. Povinné kontrolní body
 ## Účet zahraniční pomoci a pocit ohrožení
 
 - `aid.zbyva` drží munici z balíčků, která ještě leží ve skladu. `vydejMunici` ji odebírá jako první a `NightStats.kusuPomoci` počítá, co zastavila. `kusuBezMunice` počítá cíle, které měla na dostřel nabitá jednotka s prázdným skladem (`Threat.bezMunice`) a které potom prošly. Na náhodu ani výsledek hry to vliv nemá.
-- `doporucenaPomoc` vybere balíček, který se hodí na příští noc.
+- `doporucenaPomoc` vybere balíček, který se hodí na příští noc: Patriot na balistické střely, jinak střední dosah (nedá se koupit), pak záchytné drony.
+- `doporucenyNakup` kupuje podle čekané spotřeby, záchytné drony napřed, zbytek na rakety.
+- `src/ui/__tests__/pokyny.test.ts` hraje hru jen podle pokynů na obrazovce a hlídá, že rady hráče nevedou do prohry.
 - `src/ui/obrazovky/hrozba.ts` je jen vzhled: poplach, otřes, rudý okraj, zprávy z měst, vibrace.
 - Uložená hra má verzi 2, starší uložení se zahodí.

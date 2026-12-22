@@ -183,11 +183,17 @@ export function jeNasviceno(state: GameState, t: Threat): boolean {
   return n !== null && n.threatId === t.id && state.tick < n.doTicku;
 }
 
+/** Kulomety i piloti záchytných dronů míří očima, světlomet jim pomáhá. */
+function naSvetlo(u: Unit): boolean {
+  return u.druh === 'mobilni' || u.druh === 'zachytne';
+}
+
 /** Šance automatické palby včetně přídavku za světlomet. */
 export function sanceZasahu(state: GameState, u: Unit, t: Threat): number {
   const p = ucinnost(state.balance, u.druh as KlicUcinnosti, t.druh);
-  if (p <= 0 || u.druh !== 'mobilni' || !jeNasviceno(state, t)) return p;
-  return Math.min(1, p + state.balance.svetlomet.pridavekMobilni);
+  if (p <= 0 || !naSvetlo(u) || !jeNasviceno(state, t)) return p;
+  const s = state.balance.svetlomet;
+  return Math.min(1, p + (u.druh === 'mobilni' ? s.pridavekMobilni : s.pridavekZachytne));
 }
 
 function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]): void {
@@ -208,8 +214,8 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
       t.bezMunice = true;
       continue;
     }
-    // nasvícený cíl má pro mobilní skupinu přednost
-    if (u.druh === 'mobilni' && jeNasviceno(state, t)) {
+    // nasvícený cíl má přednost
+    if (naSvetlo(u) && jeNasviceno(state, t)) {
       nejlepsi = t;
       break;
     }
@@ -253,6 +259,13 @@ function posun(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
 function uzavriNoc(state: GameState): void {
   const b = state.balance;
   const s = state.nightStats;
+  // auto, které je při svítání na cestě, dojede
+  for (const u of state.units) {
+    if (!u.presun) continue;
+    u.koridor = u.presun.koridor;
+    u.usek = u.presun.usek;
+    u.presun = null;
+  }
   s.mrtvi = Math.round(s.mrtviPresne);
   s.zranenych = Math.round(s.zranenychPresne);
   s.mestaBezProudu = state.targets.filter(
