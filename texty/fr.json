@@ -31,11 +31,11 @@
     "zachytne": "100 drones intercepteurs",
     "zachytnePopis": "Dix interceptions de drones. Valeur réelle : environ 300 000 $.",
     "stredni": "8 missiles de moyenne portée",
-    "stredniPopis": "Contre les missiles de croisière. Valeur réelle : environ 3,6 M$.",
+    "stredniPopis": "Contre les drones à réaction et les missiles de croisière. Valeur réelle : environ 3,6 M$.",
     "patriot": "2 missiles Patriot",
     "patriotPopis": "Une salve contre un missile balistique. Valeur réelle : environ 8 M$.",
     "potvrdit": "Envoyer la demande",
-    "hodiSe": "Le plus utile demain"
+    "hodiSe": "Le plus utile maintenant"
   },
   "sbirka": {
     "kartaNadpis": "Voici comment l'aide arrive réellement",
