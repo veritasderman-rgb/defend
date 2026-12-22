@@ -171,11 +171,7 @@ function zrod(state: GameState, index: number, udalosti?: BojovaUdalost[]): void
     odhaleno: false,
     zakaz: false,
     rebHodil: [],
-    // na balistickou střelu míří jen Patriot, rozhoduje sklad ve chvíli, kdy se objeví
-    bezMunice:
-      sp.druh === 'balisticka' &&
-      state.stock.patriot < 1 &&
-      state.units.some((u) => u.druh === 'patriot' && u.koridor === sp.koridor),
+    bezMunice: false,
   };
   state.threats.push(t);
   vstupDoUseku(state, t, 0, udalosti);
@@ -233,6 +229,13 @@ function vystrelJednotky(state: GameState, u: Unit, udalosti?: BojovaUdalost[]):
   if (zasah) zneskodni(state, nejlepsi, zPomoci);
 }
 
+/** Nabitá baterie bez střel vidí balistickou střelu na své město a nemá čím odpovědět. */
+function oznacPrazdnyPatriot(state: GameState, u: Unit): void {
+  if (u.koridor === null || state.stock.patriot >= 1 || state.tick < u.prebitiDoTicku) return;
+  for (const t of state.threats)
+    if (t.druh === 'balisticka' && t.koridor === u.koridor) t.bezMunice = true;
+}
+
 function posun(state: GameState, t: Threat, udalosti?: BojovaUdalost[]): void {
   const b = state.balance;
   const predtim = usekHrozby(b, t.poloha);
@@ -284,6 +287,7 @@ export function step(state: GameState, udalosti?: BojovaUdalost[]): void {
     zrod(state, 0, udalosti);
   for (const u of state.units) {
     if (b.jednotky[u.druh].rezim === 'auto') vystrelJednotky(state, u, udalosti);
+    else if (u.druh === 'patriot') oznacPrazdnyPatriot(state, u);
   }
   for (const t of [...state.threats]) posun(state, t, udalosti);
   state.tick += 1;

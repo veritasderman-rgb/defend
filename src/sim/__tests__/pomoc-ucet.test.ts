@@ -63,6 +63,26 @@ describe('účet zahraniční pomoci', () => {
     expect(s.nightStats.kusuBezMunice).toBe(5);
   });
 
+  it('balistická střela se počítá, jen když má baterie nabito a sklad je prázdný', () => {
+    const zkus = (strel: number, prebiti: number): number => {
+      const s = createGame(3, vychoziBalance);
+      command(s, { typ: 'dokoncitBrifink' });
+      command(s, { typ: 'zacitNoc' });
+      s.spawnQueue = [{ tick: 0, vlna: 1, druh: 'balisticka', koridor: 0, kusu: 1, cil: 'obytna' }];
+      for (const u of s.units) {
+        u.koridor = u.id === 'patriot-1' ? 0 : null;
+        if (u.id === 'patriot-1') u.prebitiDoTicku = prebiti;
+      }
+      s.stock.patriot = strel;
+      for (let i = 0; i < 100; i++) step(s);
+      expect(s.nightStats.kusuProslo).toBe(1);
+      return s.nightStats.kusuBezMunice;
+    };
+    expect(zkus(0, 0)).toBe(1);
+    expect(zkus(5, 0)).toBe(0);
+    expect(zkus(0, 500)).toBe(0);
+  });
+
   it('doporučí balíček podle toho, co letí příští noc', () => {
     const s = createGame(1, vychoziBalance);
     expect(doporucenaPomoc(s)).toBe('zachytne');
