@@ -47,9 +47,8 @@ Otáčení modelu v kartě, náhledy strojů, líné načítání, záložní hr
 | --- | --- |
 | Potvrzení siluet člověkem, který techniku zná | A |
 | Zkouška na skutečných telefonech: plynulost, zahřívání, zvuk | A |
-| Obrázek výsledku ke sdílení a náhled odkazu pro sítě | B |
+| Obrázek výsledku ke sdílení (náhled odkazu `public/nahled.jpg` je hotový) | B |
 | Počasí podle noci: mraky, sníh, mlha | B |
-| Graf nocí v závěru | B |
 | Režim pro barvoslepé, kontrola kontrastu | B |
 | Měřítko v kartě: silueta člověka vedle stroje | B |
 | Detailní cíle odvety z Blenderu | B |
@@ -83,3 +82,10 @@ Otáčení modelu v kartě, náhledy strojů, líné načítání, záložní hr
 - Modely jsou bez skutečných značek jednotek, čísel a jmen.
 - Žádné záběry na lidi a mrtvé, žádná odměna za zničení.
 - První načtení do 3 MB, 30 snímků za sekundu na telefonu střední třídy. Na skutečném telefonu to zatím nikdo nezměřil.
+
+## Doplněno 22. 12. 2026
+
+- Cíle odvety mají oplocený areál, cestu, stožáry se světly a vozidla. Letiště má navíc hangáry a palivové nádrže, rafinerie potrubní most.
+- Krajina pod odvetou: textura polí, smrky ze tří pater, lesní pásy. Obrana cíle střílí stopovkami, po zásahu cíl zčerná, zhasne a hoří.
+- Panorama města u kulometu: nástavby a antény na střechách, televizní věž, výstražná světla. Bez proudu město zhasne, po zásazích v něm hoří.
+- Závěr ukazuje pět nocí v pruzích: vlastní obrana, zahraniční pomoc, prošlo.

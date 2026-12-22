@@ -44,6 +44,7 @@ export function brifinkObrazovka(r: Ridic): Uklid {
       ? t('brifink.pomocUzPozadano')
       : null;
 
+  const posledni = s.night >= s.balance.casovani.pocetNoci;
   const pomocTl = tlacitko(
     t('brifink.pomocTlacitko'),
     () => {
@@ -58,23 +59,24 @@ export function brifinkObrazovka(r: Ridic): Uklid {
   r.obsah.append(
     karta(
       el('p', { cls: 'rozvedka', text: t('brifink.rozvedka', { pocet: br.odhadKusu, smery }) }),
-      el('p', { cls: 'poznamka', text: t('brifink.rozvedkaPoznamka') }),
+      s.night === 1 ? el('p', { cls: 'poznamka', text: t('brifink.rozvedkaPoznamka') }) : null,
       el('p', { cls: 'uci', text: t('brifink.ucime', { text: t(`ucime.n${s.night}`) }) }),
     ),
-    kartaHrozeb(br.typy, (d) => s.balance.hrozby[d].casPruletu),
     karta(
-      pomocStav ? null : el('h2', { text: t('brifink.pomocNadpis') }),
+      pomocStav || posledni ? null : el('h2', { text: t('brifink.pomocNadpis') }),
       pomocStav ? null : el('p', { text: t('brifink.pomocProc') }),
       pomocTl,
       pomocStav ? el('p', { cls: 'poznamka', text: pomocStav }) : null,
     ),
+    kartaHrozeb(br.typy, (d) => s.balance.hrozby[d].casPruletu),
     tlacitko(
       t('brifink.dal'),
       () => {
         r.poslat({ typ: 'dokoncitBrifink' });
         r.poFazi();
       },
-      'tl-hlavni tl-velke tl-lepkavy',
+      // dokud jde o pomoc požádat, je hlavní tlačítko ta žádost
+      [pomocStav || posledni ? 'tl-hlavni' : 'tl-druhotne', 'tl-velke', 'tl-lepkavy'],
     ),
   );
 

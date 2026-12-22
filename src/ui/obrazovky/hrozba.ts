@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import type { BojovaUdalost, GameState, VisibleThreat } from '../../sim';
 import { el } from '../dom';
 import { POCET_USEKU } from '../mapa/geometrie';
+import { zvuk } from '../zvuk/zvuk';
 import { nazevMesta } from './spolecne';
 
 const POPLACH_MS = 4200;
@@ -80,6 +81,9 @@ export class Ohrozeni {
   }
 
   private otres(silny: boolean): void {
+    // telefon při dopadu krátce zavibruje, kdo má zvuk nebo pohyb vypnutý, má klid
+    if (zvuk.zapnuto && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      navigator.vibrate?.(silny ? [90, 50, 160] : 70);
     this.host.classList.remove('otres', 'otres-silny');
     // vynucené přepočítání, aby animace začala znovu i při dopadech těsně po sobě
     void this.host.offsetWidth;

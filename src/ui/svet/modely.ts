@@ -923,8 +923,73 @@ function kulomet(s: Stavba): void {
 
 // ---------- stavby ----------
 
+/** Zázemí kolem cíle: oplocení, stožáry se světly a příjezdová cesta. */
+function areal(s: Stavba, a: number, b: number, z: number): void {
+  const plot = (x1: number, z1: number, x2: number, z2: number): void => {
+    const d = Math.hypot(x2 - x1, z2 - z1);
+    const n = Math.round(d / 5);
+    for (const y of [0.9, 1.7])
+      s.kvadr(
+        d,
+        0.07,
+        0.07,
+        0x6b7480,
+        [(x1 + x2) / 2, y, (z1 + z2) / 2],
+        [0, z1 === z2 ? 0 : Math.PI / 2, 0],
+      );
+    for (let i = 0; i <= n; i++)
+      s.kvadr(0.16, 2, 0.16, 0x59626e, [x1 + ((x2 - x1) * i) / n, 1, z1 + ((z2 - z1) * i) / n]);
+  };
+  plot(-a, z - b, a, z - b);
+  plot(-a, z - b, -a, z + b);
+  plot(a, z - b, a, z + b);
+  plot(-a, z + b, -4, z + b);
+  plot(4, z + b, a, z + b);
+  for (const x of [-a, a])
+    for (const zz of [z - b, z + b]) {
+      s.sloup(0.12, 0.2, 9, 0x6b7480, [x, 4.5, zz]);
+      s.kvadr(1.3, 0.3, 0.6, 0xffe6b0, [x, 9, zz], NULA, { svit: 2.4 });
+    }
+  // cesta vede od brány ven
+  s.kvadr(6, 0.08, 44, 0x353d48, [0, 0.03, z + b + 20]);
+  for (let i = 0; i < 6; i++) s.kvadr(0.25, 0.05, 3, 0x9aa3ae, [0, 0.09, z + b + 3 + i * 7]);
+  s.kvadr(3.4, 2.6, 3, 0x59636f, [6.4, 1.3, z + b - 2.4]);
+  s.kvadr(1.6, 0.8, 0.1, 0xffdf9c, [6.4, 1.7, z + b - 0.88], NULA, { svit: 1.4 });
+}
+
+/** Zaparkovaný nákladní vůz nebo cisterna, příď míří na +Z. */
+function vuz(s: Stavba, x: number, z: number, cisterna: boolean, barva: number): void {
+  s.kvadr(2.3, 2.1, 2, barva, [x, 1.65, z + 3.2]);
+  s.kvadr(2, 0.8, 0.1, 0x1a2230, [x, 2.1, z + 4.22]);
+  s.kvadr(2.2, 0.3, 8, TMAVA, [x, 0.8, z]);
+  if (cisterna) s.trubka(1.15, 1.15, 5.4, 0xa9b1bb, [x, 2.1, z - 1], LESK, 18);
+  else s.kvadr(2.4, 2.2, 5.6, barva, [x, 2.1, z - 1]);
+  for (const zz of [3, -1.4, -2.8])
+    for (const sx of [-1.05, 1.05]) {
+      const g = new CylinderGeometry(0.52, 0.52, 0.35, s.n(14, 7));
+      g.rotateZ(Math.PI / 2);
+      s.dej(g, 0x15181d, [x + sx, 0.52, z + zz]);
+    }
+}
+
 function sklad(s: Stavba): void {
+  areal(s, 21, 19, 3);
+  vuz(s, 17, -4, false, 0x4d5744);
+  vuz(s, 17, 8, false, 0x4d5744);
+  vuz(s, -17, 2, true, 0x55604c);
+  for (let i = 0; i < 9; i++)
+    s.kvadr(1.5, 1.1, 1.5, i % 2 ? 0x6d6148 : 0x5b513d, [
+      -18 + (i % 3) * 1.8,
+      0.55 + (i > 5 ? 1.1 : 0),
+      -12 + Math.floor(i / 3) * 1.7,
+    ]);
   for (const x of [-9, 0, 9]) {
+    // žebra oblouku a větrací komín
+    for (const z of [-6.2, -3.1, 0, 3.1, 6.2]) {
+      const z1 = new TorusGeometry(3.62, 0.09, 5, s.n(24, 10), Math.PI);
+      s.dej(z1, 0x515a66, [x, 0, z]);
+    }
+    s.sloup(0.3, 0.3, 1, 0x7d8793, [x, 3.9, -3]);
     const g = new CylinderGeometry(3.6, 3.6, 13, s.n(28, 12), 1, false, -Math.PI / 2, Math.PI);
     g.rotateX(-Math.PI / 2);
     s.dej(g, 0x6a7380, [x, 0, 0]);
@@ -944,6 +1009,32 @@ function sklad(s: Stavba): void {
 }
 
 function letiste(s: Stavba): void {
+  s.kvadr(46, 0.08, 9, 0x2f3742, [12, 0.02, 24]);
+  s.kvadr(24, 0.09, 40, 0x2f3742, [13, 0.02, 0]);
+  vuz(s, 22, -2, true, 0x59636f);
+  vuz(s, 5, 0, true, 0x59636f);
+  // hangáry a palivové nádrže za stáním letadel
+  for (const z of [-22, -36]) {
+    const g = new CylinderGeometry(6, 6, 14, s.n(28, 12), 1, false, -Math.PI / 2, Math.PI);
+    g.rotateX(-Math.PI / 2);
+    g.rotateY(-Math.PI / 2);
+    s.dej(g, 0x66707c, [22, 0, z]);
+    s.kvadr(0.2, 4.4, 9, 0x363d48, [14.9, 2.2, z]);
+    s.kvadr(0.15, 0.3, 2, 0xffd890, [14.8, 5, z], NULA, { svit: 2 });
+  }
+  for (const [x, z] of [
+    [34, -8],
+    [34, -15],
+    [41, -8],
+    [41, -15],
+  ] as const) {
+    s.sloup(2.8, 2.8, 3.6, 0xb9c0c8, [x, 1.8, z]);
+    s.sloup(0.3, 2.8, 0.5, 0x9aa4b0, [x, 3.85, z]);
+  }
+  for (const z of [-28, -14, 2, 18]) {
+    s.sloup(0.12, 0.2, 10, 0x6b7480, [27, 5, z]);
+    s.kvadr(0.6, 0.3, 1.4, 0xffe6b0, [27, 10, z], NULA, { svit: 2.4 });
+  }
   s.kvadr(14, 0.1, 70, 0x2a313b, [-10, 0.03, 0]);
   for (let i = 0; i < 9; i++) {
     s.kvadr(0.5, 0.06, 4, 0xc8cdd4, [-10, 0.1, -30 + i * 7.5]);
@@ -1009,6 +1100,15 @@ function letiste(s: Stavba): void {
 }
 
 function rafinerie(s: Stavba): void {
+  areal(s, 26, 21, 0);
+  vuz(s, -21, -8, true, 0x59636f);
+  vuz(s, 21, 2, true, 0x59636f);
+  // potrubní most na podpěrách a provozní budova
+  for (let i = 0; i < 7; i++) s.kvadr(0.25, 5, 0.25, 0x5d6672, [-20 + i * 6.6, 2.5, -12]);
+  for (const y of [4.4, 5, 5.5])
+    s.kvadr(40, 0.35, 0.35, 0x8c96a2, [0, y, -12 + (y - 5) * 0.9], NULA, LESK);
+  s.kvadr(9, 4, 5, 0x59636f, [-15, 2, -16]);
+  s.kvadr(8, 0.6, 0.1, 0xffdf9c, [-15, 2.8, -13.44], NULA, { svit: 1.4 });
   s.kvadr(44, 0.1, 34, 0x2a313b, [0, 0.02, 0]);
   const vez = (x: number, z: number, r: number, h: number): void => {
     s.sloup(r, r, h, 0x9aa4b0, [x, h / 2, z], NULA, { drsnost: 0.45, kov: 0.5 });

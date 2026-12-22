@@ -63,7 +63,12 @@
     "zaverBezPomoci": "Non hai chiesto aiuto nemmeno una volta. L’Ucraina non può permetterselo.",
     "zaverBezMunice": "Bersagli passati davanti a unità senza munizioni: {n}. Uomini e mezzi erano al loro posto, non avevano più nulla da sparare.",
     "zaverLide": "Un drone intercettore lo pagano {lidi} persone che danno {castka} a testa. Al prezzo di un missile Patriot se ne comprano circa {dronu}.",
-    "zaverDarci": "Non è teoria. La campagna «Killer di Shahed» ha raccolto 31 milioni di corone ceche per droni che abbattono gli Shahed, grazie a una grossa donazione e a oltre tremila altre."
+    "zaverDarci": "Non è teoria. La campagna «Killer di Shahed» ha raccolto 31 milioni di corone ceche per droni che abbattono gli Shahed, grazie a una grossa donazione e a oltre tremila altre.",
+    "grafNadpis": "Le tue cinque notti",
+    "grafVlastni": "fermati dalla tua difesa",
+    "grafPomoc": "fermati dagli aiuti esteri",
+    "grafProslo": "passati verso le città",
+    "grafNoc": "Notte {noc}: difesa propria {vlastni}, aiuti esteri {pomoc}, passati {proslo}"
   },
   "rozmisteni": {
     "nadpis": "Dispiegamento",
@@ -246,7 +251,7 @@
     "zapadni": "Aggiramento occidentale"
   },
   "ucime": {
-    "n1": "distribuire le unità nei corridoi",
+    "n1": "dividere poche unità tra sei città",
     "n2": "non sparare a tutto",
     "n3": "la difesa economica non basta",
     "n4": "quando lanciare il Patriot",

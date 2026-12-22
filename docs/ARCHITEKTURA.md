@@ -133,3 +133,10 @@ Každé pravidlo z GDD má test v `src/sim/__tests__/`. Povinné kontrolní body
 - stejné semínko a příkazy dají stejný stav
 - čtyři údery na sklad dají oslabení 32 % a pátý je odmítnut
 - všech šest jazykových souborů má stejné klíče a v každém textu stejné proměnné jako čeština
+
+## Účet zahraniční pomoci a pocit ohrožení
+
+- `aid.zbyva` drží munici z balíčků, která ještě leží ve skladu. `vydejMunici` ji odebírá jako první a `NightStats.kusuPomoci` počítá, co zastavila. `kusuBezMunice` počítá cíle, které prošly kolem jednotky s prázdným skladem. Na náhodu ani výsledek hry to vliv nemá.
+- `doporucenaPomoc` vybere balíček, který se hodí na příští noc.
+- `src/ui/obrazovky/hrozba.ts` je jen vzhled: poplach, otřes, rudý okraj, zprávy z měst, vibrace.
+- Uložená hra má verzi 2, starší uložení se zahodí.
