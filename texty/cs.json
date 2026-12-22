@@ -64,7 +64,12 @@
     "zaverBezPomoci": "O pomoc sis neřekl ani jednou. Ukrajina si tohle dovolit nemůže.",
     "zaverBezMunice": "Cíle, které prošly kolem jednotek bez munice: {n}. Lidé i technika byli na místě, jen neměli čím střílet.",
     "zaverLide": "Jeden záchytný dron zaplatí {lidi} lidí, když každý pošle {castka}. Za cenu jedné střely Patriot je takových dronů asi {dronu}.",
-    "zaverDarci": "Není to teorie. V kampani Zabijáci Shahedů se na drony, které sestřelují Šáhedy, sešlo 31 milionů korun. Pomohl jeden velký dar a přes tři tisíce dalších."
+    "zaverDarci": "Není to teorie. V kampani Zabijáci Shahedů se na drony, které sestřelují Šáhedy, sešlo 31 milionů korun. Pomohl jeden velký dar a přes tři tisíce dalších.",
+    "grafNadpis": "Tvých pět nocí",
+    "grafVlastni": "zastavila vlastní obrana",
+    "grafPomoc": "zastavila zahraniční pomoc",
+    "grafProslo": "prošlo na města",
+    "grafNoc": "Noc {noc}: vlastní obrana {vlastni}, zahraniční pomoc {pomoc}, prošlo {proslo}"
   },
   "rozmisteni": {
     "nadpis": "Rozmístění",
@@ -251,7 +256,7 @@
     "zapadni": "Západní obchvat"
   },
   "ucime": {
-    "n1": "rozmístění do koridorů",
+    "n1": "rozdělit málo jednotek mezi šest měst",
     "n2": "nestřílet na všechno",
     "n3": "levná obrana nestačí",
     "n4": "kdy pustit Patriot",

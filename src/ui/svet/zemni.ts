@@ -27,6 +27,10 @@ import {
   Vector3,
   type Material,
   type Texture,
+  CanvasTexture,
+  SRGBColorSpace,
+  RepeatWrapping,
+  CylinderGeometry,
 } from 'three';
 import type { BojovaUdalost, DruhHrozby, DruhUderu, VisibleThreat } from '../../sim';
 import { Castice3D } from './castice';
@@ -72,6 +76,10 @@ export interface StavStrelce {
   koridor: number;
   usek: number;
   cas: number;
+  /** město je po zásahu rozvodny bez proudu */
+  tma?: boolean;
+  /** kolik míst ve městě dnes v noci hoří */
+  pozaru?: number;
 }
 
 /** Noční obloha počítaná v grafické kartě: přechod k záři města a pomalu plynoucí mraky. */
@@ -127,6 +135,89 @@ function hvezdy(): Points {
   );
 }
 
+/** Zimní pole: nepravidelné lány v pásech, sníh v brázdách a tmavé meze. */
+function texturaPoli(): CanvasTexture {
+  const R = 1024;
+  const c = document.createElement('canvas');
+  c.width = c.height = R;
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  let n = 9;
+  const r = (): number => (n = (n * 16807) % 2147483647) / 2147483647;
+  const barvy = ['#39434a', '#414b52', '#343e44', '#475058', '#3b4442'];
+  for (let y = 0; y < R;) {
+    const v = Math.min(R - y, 60 + Math.floor(r() * 130));
+    for (let x = 0; x < R;) {
+      const w = Math.min(R - x, 90 + Math.floor(r() * 230));
+      g.fillStyle = barvy[Math.floor(r() * barvy.length)] as string;
+      g.fillRect(x, y, w, v);
+      // brázdy jen na části lánů, pokaždé jiným směrem
+      const podel = r() > 0.5;
+      if (r() > 0.4) {
+        g.fillStyle = 'rgba(196,210,226,0.07)';
+        for (let k = 4; k < (podel ? v : w); k += 6)
+          if (podel) g.fillRect(x, y + k, w, 2);
+          else g.fillRect(x + k, y, 2, v);
+      }
+      g.fillStyle = 'rgba(24,34,34,0.5)';
+      if (r() > 0.35) g.fillRect(x, y, 3, v);
+      x += w;
+    }
+    g.fillStyle = 'rgba(24,34,34,0.4)';
+    g.fillRect(0, y, R, 3);
+    y += v;
+  }
+  // sněhové jazyky a mokrá místa
+  for (let i = 0; i < 900; i++) {
+    const x = r() * R;
+    const y = r() * R;
+    const a = 6 + r() * 34;
+    const p = g.createRadialGradient(x, y, 0, x, y, a);
+    const sv = r() > 0.45 ? '205,218,232' : '10,14,20';
+    p.addColorStop(0, `rgba(${sv},0.13)`);
+    p.addColorStop(1, `rgba(${sv},0)`);
+    g.fillStyle = p;
+    g.fillRect(x - a, y - a, 2 * a, 2 * a);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(6, 6);
+  t.anisotropy = 8;
+  return t;
+}
+
+/** Smrk ze tří pater, nahoře lehce zasněžený. */
+function smrk(): BufferGeometry {
+  const p: number[] = [];
+  const nr: number[] = [];
+  const col: number[] = [];
+  const c = new Color();
+  const dej = (g: BufferGeometry, barva: number, snih: number): void => {
+    const q = g.toNonIndexed();
+    const pos = q.getAttribute('position');
+    const nor = q.getAttribute('normal');
+    q.computeBoundingBox();
+    const vrch = q.boundingBox?.max.y ?? 1;
+    const spodek = q.boundingBox?.min.y ?? 0;
+    for (let i = 0; i < pos.count; i++) {
+      p.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      nr.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      const f = (pos.getY(i) - spodek) / (vrch - spodek);
+      c.setHex(barva).lerp(new Color(0xc9d6e4), snih * f);
+      col.push(c.r, c.g, c.b);
+    }
+  };
+  dej(new CylinderGeometry(0.3, 0.42, 2, 5).translate(0, 1, 0), 0x3b3029, 0);
+  dej(new ConeGeometry(2.7, 4.6, 7).translate(0, 3.6, 0), 0x3f6257, 0.25);
+  dej(new ConeGeometry(2.1, 4, 7).translate(0, 6.1, 0), 0x466b5f, 0.35);
+  dej(new ConeGeometry(1.4, 3.6, 7).translate(0, 8.6, 0), 0x4d7568, 0.55);
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new Float32BufferAttribute(nr, 3));
+  g.setAttribute('color', new Float32BufferAttribute(col, 3));
+  return g;
+}
+
 export class ZemniScena {
   private hotovo = false;
   private obloha!: Mesh;
@@ -134,6 +225,10 @@ export class ZemniScena {
   private readonly kamera = new PerspectiveCamera(56, 1, 0.1, 2000);
   private readonly mesto = new Group();
   private readonly les = new Group();
+  private readonly okna: MeshLambertMaterial[] = [];
+  /** výstražná světla na střechách */
+  private readonly majaky: Bod[] = [];
+  private readonly matCile = {} as Record<DruhUderu, MeshLambertMaterial>;
   private readonly svetlo = new PointLight(0xffa050, 0, 600, 1.2);
   private readonly castice = new Castice3D();
   private zare!: Zare;
@@ -182,7 +277,13 @@ export class ZemniScena {
       new MeshLambertMaterial({ color: 0x28303a }),
     );
     zem.rotation.x = -Math.PI / 2;
-    s.add(zem);
+    this.mesto.add(zem);
+    const pole = new Mesh(
+      new PlaneGeometry(3000, 3000),
+      new MeshLambertMaterial({ map: texturaPoli() }),
+    );
+    pole.rotation.x = -Math.PI / 2;
+    this.les.add(pole);
 
     // panorama města: domy se svítícími okny
     let n = 77;
@@ -192,15 +293,20 @@ export class ZemniScena {
       [0.42, 190],
       [0.25, 130],
     ] as const) {
-      const im = new InstancedMesh(
+      const matDomu = new MeshLambertMaterial({
+        color: 0x1b2740,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.85,
+        emissiveMap: texturaOken(7, 14, podil),
+      });
+      this.okna.push(matDomu);
+      const im = new InstancedMesh(dum, matDomu, pocet);
+      let strech = 0;
+      // strojovny výtahů a nástavby na střechách
+      const strechy = new InstancedMesh(
         dum,
-        new MeshLambertMaterial({
-          color: 0x1b2740,
-          emissive: 0xffffff,
-          emissiveIntensity: 0.85,
-          emissiveMap: texturaOken(7, 14, podil),
-        }),
-        pocet,
+        new MeshLambertMaterial({ color: 0x141d30 }),
+        pocet + 1,
       );
       const m = new Matrix4();
       const c = new Color();
@@ -215,28 +321,55 @@ export class ZemniScena {
         m.setPosition(x, h / 2, z);
         im.setMatrixAt(i, m);
         im.setColorAt(i, c.setScalar(0.6 + r() * 0.6));
+        // nástavbu a anténu mají jen vyšší domy, nízké schová zástavba před nimi
+        if (h > 17 && strech < pocet) {
+          m.makeScale(w * 0.38, 2.4, w * 0.38);
+          m.setPosition(x + w * 0.12, h + 1.1, z);
+          strechy.setMatrixAt(strech++, m);
+          if (h > 24) {
+            m.makeScale(0.4, h > 34 ? 11 : 5, 0.4);
+            m.setPosition(x - w * 0.2, h + 2, z);
+            strechy.setMatrixAt(strech++, m);
+          }
+        }
+        if (h > 40) this.majaky.push([x - w * 0.2, h + 8, z]);
       }
-      im.frustumCulled = false;
-      this.mesto.add(im);
+      strechy.count = strech;
+      im.frustumCulled = strechy.frustumCulled = false;
+      this.mesto.add(im, strechy);
     }
+    // televizní věž nad panoramatem
+    const matVeze = new MeshLambertMaterial({ color: 0x232f49 });
+    for (const [r1, r2, h, y] of [
+      [2.2, 6, 70, 35],
+      [5, 4, 6, 73],
+      [0.5, 1.6, 44, 98],
+    ] as const) {
+      const v = new Mesh(new CylinderGeometry(r1, r2, h, 14), matVeze);
+      v.position.set(150, y, -330);
+      this.mesto.add(v);
+    }
+    this.majaky.push([150, 121, -330], [150, 78, -330]);
     s.add(this.mesto);
 
     // les pod letící odvetou
-    const stromy = new InstancedMesh(
-      new ConeGeometry(2.4, 9, 6),
-      new MeshLambertMaterial({ color: 0x3a5650 }),
-      900,
-    );
+    const stromy = new InstancedMesh(smrk(), new MeshLambertMaterial({ vertexColors: true }), 1500);
+    const odstin = new Color();
     const m = new Matrix4();
-    for (let i = 0; i < 900; i++) {
-      const x = (r() - 0.5) * 420;
-      const z = 60 - r() * 760;
-      const v = 0.6 + r();
-      m.makeScale(v, v, v);
-      // kolem cíle je mýtina
-      const mimo = Math.abs(x) < 62 && z < -400 && z > -560;
-      m.setPosition(x, mimo ? -40 : 4.5 * v, z);
+    for (let i = 0; i < 1500; i++) {
+      const x = (r() - 0.5) * 520;
+      const z = 60 - r() * 820;
+      const v = 0.55 + r() * 0.9;
+      m.makeRotationY(r() * 6.28);
+      m.scale(new Vector3(v, v * (0.85 + r() * 0.4), v));
+      // kolem cíle je mýtina, k bráně vede cesta a les tvoří pásy mezi poli
+      const mimo =
+        (Math.abs(x) < 112 && z < -345 && z > -580) ||
+        (Math.abs(x) < 9 && z > -440 && z < -330) ||
+        Math.sin(x / 46 + 1.3) + Math.sin(z / 61) > 1.05;
+      m.setPosition(x, mimo ? -60 : 0, z);
       stromy.setMatrixAt(i, m);
+      stromy.setColorAt(i, odstin.setHSL(0.36 + r() * 0.08, 0.2, 0.42 + r() * 0.3));
     }
     stromy.frustumCulled = false;
     this.les.add(stromy);
@@ -255,12 +388,8 @@ export class ZemniScena {
     this.cile = {} as Record<DruhUderu, Group>;
     for (const c of ['sklad', 'letiste', 'rafinerie'] as const) {
       const g = new Group();
-      g.add(
-        new Mesh(
-          postav(`cil-${c}`, true).naGeometrii(1.7),
-          new MeshLambertMaterial({ vertexColors: true, emissive: 0x20180f }),
-        ),
-      );
+      this.matCile[c] = new MeshLambertMaterial({ vertexColors: true, emissive: 0x20180f });
+      g.add(new Mesh(postav(`cil-${c}`, true).naGeometrii(1.7), this.matCile[c]));
       g.position.set(0, 0.1, -470);
       this.cile[c] = g;
       s.add(g);
@@ -375,6 +504,34 @@ export class ZemniScena {
     for (const [d, g] of Object.entries(this.cile)) g.visible = d === cil;
   }
 
+  /** Okna, výstražná světla a požáry v panoramatu. Bez proudu město zhasne. */
+  private stavMesta(tma: boolean, pozaru: number, cas: number): void {
+    for (const m of this.okna) m.emissiveIntensity = tma ? 0.05 : 0.85;
+    if (!tma) {
+      const sila = this.platno.klid ? 0.5 : 0.35 + 0.35 * Math.sin(cas / 700);
+      for (const [x, y, z] of this.majaky) this.zare.dej(x, y, z, 2.6, 0xff3b30, sila);
+    }
+    for (let i = 0; i < Math.min(5, pozaru); i++) {
+      const x = -210 + ((i * 137) % 400);
+      const z = -190 - ((i * 53) % 90);
+      const b = this.platno.klid ? 0 : Math.sin(cas / 90 + i * 2);
+      this.zare.dej(x, 12, z, 26 + 3 * b, 0xff6a24, 0.5);
+      this.zare.dej(x, 9, z, 11 + b, 0xffc070, 0.75);
+      for (let j = 0; j < 6; j++) {
+        const q = (cas / 7000 + j / 6 + i * 0.17) % 1;
+        this.kour.dej(
+          x + q * 46,
+          14 + q * 92,
+          z,
+          9 + 26 * q,
+          q < 0.25 ? 0x5a3a2c : 0x2b2e37,
+          0.6 * (1 - q) * Math.min(1, q * 7),
+          j + q,
+        );
+      }
+    }
+  }
+
   private formace(
     druh: DruhHrozby,
     kusu: number,
@@ -434,6 +591,7 @@ export class ZemniScena {
   uvod(cas: number): void {
     const dt = this.zacni(cas);
     this.rezim(true, false, null);
+    this.stavMesta(false, 0, cas);
     const t = this.platno.klid ? 9 : cas / 1000;
     const k = this.kamera;
     k.fov = this.platno.vyska > this.platno.sirka ? 66 : 50;
@@ -533,6 +691,7 @@ export class ZemniScena {
   strelec(st: StavStrelce): void {
     const dt = this.zacni(st.cas);
     this.rezim(true, true, null);
+    this.stavMesta(st.tma === true, st.pozaru ?? 0, st.cas);
     const k = this.kamera;
     k.fov = this.platno.vyska > this.platno.sirka ? 60 : 48;
     k.position.set(0, 3.2, 0);
@@ -663,6 +822,12 @@ export class ZemniScena {
     const k = this.kamera;
     k.fov = this.platno.vyska > this.platno.sirka ? 64 : 48;
     const cz = -470;
+    // zásah cíl zčerná a zhasne, protože odpaliště přišlo o proud
+    const spaleno = o ? o.dopadlo / 5 : 0;
+    const mat = this.matCile[o?.cil ?? vychozi];
+    mat.color.setScalar(1 - 0.6 * spaleno);
+    mat.emissiveIntensity = 1 - spaleno;
+    this.cile[o?.cil ?? vychozi].scale.y = 1 - 0.34 * spaleno;
     if (!o) {
       // náhled cíle z výšky, než hráč rozhodne
       const a = this.platno.klid ? 0.6 : cas / 9000;
@@ -690,21 +855,53 @@ export class ZemniScena {
         this.naEfekt?.('dopad', sx / 40, 1);
       }
     }
+    // obrana cíle střílí stopovkami, dokud drony letí
+    if (f > 0.25 && f < 1)
+      for (let i = 0; i < 4; i++) {
+        const x0 = [-34, 34, -26, 28][i] as number;
+        const z0 = cz + ([-20, -14, 30, 34][i] as number);
+        for (let j = 0; j < 10; j++) {
+          const q = (cas / 620 + j / 10 + i * 0.21) % 1;
+          if ((Math.floor(cas / 620 + j / 10 + i * 0.21) + i) % 3 === 0) continue;
+          const mx = Math.sin(cas / 900 + i * 2) * 26;
+          const bod = (u: number): Bod => [
+            x0 + (mx - x0) * u,
+            3 + 62 * u,
+            z0 + (zd + 60 - z0) * u * 0.8,
+          ];
+          const a = bod(q);
+          const b = bod(Math.max(0, q - 0.05));
+          this.cary.dej(
+            a[0],
+            a[1],
+            a[2],
+            b[0],
+            b[1],
+            b[2],
+            0.35,
+            0.12,
+            0xff6a5a,
+            0.9 * (1 - q),
+            0.1,
+          );
+        }
+        this.zare.dej(x0, 3, z0, 3 + 1.5 * this.castice.r(), 0xffb070, 0.6);
+      }
     if (o.dopadlo > 0)
       for (let i = 0; i < o.dopadlo; i++) {
         const sx = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 17;
         const z = cz + ((i * 13) % 26) - 13;
-        this.zare.dej(sx, 5, z, 13 + 2 * Math.sin(cas / 80 + i), 0xff7a2e, 0.8);
-        this.zare.dej(sx, 6, z, 5, 0xffd08a, 0.8);
+        this.zare.dej(sx, 7, z, 21 + 3 * Math.sin(cas / 80 + i), 0xff7a2e, 0.8);
+        this.zare.dej(sx, 6, z, 9, 0xffd08a, 0.9);
         for (let j = 0; j < 4; j++) {
           const q = (cas / 3600 + j / 4 + i * 0.2) % 1;
           this.kour.dej(
             sx + q * 16,
             8 + q * 52,
             z,
-            5 + 14 * q,
-            0x34363e,
-            0.55 * (1 - q) * Math.min(1, q * 6),
+            7 + 20 * q,
+            q < 0.2 ? 0x6b4430 : 0x24262d,
+            0.8 * (1 - q) * Math.min(1, q * 6),
             j + q,
           );
         }

@@ -1715,6 +1715,7 @@ p {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.5s;
+  will-change: opacity;
 }
 
 .okraj-hrozby.bije {
@@ -1723,7 +1724,7 @@ p {
 
 @keyframes bije {
   from {
-    box-shadow: inset 0 0 40px 6px rgba(214, 22, 40, 0.7);
+    opacity: 0.45;
   }
 }
 
@@ -1785,5 +1786,89 @@ p {
 @media (max-width: 380px) {
   .cislo-hodnota {
     font-size: 1.15rem;
+  }
+}
+
+/* ---------- graf pěti nocí ---------- */
+
+.graf {
+  margin: 14px 0;
+}
+
+.graf h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.graf-radek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.graf-radek > span {
+  width: 1ch;
+  color: var(--text-tlumeny);
+  font-variant-numeric: tabular-nums;
+}
+
+.graf-pruh {
+  display: flex;
+  flex: 1;
+  height: 26px;
+  gap: 2px;
+}
+
+.graf-pruh i {
+  display: block;
+  overflow: hidden;
+  color: #081120;
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.graf-vlastni {
+  background: #7ea6e6;
+}
+
+.graf-pomoc {
+  background: var(--akcent);
+}
+
+.graf-proslo {
+  background: #ff7a68;
+}
+
+.graf-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  color: var(--text-tlumeny);
+  font-size: 0.88rem;
+}
+
+.graf-legenda i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+}
+
+/* v brífinku musí být žádost o pomoc vidět bez posouvání */
+@media (max-width: 899px) {
+  .faze-brifink .mapa-host {
+    height: 34vh;
+  }
+}
+
+/* let odvety je přes celou obrazovku, výsledek přijde až po dopadu */
+@media (max-width: 899px) {
+  .faze-odveta.leti .mapa-host {
+    height: calc(100vh - 62px);
+    height: calc(100dvh - 62px);
   }
 }

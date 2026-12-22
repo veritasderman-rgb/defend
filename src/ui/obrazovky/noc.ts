@@ -662,7 +662,14 @@ export function nocObrazovka(r: Ridic): Uklid {
     const k = u.koridor as number;
     m.zem.pridejUdalosti(nove, k, u.usek);
     m.zem.strili = stisk && !uvodNoci && s.pauzaKroku === 0;
-    m.zem.strelec({ hrozby: videne, koridor: k, usek: u.usek, cas });
+    m.zem.strelec({
+      hrozby: videne,
+      koridor: k,
+      usek: u.usek,
+      cas,
+      tma: bezProudu.has(k),
+      pozaru: s.nightStats.zasahyMesta[k] ?? 0,
+    });
     const cil = m.zem.zamereno;
     krizek.classList.toggle('na-cili', cil !== null);
     sipka.classList.toggle('skryto', m.zem.naznak === 0);
@@ -784,6 +791,21 @@ export function nocObrazovka(r: Ridic): Uklid {
   };
   document.addEventListener('keydown', klavesa);
 
+  // hráč se půl minuty jen dívá, obrazovka telefonu mu přitom nesmí zhasnout
+  let zamek: WakeLockSentinel | null = null;
+  const nechRozsviceno = (): void => {
+    if (zruseno || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').then(
+      (z) => {
+        zamek = z;
+        if (zruseno) void z.release();
+      },
+      () => undefined,
+    );
+  };
+  nechRozsviceno();
+  document.addEventListener('visibilitychange', nechRozsviceno);
+
   void r.zajistiMapu().then((m) => {
     if (zruseno) return;
     if (!m) {
@@ -839,6 +861,8 @@ export function nocObrazovka(r: Ridic): Uklid {
     zruseno = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('keydown', klavesa);
+    document.removeEventListener('visibilitychange', nechRozsviceno);
+    void zamek?.release().catch(() => undefined);
     strelecVrstva.remove();
     ohrozeni.uklid();
     r.mapaHost.querySelector('.poplach')?.remove();

@@ -1,5 +1,5 @@
 import { preklad, t } from '../../i18n';
-import { souhrnHry } from '../../sim';
+import { souhrnHry, type NightStats } from '../../sim';
 import { el, tlacitko } from '../dom';
 import { udalost } from '../mereni';
 import type { Ridic, Uklid } from '../ridic';
@@ -33,6 +33,51 @@ async function sdilej(text: string, url: string, hlaseni: HTMLElement): Promise<
   } catch {
     hlaseni.textContent = text;
   }
+}
+
+/** Pět nocí v pruzích: co zastavila vlastní obrana, co zahraniční pomoc a co prošlo. */
+function grafNoci(noci: NightStats[]): HTMLElement {
+  const pr = preklad();
+  const nejvic = Math.max(1, ...noci.map((n) => n.kusuCelkem));
+  const graf = el('div', { cls: 'graf' }, el('h3', { text: t('sbirka.grafNadpis') }));
+  for (const n of noci) {
+    const dily: [string, number][] = [
+      ['vlastni', n.kusuZneskodneno - n.kusuPomoci],
+      ['pomoc', n.kusuPomoci],
+      ['proslo', n.kusuProslo],
+    ];
+    const pruh = el('div', {
+      cls: 'graf-pruh',
+      attrs: {
+        role: 'img',
+        'aria-label': t('sbirka.grafNoc', {
+          noc: n.noc,
+          vlastni: n.kusuZneskodneno - n.kusuPomoci,
+          pomoc: n.kusuPomoci,
+          proslo: n.kusuProslo,
+        }),
+      },
+    });
+    for (const [druh, kusu] of dily) {
+      if (kusu <= 0) continue;
+      const podil = (100 * kusu) / nejvic;
+      const d = el('i', { cls: `graf-${druh}`, text: podil > 9 ? pr.cislo(kusu) : '' });
+      d.style.width = `${podil}%`;
+      pruh.appendChild(d);
+    }
+    graf.appendChild(el('div', { cls: 'graf-radek' }, el('span', { text: pr.cislo(n.noc) }), pruh));
+  }
+  const legenda = el('p', { cls: 'graf-legenda' });
+  for (const [druh, klic] of [
+    ['vlastni', 'grafVlastni'],
+    ['pomoc', 'grafPomoc'],
+    ['proslo', 'grafProslo'],
+  ] as const)
+    legenda.appendChild(
+      el('span', {}, el('i', { cls: `graf-${druh}` }), ` ${t(`sbirka.${klic}`)}`),
+    );
+  graf.appendChild(legenda);
+  return graf;
 }
 
 export function konecObrazovka(r: Ridic): Uklid {
@@ -113,6 +158,7 @@ export function konecObrazovka(r: Ridic): Uklid {
       }),
       blokSbirky('zaver'),
       el('p', { text: t('sbirka.zaverDarci') }),
+      grafNoci(s.history),
       el('p', { text: t('sbirka.zaverText', { uspesnost }) }),
       el('p', { text: t('sbirka.zaverCena', { cenaObrany: pr.dolary(sh.municeUSD) }) }),
       el(

@@ -63,7 +63,12 @@
     "zaverBezPomoci": "Du hast kein einziges Mal um Hilfe gebeten. Die Ukraine kann sich das nicht leisten.",
     "zaverBezMunice": "Ziele, die an Einheiten ohne Munition vorbeikamen: {n}. Mannschaft und Gerät waren vor Ort, sie hatten nur nichts mehr zu verschießen.",
     "zaverLide": "Eine Abfangdrohne bezahlen {lidi} Menschen, wenn jeder {castka} gibt. Für den Preis einer Patriot-Rakete gibt es etwa {dronu} davon.",
-    "zaverDarci": "Das ist keine Theorie. Die Kampagne „Shahed-Killer“ sammelte 31 Millionen tschechische Kronen für Drohnen, die Shaheds abschießen. Geholfen haben eine große Spende und über dreitausend weitere."
+    "zaverDarci": "Das ist keine Theorie. Die Kampagne „Shahed-Killer“ sammelte 31 Millionen tschechische Kronen für Drohnen, die Shaheds abschießen. Geholfen haben eine große Spende und über dreitausend weitere.",
+    "grafNadpis": "Deine fünf Nächte",
+    "grafVlastni": "von eigener Abwehr gestoppt",
+    "grafPomoc": "durch Auslandshilfe gestoppt",
+    "grafProslo": "zu den Städten durchgekommen",
+    "grafNoc": "Nacht {noc}: eigene Abwehr {vlastni}, Auslandshilfe {pomoc}, durchgekommen {proslo}"
   },
   "rozmisteni": {
     "nadpis": "Aufstellung",
@@ -246,7 +251,7 @@
     "zapadni": "Westumgehung"
   },
   "ucime": {
-    "n1": "Einheiten auf die Korridore verteilen",
+    "n1": "zu wenige Einheiten auf sechs Städte verteilen",
     "n2": "nicht auf alles schießen",
     "n3": "billige Abwehr reicht nicht",
     "n4": "wann der Patriot feuern soll",

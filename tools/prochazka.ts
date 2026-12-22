@@ -92,6 +92,7 @@ async function prvniNoc(page: Page): Promise<void> {
   await snimek(page, '05-navod');
   await page.click('.tutorial .tl-hlavni');
   let klepnuti = 0;
+  let vyfoceno = false;
   for (const konec = Date.now() + 240000; Date.now() < konec; await page.waitForTimeout(600)) {
     if (!(await page.locator('.faze-noc').count())) break;
     // pokyn s vlastním tlačítkem: poslat auto nebo stíhačky
@@ -101,9 +102,12 @@ async function prvniNoc(page: Page): Promise<void> {
       continue;
     }
     const ukazuje = (await page.locator('.ukol[data-uroven="klid"]').count()) === 0;
-    if (ukazuje && klepnuti === 0) await snimek(page, '06-pokyn');
+    if (ukazuje && klepnuti === 0 && !vyfoceno) {
+      vyfoceno = true;
+      await snimek(page, '06-pokyn');
+    }
     if (ukazuje && (await klepniNaCil(page))) klepnuti++;
-    if (klepnuti === 3) {
+    if (klepnuti === 1) {
       klepnuti++;
       await page.click('.tl-strelec');
       await page.waitForTimeout(2500);

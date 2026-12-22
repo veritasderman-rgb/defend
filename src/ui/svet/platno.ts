@@ -24,6 +24,7 @@ export class Platno {
   private pomale = 0;
   private predchozi = 0;
   private readonly ro: ResizeObserver;
+  private naposled: [Scene, Camera] | null = null;
 
   constructor(private readonly host: HTMLElement) {
     this.r = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -48,6 +49,8 @@ export class Platno {
     this.vyska = h;
     this.r.setPixelRatio(this.hustota);
     this.r.setSize(w, h, false);
+    // změna velikosti plátno smaže; bez překreslení by do dalšího snímku zůstalo černé
+    if (this.naposled) this.r.render(...this.naposled);
   }
 
   /** Když snímky trvají dlouho, sníží se rozlišení. Hra zůstane plynulá i na slabším telefonu. */
@@ -69,6 +72,7 @@ export class Platno {
     this.hlidejVykon(cas);
     velikostPlatna.set(this.sirka, this.vyska);
     this.r.render(scena, kamera);
+    this.naposled = [scena, kamera];
   }
 
   private pripojDotyk(): void {

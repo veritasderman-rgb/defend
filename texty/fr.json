@@ -63,7 +63,12 @@
     "zaverBezPomoci": "Tu n’as pas demandé d’aide une seule fois. L’Ukraine ne peut pas se le permettre.",
     "zaverBezMunice": "Cibles passées devant des unités à court de munitions : {n}. Les équipes et le matériel étaient en place, il n’y avait plus rien à tirer.",
     "zaverLide": "Un drone intercepteur est payé par {lidi} personnes qui donnent {castka} chacune. Le prix d’un missile Patriot en achète environ {dronu}.",
-    "zaverDarci": "Ce n’est pas de la théorie. La campagne « Tueurs de Shaheds » a réuni 31 millions de couronnes tchèques pour des drones qui abattent les Shaheds, grâce à un gros don et à plus de trois mille autres."
+    "zaverDarci": "Ce n’est pas de la théorie. La campagne « Tueurs de Shaheds » a réuni 31 millions de couronnes tchèques pour des drones qui abattent les Shaheds, grâce à un gros don et à plus de trois mille autres.",
+    "grafNadpis": "Tes cinq nuits",
+    "grafVlastni": "arrêté par ta défense",
+    "grafPomoc": "arrêté par l’aide étrangère",
+    "grafProslo": "passé vers les villes",
+    "grafNoc": "Nuit {noc} : défense {vlastni}, aide étrangère {pomoc}, passés {proslo}"
   },
   "rozmisteni": {
     "nadpis": "Déploiement",
@@ -246,7 +251,7 @@
     "zapadni": "Contournement ouest"
   },
   "ucime": {
-    "n1": "placer les unités dans les couloirs",
+    "n1": "répartir trop peu d’unités entre six villes",
     "n2": "ne pas tirer sur tout",
     "n3": "une défense bon marché ne suffit pas",
     "n4": "quand lancer le Patriot",

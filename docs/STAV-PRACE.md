@@ -1,6 +1,6 @@
 # Stav práce na 3D verzi
 
-**Stav: HOTOVO** (21. 12. 2026; čeká na sloučení PR #6 a na Josefovu zkoušku)
+**Stav: HOTOVO** (22. 12. 2026; nasazeno na defend-five.vercel.app, čeká na Josefovu zkoušku na telefonu)
 **Pracuje:** nikdo
 
 ## Zadání od Josefa (21. 12. 2026)
@@ -30,3 +30,10 @@
 1. Převzít jen tehdy, když stav není HOTOVO a poslední commit ve větvi `3d-detaily` je starší než 75 minut.
 2. Nejdřív změnit řádek „Pracuje“ a commit nahrát. Když GitHub nahrání odmítne, převzal to někdo jiný: skončit.
 3. Commitovat a nahrávat aspoň jednou za 45 minut. Neslučovat do `main`, nic veřejně nenasazovat.
+
+## Kola vylepšení 22. 12. 2026
+
+- [x] Rozmístění po městech, stíhačky na rozkaz, velitel v šesti jazycích, hudba (PR #7)
+- [x] Dárek pro Putina ve všech jazycích, účet zahraniční pomoci, letecký poplach, zprávy z měst, odpočet balistiky (PR #8)
+- [x] Scéna odvety, výpadek proudu a požáry u kulometu, graf pěti nocí, žádost o pomoc jako hlavní krok brífinku, náhled odkazu, vibrace, telefon v noci nezhasne
+- [ ] Zkouška na skutečných telefonech, poslech zvuků, kontrola překladů rodilými mluvčími

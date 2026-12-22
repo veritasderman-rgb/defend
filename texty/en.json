@@ -63,7 +63,12 @@
     "zaverBezPomoci": "You never once asked for aid. Ukraine cannot afford that.",
     "zaverBezMunice": "Targets that got past units with no ammunition left: {n}. The crews and the equipment were in place, they just had nothing to fire.",
     "zaverLide": "One interceptor drone is paid for by {lidi} people giving {castka} each. The price of one Patriot missile buys about {dronu} of them.",
-    "zaverDarci": "This is not theory. The campaign Shahed Killers raised 31 million Czech crowns for drones that shoot down Shaheds. One large gift helped, and so did more than three thousand others."
+    "zaverDarci": "This is not theory. The campaign Shahed Killers raised 31 million Czech crowns for drones that shoot down Shaheds. One large gift helped, and so did more than three thousand others.",
+    "grafNadpis": "Your five nights",
+    "grafVlastni": "stopped by your own defence",
+    "grafPomoc": "stopped by foreign aid",
+    "grafProslo": "got through to the cities",
+    "grafNoc": "Night {noc}: own defence {vlastni}, foreign aid {pomoc}, got through {proslo}"
   },
   "rozmisteni": {
     "nadpis": "Deployment",
@@ -246,7 +251,7 @@
     "zapadni": "Western bypass"
   },
   "ucime": {
-    "n1": "placing units in the corridors",
+    "n1": "splitting too few units between six cities",
     "n2": "not shooting at everything",
     "n3": "cheap defense is not enough",
     "n4": "when to fire Patriot",
