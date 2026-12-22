@@ -63,6 +63,7 @@ export function vloz(
     odhaleno: false,
     zakaz: false,
     rebHodil: [],
+    bezMunice: false,
   };
   s.threats.push(t);
   return t;

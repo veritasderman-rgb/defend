@@ -34,6 +34,7 @@ function pridej(s: GameState, druh: DruhHrozby, koridor: number, poloha: number)
     odhaleno: false,
     zakaz: false,
     rebHodil: [],
+    bezMunice: false,
   };
   s.threats.push(t);
   return t;

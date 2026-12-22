@@ -12,6 +12,8 @@ const vysledek = await build({
   logLevel: 'warn',
   build: {
     write: false,
+    // nahrávky a hudba musí být přímo v souboru, nic se k němu nepřikládá
+    assetsInlineLimit: 20_000_000,
     modulePreload: false,
     cssCodeSplit: false,
     rollupOptions: { output: { inlineDynamicImports: true } },

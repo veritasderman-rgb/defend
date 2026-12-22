@@ -211,6 +211,8 @@ export interface Threat {
   zakaz: boolean;
   /** REB jednotky, které na cíl už hodily */
   rebHodil: string[];
+  /** měla ho na dostřel připravená jednotka, které došla munice */
+  bezMunice: boolean;
 }
 
 export interface Spawn {
