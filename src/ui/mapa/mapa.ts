@@ -24,11 +24,19 @@ import type {
 import { el } from '../dom';
 import type { CilUkazatele } from '../ukol';
 import { BARVY_HROZEB, BARVY_JEDNOTEK, ikonaHrozby } from '../ikony';
-import { Castice3D } from '../svet/castice';
+import { Castice3D, plameny } from '../svet/castice';
 import { Cary, Kruhy, Zare } from '../svet/kresby';
 import { Kusy } from '../svet/kusy';
 import { Platno } from '../svet/platno';
-import { Mesto3D, jeUkrajina, krajina, naSvet, texturaOken, vyskaZeme } from '../svet/teren';
+import {
+  Mesto3D,
+  jeUkrajina,
+  krajina,
+  more,
+  naSvet,
+  texturaOkenMest,
+  vyskaZeme,
+} from '../svet/teren';
 import { ZemniScena } from '../svet/zemni';
 import { MESTA, POCET_USEKU, bodKoridoru, kolmice, smerKoridoru, stredUseku } from './geometrie';
 import { texturaKoure, texturaZare } from './podklad';
@@ -120,12 +128,15 @@ export class MapaView {
   private readonly scena = new Scene();
   private readonly kamera = new PerspectiveCamera(38, 1, 1, 900);
   private readonly mesta: Mesto3D[] = [];
+  private readonly zeme = krajina();
+  private readonly more = more();
   private readonly nebe = new HemisphereLight(0x9db8ee, 0x2a3040, 1.7);
   private readonly mesic = new DirectionalLight(0xbcd2ff, 2.1);
   private readonly blesky = [new PointLight(0xffa050, 0, 40), new PointLight(0xffa050, 0, 40)];
   private bleskIndex = 0;
   private readonly zare: Zare;
   private readonly kour: Zare;
+  private readonly ohen: Zare;
   private readonly cary = new Cary(900, true);
   private readonly koridory = new Cary(260, true);
   private readonly kruhy = new Kruhy(160);
@@ -145,6 +156,8 @@ export class MapaView {
     blesk: HTMLElement;
   }[] = [];
   private readonly cisla: HTMLElement[] = [];
+  /** počty sestřelených, které chvíli stoupají nad místem zásahu */
+  private readonly pocty: { koren: HTMLElement; bod: Bod; start: number }[] = [];
   private readonly tlCele: HTMLButtonElement;
 
   private pozice: { id: number; x: number; y: number; bod: Bod }[] = [];
@@ -181,6 +194,7 @@ export class MapaView {
     const tk = new CanvasTexture(texturaKoure());
     this.zare = new Zare(700, tz, true);
     this.kour = new Zare(400, tk, false);
+    this.ohen = new Zare(400, tk, true);
     const lambert = (druh: DruhHrozby, m: number, n: number): Kusy => new Kusy(druh, m, n);
     this.hrozby = {
       vrtulovy: lambert('vrtulovy', 0.62, 260),
@@ -201,8 +215,8 @@ export class MapaView {
     const s = this.scena;
     s.background = new Color(0x050b18);
     this.mesic.position.set(-40, 60, -30);
-    s.add(this.nebe, this.mesic, ...this.blesky, krajina());
-    const okna = texturaOken(4, 6, 0.55);
+    s.add(this.nebe, this.mesic, ...this.blesky, this.more, this.zeme);
+    const okna = texturaOkenMest();
     for (let i = 0; i < MESTA.length; i++) {
       const m = new Mesto3D(i, okna);
       this.mesta.push(m);
@@ -218,9 +232,16 @@ export class MapaView {
     this.koridory.sit.renderOrder = 1;
     this.kruhy.sit.renderOrder = 2;
     this.kour.sit.renderOrder = 3;
-    this.cary.sit.renderOrder = 4;
+    this.cary.sit.renderOrder = this.ohen.sit.renderOrder = 4;
     this.zare.sit.renderOrder = 5;
-    s.add(this.koridory.sit, this.kruhy.sit, this.kour.sit, this.cary.sit, this.zare.sit);
+    s.add(
+      this.koridory.sit,
+      this.kruhy.sit,
+      this.kour.sit,
+      this.ohen.sit,
+      this.cary.sit,
+      this.zare.sit,
+    );
 
     // popisky měst jsou obyčejný text nad plátnem: ostré v každém jazyce
     this.stitky = el('div', { cls: 'stitky' });
@@ -247,6 +268,11 @@ export class MapaView {
       attrs: { type: 'button' },
       on: { click: () => this.celaMapa() },
     });
+    for (let i = 0; i < 6; i++) {
+      const koren = el('span', { cls: 'sestrel-pocet', attrs: { 'aria-hidden': 'true' } });
+      this.pocty.push({ koren, bod: [0, 0, 0], start: -1e9 });
+      this.stitky.appendChild(koren);
+    }
     host.append(this.stitky, this.tlCele);
     this.zem = new ZemniScena(this.platno3d, tz, tk);
     this.mapaDotyk();
@@ -329,6 +355,7 @@ export class MapaView {
     this.pozary = [];
     this.vraky = [];
     this.castice.vycisti();
+    for (const p of this.pocty) p.start = -1e9;
   }
 
   // ---------- kamera ----------
@@ -390,9 +417,10 @@ export class MapaView {
       if (this.soustredeni !== null) {
         const m = this.mesta[this.soustredeni] as Mesto3D;
         const [sx, sz] = smerKoridoru(this.soustredeni);
-        c.x = m.x - sx * 10;
-        c.z = m.z - sz * 10 + (navysku ? 3 : 0);
-        c.d = navysku ? 92 : 66;
+        c.x = m.x - sx * 8;
+        // na jihu by jinak půl obrazu zabralo moře
+        c.z = Math.min(navysku ? 19 : 22, m.z - sz * 8 + (navysku ? 2 : 0));
+        c.d = navysku ? 76 : 56;
         c.el = 0.66;
         c.az = 0;
       } else {
@@ -617,7 +645,7 @@ export class MapaView {
     const dt = MathUtils.clamp((st.cas - this.posledniCas) / 1000, 0, 0.1);
     this.posledniCas = st.cas;
     this.nastavKameru(dt, st.cas);
-    const davky = [this.zare, this.kour, this.cary, this.koridory, this.kruhy];
+    const davky = [this.zare, this.kour, this.ohen, this.cary, this.koridory, this.kruhy];
     const kusy = [
       ...Object.values(this.hrozby),
       ...Object.values(this.jednotky),
@@ -634,6 +662,9 @@ export class MapaView {
     this.mesic.position.set(svitani > 0.3 ? 70 : -40, 60 - 30 * svitani, -20);
     this.mesic.intensity = 2.1 + 1.2 * svitani;
     for (const b of this.blesky) b.intensity *= Math.exp(-dt * 9);
+    const mu = this.more.material.uniforms;
+    (mu['uCas'] as { value: number }).value = this.platno3d.klid ? 0 : st.cas / 1000;
+    (mu['uSvitani'] as { value: number }).value = svitani;
 
     const hrozby = st.zobrazHrozby ? visibleThreats(st.state) : [];
     this.kresliMesta(st, svitani);
@@ -647,11 +678,12 @@ export class MapaView {
     if (st.ukazatel) this.kresliUkazatel(st.ukazatel, st.cas);
     else delete this.platno3d.canvas.dataset['cil'];
     this.castice.krok(dt);
-    this.castice.kresli(this.zare, this.kour, this.cary);
+    this.castice.kresli(this.zare, this.kour, this.cary, this.ohen);
 
     for (const d of davky) d.skonci();
     for (const k of kusy) k.skonci();
     this.kresliStitky(st);
+    this.kresliPocty(st.cas);
     this.platno3d.vykresli(this.scena, this.kamera, st.cas);
   }
 
@@ -672,8 +704,7 @@ export class MapaView {
         jas *= 0.85 + 0.15 * Math.sin(st.cas / 140 + i * 2) * Math.sin(st.cas / 61);
       m.nastav(jas, f, svitani);
       const g = jas * (1 - 0.7 * svitani);
-      this.zare.dej(m.x, m.y + 0.8, m.z, i === 0 ? 8.5 : 7, 0xffb163, 0.5 * g);
-      this.zare.dej(m.x, m.y + 0.6, m.z, 3.4, 0xffdca6, 0.4 * g);
+      this.zare.dej(m.x, m.y + 0.8, m.z, i === 0 ? 8.5 : 7, 0xffa050, 0.2 * g);
     });
   }
 
@@ -1232,7 +1263,28 @@ export class MapaView {
       });
     }
     this.zablesk(x, y, z, velka ? 220 : 130);
+    this.ukazPocet([x, y + 2, z], s.u.kusu);
     this.naEfekt?.('zasah', pan, velka ? 1.4 : 1);
+  }
+
+  private ukazPocet(bod: Bod, kusu: number): void {
+    const p = this.pocty.reduce((a, b) => (b.start < a.start ? b : a));
+    p.bod = bod;
+    p.start = this.posledniCas;
+    p.koren.textContent = `✓ ${kusu}`;
+  }
+
+  private kresliPocty(cas: number): void {
+    for (const p of this.pocty) {
+      const f = (cas - p.start) / 1500;
+      const videt = f >= 0 && f < 1;
+      p.koren.classList.toggle('mimo', !videt);
+      if (!videt) continue;
+      const [x, y] = this.naObrazovku(...p.bod);
+      const nahoru = this.platno3d.klid ? 18 : 12 + 34 * (1 - (1 - f) ** 3);
+      p.koren.style.transform = `translate(${x.toFixed(1)}px, ${(y - nahoru).toFixed(1)}px) translate(-50%, -50%)`;
+      p.koren.style.opacity = String(Math.min(1, (1 - f) * 2.4));
+    }
   }
 
   /** Sestřelené stroje padají k zemi a hoří. */
@@ -1285,9 +1337,7 @@ export class MapaView {
       const p = this.pozary[i] as Pozar;
       const vek = st.cas - p.start;
       const sila = p.sila * (0.5 + 0.5 * Math.exp(-vek / 60000)) * meziNulouAJednou(vek / 500);
-      const mih = klid ? 1 : 0.8 + 0.2 * Math.sin(st.cas / 90 + i * 3);
-      this.zare.dej(p.x, p.y + 0.3, p.z, 2.3 * sila * mih, 0xff7a2e, 0.75);
-      this.zare.dej(p.x, p.y + 0.5, p.z, 0.9 * sila, 0xffd08a, 0.8 * mih);
+      plameny(this.ohen, this.zare, p.x, p.y + 0.2, p.z, 1.15 * sila, klid ? 0 : st.cas, i);
       for (let j = 0; j < 4; j++) {
         const f = ((klid ? 0 : vek / 5200) + j / 4 + i * 0.13) % 1;
         this.kour.dej(
@@ -1342,7 +1392,7 @@ export class MapaView {
     };
     this.stitkyMest.forEach((s, i) => {
       const m = this.mesta[i] as Mesto3D;
-      const [x, y] = this.naObrazovku(m.x, m.y, m.z + 4.6);
+      const [x, y] = this.naObrazovku(m.x, m.y, m.z + 5.2);
       const polovina = s.koren.offsetWidth / 2 + 4;
       const [sx, sy] = this.naObrazovku(m.x, m.y, m.z);
       const mimo = sx < 0 || sx > sirka || sy < 0 || sy > vyska;

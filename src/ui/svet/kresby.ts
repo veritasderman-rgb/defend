@@ -102,13 +102,16 @@ export class Zare extends Davka {
        varying vec2 vUv; varying vec4 vB;
        void main(){ vUv = position.xy*.5+.5; vB = aBarva; float c=cos(aUhel), s=sin(aUhel);
          vec4 m = modelViewMatrix*vec4(aMisto.xyz,1.);
-         m.xy += mat2(c,s,-s,c)*position.xy*aMisto.w; gl_Position = projectionMatrix*m; }`,
-      `uniform sampler2D uT; varying vec2 vUv; varying vec4 vB;
-       void main(){ vec4 t = texture2D(uT,vUv); gl_FragColor = vec4(vB.rgb*t.rgb, vB.a*t.a);
+         m.xy += mat2(c,s,-s,c)*position.xy*aMisto.w;
+         // o kousek blíž ke kameře, ať záři nerozřízne terén
+         m.xyz *= 1.-min(.5, aMisto.w*.75/max(1.,-m.z)); gl_Position = projectionMatrix*m; }`,
+      `uniform sampler2D uT; uniform float uZar; varying vec2 vUv; varying vec4 vB;
+       void main(){ vec4 t = texture2D(uT,vUv); gl_FragColor = vec4(vB.rgb*t.rgb*(1.+uZar*t.a*t.a*vB.a), vB.a*t.a);
          #include <colorspace_fragment>
        }`,
       pricist,
-      { uT: { value: textura } },
+      // svítící efekty mají uprostřed přepal, ze kterého pak vzniká záře
+      { uT: { value: textura }, uZar: { value: pricist ? 1.6 : 0 } },
     );
   }
 

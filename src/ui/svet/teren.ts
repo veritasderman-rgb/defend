@@ -1,22 +1,28 @@
 // 3D krajina: výškové pole z reliéfu mapy, Ukrajina mírně vyvýšená, města z domů se svítícími okny.
 
 import {
-  BoxGeometry,
   BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
-  Color,
   Group,
-  InstancedMesh,
-  Matrix4,
   Mesh,
   MeshLambertMaterial,
   PlaneGeometry,
+  RepeatWrapping,
   SRGBColorSpace,
+  ShaderMaterial,
+  TextureLoader,
+  type Texture,
 } from 'three';
 import { LAT0, LON0, MESTA, PX_LAT, PX_LON, VH, VW, projekce } from '../mapa/geometrie';
-import { podkladMapy, vyska } from '../mapa/podklad';
+import { vyska } from '../mapa/podklad';
 import { PEVNINA, UKRAJINA } from '../mapa/zeme';
+import { bajty } from './detailni';
 import { postav } from './modely';
+import krajinaMala from './textury/krajina-mala.webp';
+import krajinaVelka from './textury/krajina-velka.webp';
+import svetlaMala from './textury/svetla-mala.webp';
+import svetlaVelka from './textury/svetla-velka.webp';
 
 /** Převod souřadnic mapy (0 až 1000 × 0 až 840) na svět. Jeden díl světa je 10 dílků mapy. */
 export function naSvet(vx: number, vy: number): [number, number] {
@@ -93,69 +99,162 @@ export function jeUkrajina(x: number, z: number): boolean {
   return (uzemi as Uint8Array)[j * (NX + 1) + i] === 1;
 }
 
-/** Průhlednost okrajů, aby mapa přecházela do tmy bez viditelné hrany. */
-function okraje(): CanvasTexture {
+/** Hladký opakovatelný šum 32 × 32 buněk. Čtení z textury je na telefonu levnější než počítání. */
+function sumovaTextura(): CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = c.height = 128;
+  c.width = c.height = 256;
   const g = c.getContext('2d') as CanvasRenderingContext2D;
-  const d = g.createImageData(128, 128);
-  for (let j = 0; j < 128; j++)
-    for (let i = 0; i < 128; i++) {
-      const o = Math.min(i, j, 127 - i, 127 - j) / 13;
-      const a = 255 * Math.min(1, o) ** 2 * (3 - 2 * Math.min(1, o));
-      const k = (j * 128 + i) * 4;
-      d.data[k] = d.data[k + 1] = d.data[k + 2] = a;
-      d.data[k + 3] = 255;
+  const d = g.createImageData(256, 256);
+  let n = 23;
+  const mriz = Array.from({ length: 1024 }, () => (n = (n * 16807) % 2147483647) / 2147483647);
+  const h = (x: number, y: number): number => mriz[(y & 31) * 32 + (x & 31)] as number;
+  for (let y = 0; y < 256; y++)
+    for (let x = 0; x < 256; x++) {
+      const i = x >> 3;
+      const j = y >> 3;
+      const a = (x & 7) / 8;
+      const b = (y & 7) / 8;
+      const u = a * a * (3 - 2 * a);
+      const v = b * b * (3 - 2 * b);
+      const w =
+        (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) +
+        (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+      d.data.set([w * 255, w * 255, w * 255, 255], (y * 256 + x) * 4);
     }
   g.putImageData(d, 0, 0);
-  return new CanvasTexture(c);
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  return t;
 }
 
-export function krajina(): Mesh {
+/** Moře a tma za okrajem mapy. Na jihu se hladina vlní a leží na ní odlesk měsíce. */
+export function more(): Mesh<PlaneGeometry, ShaderMaterial> {
+  const g = new PlaneGeometry(640, 640);
+  g.rotateX(-Math.PI / 2);
+  const m = new Mesh(
+    g,
+    new ShaderMaterial({
+      uniforms: { uCas: { value: 0 }, uSvitani: { value: 0 }, uSum: { value: sumovaTextura() } },
+      vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix*vec4(position,1.)).xyz;
+        gl_Position = projectionMatrix*viewMatrix*vec4(vP,1.); }`,
+      fragmentShader: `uniform float uCas; uniform float uSvitani; varying vec3 vP;
+        uniform sampler2D uSum;
+        float n(vec2 p){ return texture2D(uSum, p/32.).r; }
+        float vlna(vec2 p){ return n(p*.42+uCas*vec2(.09,.04))*.65+n(p.yx*1.1-uCas*vec2(.06,.1))*.35; }
+        void main(){
+          vec2 p = vP.xz; vec3 k = normalize(cameraPosition-vP);
+          float e = .5, a = vlna(p);
+          vec3 nor = normalize(vec3((a-vlna(p+vec2(e,0.)))*.42, 1., (a-vlna(p+vec2(0.,e)))*.42));
+          vec3 L = normalize(vec3(-.16,.62,-.77));
+          float od = pow(max(dot(reflect(-L,nor),k),0.), 34.);
+          float fr = pow(1.-max(dot(nor,k),0.),4.);
+          vec3 c = vec3(.0035,.013,.032) + vec3(.02,.05,.10)*fr + vec3(.75,.86,1.)*od*.085;
+          c += vec3(.012,.026,.045)*a*.35;
+          // na severu a po stranách je pevnina, kterou mapa neukazuje: jen tma a opar
+          float jih = smoothstep(-6.,16., p.y - abs(p.x-4.)*.30);
+          vec3 tma = vec3(.0045,.0075,.0135)*(.6+.8*n(p*.05));
+          c = mix(tma, c, jih);
+          float dal = smoothstep(60.,210.,length(p)); c = mix(c, vec3(.004,.009,.02), dal);
+          c += uSvitani*vec3(.05,.03,.03);
+          gl_FragColor = vec4(c,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  m.position.y = -0.04;
+  return m;
+}
+
+const velka = window.innerWidth > 900 || window.devicePixelRatio > 2.4;
+
+function textura(url: string, hotovo: () => void): Texture {
+  const t = new TextureLoader().load(url, hotovo);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** Krajina s upečeným povrchem (tools/grafika/krajina.py). Objeví se, až se textury stáhnou. */
+export function krajina(): Mesh<PlaneGeometry, MeshLambertMaterial> {
   const g = new PlaneGeometry(VW / 10, VH / 10, NX, NZ);
   g.rotateX(-Math.PI / 2);
   const p = g.getAttribute('position') as BufferAttribute;
   const v = spoctiVysky();
   for (let i = 0; i < p.count; i++) p.setY(i, v[i] as number);
   g.computeVertexNormals();
-  const zdroj = podkladMapy(VW, VH, window.innerWidth > 900 ? 1.9 : 1.5);
-  const t = new CanvasTexture(zdroj);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 8;
+  let zbyva = 2;
+  const hotovo = (): void => {
+    if (--zbyva === 0) m.visible = true;
+  };
   const m = new Mesh(
     g,
     new MeshLambertMaterial({
-      map: t,
-      emissiveMap: t,
+      map: textura(velka ? krajinaVelka : krajinaMala, hotovo),
+      emissiveMap: textura(velka ? svetlaVelka : svetlaMala, hotovo),
       emissive: 0xffffff,
-      emissiveIntensity: 0.7,
-      alphaMap: okraje(),
+      emissiveIntensity: 1,
       transparent: true,
     }),
   );
+  m.visible = false;
   return m;
 }
 
-/** Okna domů: náhodně rozsvícená mřížka. */
-export function texturaOken(sloupcu = 6, pater = 12, podil = 0.5): CanvasTexture {
+/** Okna velkých měst na mapě: opakovatelná mřížka 8 × 8. Roh buňky je vždy tmavý, patří plochám bez oken. */
+export function texturaOkenMest(): CanvasTexture {
+  const b = 16;
   const c = document.createElement('canvas');
-  c.width = sloupcu * 10;
-  c.height = pater * 10;
+  c.width = c.height = 8 * b;
   const g = c.getContext('2d') as CanvasRenderingContext2D;
   g.fillStyle = '#000';
   g.fillRect(0, 0, c.width, c.height);
-  let n = 5;
+  let n = 19;
   const r = (): number => (n = (n * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < sloupcu; i++)
-    for (let j = 0; j < pater; j++) {
-      if (r() > podil) continue;
-      g.fillStyle = r() > 0.25 ? '#ffc777' : '#ffe9c4';
-      g.globalAlpha = 0.55 + 0.45 * r();
-      g.fillRect(i * 10 + 2, j * 10 + 2, 6, 5);
+  for (let i = 0; i < 8; i++)
+    for (let j = 0; j < 8; j++) {
+      if (r() > 0.56) continue;
+      g.fillStyle = r() > 0.3 ? '#ffb866' : r() > 0.4 ? '#ffe2b8' : '#cfe0ff';
+      g.globalAlpha = 0.5 + 0.5 * r();
+      g.fillRect(i * b + 3, j * b + 4, b - 6, b - 7);
     }
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.anisotropy = 4;
   return t;
+}
+
+interface SouborMesta {
+  od: number[];
+  rozsah: number;
+  poloha: string;
+  normala: string;
+  barva: string;
+  uv: string;
+  index: string;
+}
+
+const SOUBORY = import.meta.glob<{ default: SouborMesta }>('./mesta/*.json');
+
+function geometrieMesta(s: SouborMesta): BufferGeometry {
+  const q = new Uint16Array(bajty(s.poloha));
+  const poloha = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++)
+    poloha[i] = (s.od[i % 3] as number) + ((q[i] as number) / 65535) * s.rozsah;
+  // barvy jsou pod odmocninou; čtvrtá složka říká, jak moc plocha sama svítí
+  const c = new Uint8Array(bajty(s.barva));
+  const barva = new Float32Array(c.length);
+  for (let i = 0; i < c.length; i++)
+    barva[i] = i % 4 === 3 ? (c[i] as number) / 255 : ((c[i] as number) / 255) ** 2;
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(poloha, 3));
+  g.setAttribute('normal', new BufferAttribute(new Int8Array(bajty(s.normala)), 3, true));
+  g.setAttribute('color', new BufferAttribute(barva, 4));
+  const uv = Float32Array.from(new Uint8Array(bajty(s.uv)), (x) => x / 8);
+  g.setAttribute('uv', new BufferAttribute(uv, 2));
+  g.setIndex(new BufferAttribute(new Uint16Array(bajty(s.index)), 1));
+  return g;
 }
 
 export class Mesto3D {
@@ -165,54 +264,53 @@ export class Mesto3D {
   readonly z: number;
   /** místo energetického uzlu vůči městu */
   readonly uzel: [number, number];
-  private readonly domy: InstancedMesh;
-  private readonly matDomy: MeshLambertMaterial;
+  private readonly jas = { value: 1 };
   private readonly matUzel: MeshLambertMaterial;
 
   constructor(index: number, okna: CanvasTexture) {
     const m = MESTA[index]!;
     [this.x, this.z] = naSvet(m.x, m.y);
-    this.y = vyskaZeme(this.x, this.z);
-    const velke = index === 0;
-    const pocet = velke ? 64 : 42;
-    this.matDomy = new MeshLambertMaterial({
-      color: 0x5a7099,
+    // podstava města sedí na nejvyšším místě pod ním, ať z ní nekouká kopec
+    let y = 0;
+    for (let i = 0; i < 24; i++) {
+      const d = i < 8 ? 1.6 : 3.2;
+      y = Math.max(y, vyskaZeme(this.x + Math.cos(i) * d, this.z + Math.sin(i) * d));
+    }
+    this.y = y;
+    const material = new MeshLambertMaterial({
+      vertexColors: true,
       emissive: 0xffffff,
       emissiveMap: okna,
     });
-    this.domy = new InstancedMesh(new BoxGeometry(1, 1, 1), this.matDomy, pocet);
-    let n = 31 + index * 97;
-    const r = (): number => (n = (n * 16807) % 2147483647) / 2147483647;
-    r();
-    const mat = new Matrix4();
-    const c = new Color();
-    for (let i = 0; i < pocet; i++) {
-      const a = r() * 6.283;
-      const d = Math.sqrt(r()) * (velke ? 3.7 : 3);
-      const h = (0.4 + r() ** 2.4 * 2.3) * (1.3 - d / 5) * (velke ? 1.2 : 1);
-      const w = 0.42 + r() * 0.4;
-      mat.makeRotationY(Math.floor(r() * 4) * 0.4);
-      const px = this.x + Math.cos(a) * d;
-      const pz = this.z + Math.sin(a) * d;
-      mat.scale({ x: w, y: h, z: w * (0.8 + r() * 0.7) } as never);
-      mat.setPosition(px, vyskaZeme(px, pz) + h / 2 - 0.05, pz);
-      this.domy.setMatrixAt(i, mat);
-      this.domy.setColorAt(i, c.setScalar(0.7 + r() * 0.5));
-    }
+    material.onBeforeCompile = (s) => {
+      s.uniforms['uJas'] = this.jas;
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uJas;')
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+          totalEmissiveRadiance = (totalEmissiveRadiance*1.15 + vColor.rgb*vColor.a*1.5)*uJas;`,
+        );
+    };
+    void SOUBORY[`./mesta/${m.id}.json`]?.().then((f) => {
+      const sit = new Mesh(geometrieMesta(f.default), material);
+      sit.position.set(this.x, this.y, this.z);
+      this.skupina.add(sit);
+    });
     // elektrárna stojí na opačné straně, než odkud vede koridor
-    this.uzel = [index === 5 ? -4.6 : -4.4, 2.6];
+    this.uzel = [index === 5 ? -4.9 : -4.7, 2.8];
     this.matUzel = new MeshLambertMaterial({ vertexColors: true });
     const e = new Mesh(postav('energie', false).naGeometrii(0.17), this.matUzel);
     const ex = this.x + this.uzel[0];
     const ez = this.z + this.uzel[1];
     e.position.set(ex, vyskaZeme(ex, ez), ez);
     e.rotation.y = 0.5;
-    this.skupina.add(this.domy, e);
+    this.skupina.add(e);
   }
 
-  /** `jas` 0 až 1 je světlo oken, `hpUzlu` 0 až 1 stav elektrárny. */
+  /** `jas` 0 až 1 je světlo oken a ulic, `hpUzlu` 0 až 1 stav elektrárny. */
   nastav(jas: number, hpUzlu: number, svitani: number): void {
-    this.matDomy.emissiveIntensity = jas * (1 - 0.6 * svitani);
+    this.jas.value = jas * (1 - 0.6 * svitani);
     this.matUzel.color
       .setRGB(1, 0.35 + 0.65 * hpUzlu, 0.3 + 0.7 * hpUzlu)
       .multiplyScalar(0.5 + 0.5 * hpUzlu);

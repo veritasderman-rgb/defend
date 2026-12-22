@@ -2,6 +2,7 @@
 
 import { ACESFilmicToneMapping, WebGLRenderer, type Camera, type Scene } from 'three';
 import { velikostPlatna } from './kresby';
+import { Zareni } from './zareni';
 
 export interface Dotyk {
   klepnuti(x: number, y: number): void;
@@ -25,11 +26,14 @@ export class Platno {
   private predchozi = 0;
   private readonly ro: ResizeObserver;
   private naposled: [Scene, Camera] | null = null;
+  /** dokončení obrazu; null na slabém zařízení */
+  private zareni: Zareni | null = null;
 
   constructor(private readonly host: HTMLElement) {
     this.r = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.r.toneMapping = ACESFilmicToneMapping;
     this.r.toneMappingExposure = 1.25;
+    if (Zareni.jde(this.r)) this.zareni = new Zareni(this.hustota > 1.5 ? 2 : 4);
     this.r.setClearColor(0x050b18);
     this.canvas = this.r.domElement;
     this.canvas.classList.add('mapa-platno');
@@ -47,31 +51,50 @@ export class Platno {
     if (w < 40 || h < 40 || (w === this.sirka && h === this.vyska)) return;
     this.sirka = w;
     this.vyska = h;
-    this.r.setPixelRatio(this.hustota);
-    this.r.setSize(w, h, false);
+    this.rozliseni();
     // změna velikosti plátno smaže; bez překreslení by do dalšího snímku zůstalo černé
-    if (this.naposled) this.r.render(...this.naposled);
+    if (this.naposled) this.nakresli(...this.naposled, this.predchozi);
   }
 
-  /** Když snímky trvají dlouho, sníží se rozlišení. Hra zůstane plynulá i na slabším telefonu. */
+  private rozliseni(): void {
+    this.r.setPixelRatio(this.hustota);
+    this.r.setSize(this.sirka, this.vyska, false);
+    this.zareni?.velikost(
+      Math.round(this.sirka * this.hustota),
+      Math.round(this.vyska * this.hustota),
+    );
+  }
+
+  private nakresli(scena: Scene, kamera: Camera, cas: number): void {
+    if (this.zareni) this.zareni.vykresli(this.r, scena, kamera, cas);
+    else this.r.render(scena, kamera);
+  }
+
+  /**
+   * Když snímky trvají dlouho, sníží se rozlišení, potom se vypne záření a pak se ubere znovu.
+   * Hra zůstane plynulá i na slabším telefonu.
+   */
   private hlidejVykon(cas: number): void {
     const dt = cas - this.predchozi;
     this.predchozi = cas;
     if (dt <= 0 || dt > 400) return;
     this.pomale = dt > 27 ? this.pomale + 1 : Math.max(0, this.pomale - 0.5);
-    if (this.pomale > 45 && this.hustota > 0.8) {
-      this.hustota = Math.max(0.75, this.hustota * 0.8);
-      this.pomale = 0;
-      this.r.setPixelRatio(this.hustota);
-      this.r.setSize(this.sirka, this.vyska, false);
-    }
+    if (this.pomale <= 45) return;
+    this.pomale = 0;
+    if (this.zareni && this.hustota <= 1.1) {
+      this.zareni.uvolni();
+      this.zareni = null;
+      this.r.setRenderTarget(null);
+    } else if (this.hustota > 0.8) this.hustota = Math.max(0.75, this.hustota * 0.8);
+    else return;
+    this.rozliseni();
   }
 
   vykresli(scena: Scene, kamera: Camera, cas: number): void {
     if (this.sirka === 0) return;
     this.hlidejVykon(cas);
     velikostPlatna.set(this.sirka, this.vyska);
-    this.r.render(scena, kamera);
+    this.nakresli(scena, kamera, cas);
     this.naposled = [scena, kamera];
   }
 

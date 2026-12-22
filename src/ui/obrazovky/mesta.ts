@@ -8,6 +8,7 @@ import { el, vyprazdni } from '../dom';
 import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
 import { POCET_USEKU } from '../mapa/geometrie';
 import { nazevJednotky, nazevMesta } from './spolecne';
+import { znackaKlavesy } from '../znacka';
 
 const PORADI: DruhJednotky[] = ['mobilni', 'zachytne', 'protidronove', 'stredni', 'reb', 'patriot'];
 
@@ -137,6 +138,7 @@ export class MestaNoci {
         o,
         draha,
       );
+      tl.appendChild(znackaKlavesy(tl, String(k + 1)));
       this.radky.push({ tl, obrana: o, draha, podpis: '' });
       this.koren.appendChild(tl);
     });

@@ -37,6 +37,7 @@ export class Ohrozeni {
   constructor(
     private readonly s: GameState,
     private readonly host: HTMLElement,
+    private readonly naZpravu: (text: string) => void,
   ) {
     // po načtení stránky uprostřed kampaně začne každá noc jinou zprávou
     const n = s.night - 1;
@@ -48,6 +49,7 @@ export class Ohrozeni {
     this.depese.textContent = t(`hlaseni.${druh}${n}`, { mesto: nazevMesta(koridor) });
     this.depese.dataset['druh'] = druh;
     this.zobrazenoOd = cas;
+    this.naZpravu(this.depese.textContent);
   }
 
   aktualizuj(videne: VisibleThreat[], nove: BojovaUdalost[], cas: number): void {

@@ -138,7 +138,12 @@
     "stihackyBezCile": "Les chasseurs attendent. Pas encore de cible.",
     "mestoCile": "Cibles en approche : {n}",
     "mestoKlid": "Rien ne vient par ici",
-    "dopadZa": "Impact dans {s} s"
+    "dopadZa": "Impact dans {s} s",
+    "kratceZneskodneno": "abattus",
+    "kratceProslo": "passés",
+    "zasobyNadpis": "Réserves",
+    "hlaseniNadpis": "Rapports",
+    "hlaseniPrazdne": "Rien pour l'instant."
   },
   "rano": {
     "nadpis": "Matin après la nuit {noc}",
@@ -387,5 +392,12 @@
     "kryt1": "{mesto} : dans l’abri, on n’entend que le groupe électrogène.",
     "kryt2": "{mesto} : la carte brille sur les téléphones et tout le monde compte les drones restants.",
     "kryt3": "{mesto} : un enfant demande si c’est fini. Non."
+  },
+  "proti": {
+    "zachytne": "Contre les drones à hélice",
+    "protidronove": "Aussi les drones à réaction",
+    "stredni": "Drones et missiles de croisière",
+    "patriot": "Seul contre le balistique",
+    "stihacka": "Sorties sur votre ordre"
   }
 }

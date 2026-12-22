@@ -37,4 +37,5 @@
 - [x] Dárek pro Putina ve všech jazycích, účet zahraniční pomoci, letecký poplach, zprávy z měst, odpočet balistiky (PR #8)
 - [x] Scéna odvety, výpadek proudu a požáry u kulometu, graf pěti nocí, žádost o pomoc jako hlavní krok brífinku, náhled odkazu, vibrace, telefon v noci nezhasne
 - [x] Kratší čekání v noci, světlomet i pro záchytné drony, kamera se sama vrací, šest měst na jedné obrazovce, rady pro nákup a pomoc podle skutečné spotřeby, test hráče, který jen poslouchá pokyny
+- [x] Nová krajina a moře, města z Blenderu, záření, panelové město u kulometu, zásoby jako ikony, na počítači karty Zásoby a Hlášení, klávesové zkratky
 - [ ] Zkouška na skutečných telefonech, poslech zvuků, kontrola překladů rodilými mluvčími
