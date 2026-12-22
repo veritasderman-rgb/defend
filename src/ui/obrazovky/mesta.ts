@@ -128,7 +128,8 @@ export class MestaNoci {
       const tl = el(
         'button',
         {
-          cls: ['mesto', 'mesto-tl'],
+          // dlouhý název (Saporischschja) se na úzký telefon vejde jen menším písmem
+          cls: ['mesto', 'mesto-tl', nazevMesta(k).length > 10 ? 'dlouhy-nazev' : ''],
           attrs: { type: 'button', 'data-mesto': String(k) },
           on: { click: () => naMesto(k) },
         },

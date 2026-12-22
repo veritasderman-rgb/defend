@@ -31,11 +31,11 @@
     "zachytne": "100 interceptor drones",
     "zachytnePopis": "Ten engagements against drones. Real value about $300,000.",
     "stredni": "8 medium-range missiles",
-    "stredniPopis": "Against cruise missiles. Real value about $3.6 million.",
+    "stredniPopis": "Against jet-powered drones and cruise missiles. Real value about $3.6 million.",
     "patriot": "2 Patriot missiles",
     "patriotPopis": "One salvo against a ballistic missile. Real value about $8 million.",
     "potvrdit": "Send request",
-    "hodiSe": "Best for tomorrow"
+    "hodiSe": "Most useful now"
   },
   "sbirka": {
     "kartaNadpis": "This is how aid really arrives",

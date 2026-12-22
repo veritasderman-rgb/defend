@@ -1932,3 +1932,10 @@ p {
     margin-top: 6px;
   }
 }
+
+@media (max-width: 400px) {
+  .mesto-tl.dlouhy-nazev strong {
+    font-size: 0.72rem;
+    letter-spacing: -0.02em;
+  }
+}

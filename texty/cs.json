@@ -31,11 +31,11 @@
     "zachytne": "100 záchytných dronů",
     "zachytnePopis": "Deset zásahů proti dronům. Skutečná hodnota asi 300 000 $.",
     "stredni": "8 střel středního dosahu",
-    "stredniPopis": "Proti střelám s plochou dráhou letu. Skutečná hodnota asi 3,6 mil. $.",
+    "stredniPopis": "Proti proudovým dronům a střelám s plochou dráhou letu. Skutečná hodnota asi 3,6 mil. $.",
     "patriot": "2 střely Patriot",
     "patriotPopis": "Jedna salva proti balistické střele. Skutečná hodnota asi 8 mil. $.",
     "potvrdit": "Odeslat žádost",
-    "hodiSe": "Na zítřek se hodí nejvíc"
+    "hodiSe": "Teď se hodí nejvíc"
   },
   "sbirka": {
     "kartaNadpis": "Takhle pomoc přichází doopravdy",
