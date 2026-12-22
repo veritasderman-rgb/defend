@@ -396,20 +396,84 @@ p {
 .hud-zasoby {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
-  padding-top: 2px;
-  font-size: 0.78rem;
-  color: var(--text-tlumeny);
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding-top: 4px;
 }
 
-.zasoba {
-  display: inline-flex;
+.cipy {
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  align-items: baseline;
 }
 
-.zasoba strong {
-  color: var(--text);
+.cip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border-radius: 7px;
+  background: var(--panel-2);
+  line-height: 1;
+}
+
+.zasoba-ikona {
+  display: inline-flex;
+}
+
+.cip strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cip.dosla {
+  background: #3a1a26;
+}
+
+.cip.dosla strong,
+.zasoby-seznam .dosla .zasoby-pocet {
+  color: #ff8272;
+}
+
+.dosla .zasoba-ikona {
+  opacity: 0.35;
+}
+
+.hud-bilance {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.bilance-polozka {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.bilance-polozka strong {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bilance-polozka strong::before {
+  font-size: 0.75em;
+  margin-right: 2px;
+}
+
+.bilance-ok strong::before {
+  content: '✓';
+}
+
+.bilance-zle strong::before {
+  content: '✕';
+}
+
+.bilance-polozka small {
+  font-size: 0.65rem;
+  color: var(--text-tlumeny);
 }
 
 .baner {
@@ -849,16 +913,12 @@ p {
   font-weight: 700;
 }
 
-.zasoba strong.dosla {
+.bilance-ok strong {
+  color: var(--ok);
+}
+
+.bilance-zle strong {
   color: #ff8272;
-}
-
-.bilance-ok {
-  color: var(--ok) !important;
-}
-
-.bilance-zle {
-  color: #ff8272 !important;
 }
 
 @media (max-width: 420px) {
@@ -1317,9 +1377,9 @@ p {
     padding: 4px 8px;
     font-size: 0.8rem;
   }
-  .hud-zasoby {
-    gap: 1px 8px;
-    font-size: 0.74rem;
+  .hud {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 
@@ -1937,5 +1997,202 @@ p {
   .mesto-tl.dlouhy-nazev strong {
     font-size: 0.72rem;
     letter-spacing: -0.02em;
+  }
+}
+
+/* ---------- noc: přehled v pravém panelu, jen na počítači s mapou ---------- */
+
+.karta-zasoby,
+.karta-hlaseni,
+.klavesa {
+  display: none;
+}
+
+.karta-zasoby h2,
+.karta-hlaseni h2 {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tlumeny);
+}
+
+.zasoby-seznam,
+.hlaseni-seznam {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zasoby-seznam li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 0;
+}
+
+.zasoby-popis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  line-height: 1.25;
+}
+
+.zasoby-nazev {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.zasoby-proti {
+  font-size: 0.75rem;
+  color: var(--text-tlumeny);
+}
+
+.zasoby-pocet {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zasoby-pruh {
+  grid-column: 2 / 4;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background: #0c1729;
+  overflow: hidden;
+}
+
+.zasoby-pruh i {
+  display: block;
+  height: 100%;
+}
+
+.hlaseni-seznam li {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--text-tlumeny);
+}
+
+.hlaseni-seznam li:first-child {
+  color: var(--text);
+}
+
+.hlaseni-cas {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hlaseni-prazdne {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-tlumeny);
+}
+
+@media (min-width: 900px) {
+  .s-mapou .karta-zasoby,
+  .s-mapou .karta-hlaseni {
+    display: block;
+    flex-shrink: 0;
+  }
+  .s-mapou .cipy {
+    display: none;
+  }
+  /* bez čipů se bilance vejde do stejného řádku jako hodiny */
+  .okno.s-mapou:not(.u-kulometu) .hud {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .okno.s-mapou:not(.u-kulometu) .hud-radek {
+    flex: 1;
+  }
+  .okno.s-mapou:not(.u-kulometu) .hud-zasoby {
+    padding-top: 0;
+  }
+  .s-mapou .hud-bilance {
+    gap: 14px;
+  }
+  .s-mapou .bilance-polozka strong {
+    font-size: 1.25rem;
+  }
+  .s-mapou .bilance-polozka small {
+    font-size: 0.75rem;
+  }
+  .faze-noc.s-mapou .mesto-tl {
+    min-height: 66px;
+  }
+
+  /* u kulometu patří celá šířka mapě */
+  .okno.s-mapou.u-kulometu .mapa-host {
+    grid-column: 1 / -1;
+  }
+  .okno.s-mapou.u-kulometu .obsah {
+    display: none;
+  }
+  .s-mapou.u-kulometu .cipy {
+    display: flex;
+  }
+  .s-mapou.u-kulometu .hud-zasoby {
+    justify-content: flex-start;
+    column-gap: 24px;
+  }
+  .s-mapou.u-kulometu .hud-bilance {
+    margin-left: 0;
+  }
+  .s-mapou.u-kulometu .dok {
+    bottom: 124px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .klavesa {
+    display: inline-block;
+    min-width: 1.5em;
+    margin-left: 6px;
+    padding: 0 4px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font: 600 0.68rem/1.5 var(--pisma);
+    text-align: center;
+    vertical-align: middle;
+    opacity: 0.65;
+  }
+  /* značka klávesy v rohu dlaždice nesmí překrývat ikony */
+  .mesta-noc .mesto-tl {
+    padding-right: 24px;
+  }
+  .baner-radek .tl {
+    white-space: nowrap;
+  }
+  .mesto-tl .klavesa {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    margin: 0;
+  }
+  .hud .klavesa {
+    margin-left: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .cipy {
+    gap: 3px;
+  }
+  .cip {
+    gap: 2px;
+    padding: 3px;
+  }
+  .cip svg {
+    width: 15px;
+    height: 15px;
+  }
+  .hud-bilance {
+    gap: 6px;
   }
 }
