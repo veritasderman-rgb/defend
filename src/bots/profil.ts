@@ -139,7 +139,7 @@ export function vytvorBota(profil: Profil, seed: number): Bot {
       }
     }
 
-    // světlomet na nejdál doletěnou skupinu, na kterou dosáhne nabitá mobilní skupina
+    // světlomet na nejdál doletěnou skupinu, na kterou dosáhne mobilní skupina nebo tým záchytných dronů
     if (profil.pouzivaSvetlomet && s.nasviceni === null) {
       const cil = viditelne
         .filter(
@@ -149,7 +149,11 @@ export function vytvorBota(profil: Profil, seed: number): Bot {
             b.ucinnost.mobilni[v.druh as 'vrtulovy'] > 0 &&
             s.units.some(
               (u) =>
-                u.druh === 'mobilni' && !u.presun && u.koridor === v.koridor && u.usek === v.usek,
+                (u.druh === 'mobilni' || (u.druh === 'zachytne' && s.stock.zachytne >= 1)) &&
+                !u.presun &&
+                u.koridor === v.koridor &&
+                v.usek >= u.usek &&
+                v.usek < u.usek + b.jednotky[u.druh].dosah,
             ),
         )
         .sort((a, c) => c.poloha - a.poloha || a.id - c.id)

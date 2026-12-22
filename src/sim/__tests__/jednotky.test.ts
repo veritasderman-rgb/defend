@@ -103,7 +103,7 @@ describe('pravidla auto jednotek', () => {
     expect(s.stock.zachytne).toBe(1e9);
   });
 
-  it('vybere cíl nejblíž městu a po výstřelu se 6 s přebíjí', () => {
+  it('vybere cíl nejblíž městu a po výstřelu se 10 s přebíjí', () => {
     const bal = kopieBalance();
     bal.ucinnost.mobilni.vrtulovy = 1;
     const s = laborator(7, bal);
@@ -115,9 +115,9 @@ describe('pravidla auto jednotek', () => {
     step(s);
     expect(s.threats.map((t) => t.id)).toEqual([daleko.id]);
     expect(blizko.id).not.toBe(daleko.id);
-    expect(u.prebitiDoTicku).toBe(60);
-    // dalších 59 kroků cíl přežije, v 60. kroku (tick 60) jednotka znovu střílí
-    for (let i = 0; i < 59; i++) step(s);
+    expect(u.prebitiDoTicku).toBe(100);
+    // dalších 99 kroků cíl přežije, v 100. kroku (tick 100) jednotka znovu střílí
+    for (let i = 0; i < 99; i++) step(s);
     expect(s.threats).toHaveLength(1);
     step(s);
     expect(s.threats).toHaveLength(0);

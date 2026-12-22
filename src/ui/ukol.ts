@@ -42,14 +42,21 @@ export function stoji(u: Unit): boolean {
   return u.druh === 'mobilni' && u.koridor !== null && !u.presun;
 }
 
-/** Drony, na které právě dosáhne některá mobilní skupina. */
+/** Drony, které má smysl nasvítit: dosáhnou na ně kulomety nebo záchytné drony s municí. */
 export function naDostrel(s: GameState, hrozby: VisibleThreat[]): VisibleThreat[] {
   return hrozby.filter(
     (h) =>
       POMALE.includes(h.druh) &&
       !h.odhalenaNavnada &&
       !h.zakazPalby &&
-      s.units.some((u) => stoji(u) && u.koridor === h.koridor && u.usek === h.usek),
+      s.units.some(
+        (u) =>
+          u.koridor === h.koridor &&
+          !u.presun &&
+          (u.druh === 'mobilni' || (u.druh === 'zachytne' && s.stock.zachytne >= 1)) &&
+          h.usek >= u.usek &&
+          h.usek < u.usek + s.balance.jednotky[u.druh].dosah,
+      ),
   );
 }
 
@@ -138,10 +145,12 @@ export function ukolNoci(s: GameState, hrozby: VisibleThreat[], p: Pohled): Ukol
     return ukol('stihacka', plocha.koridor, 'akce', { typ: 'hrozba', id: plocha.id }, 'stihacka');
   if (jeJichMoc(s, hrozby)) return ukol('stihackyPomoc', null, 'akce', null, 'stihacka');
   const dostrel = naDostrel(s, hrozby);
-  if (dostrel.some((h) => h.nasviceno)) return ukol('strili', null, 'klid');
-  const nej = [...dostrel].sort((a, b) => b.poloha - a.poloha || a.id - b.id)[0];
-  if (nej) return ukol('nasvit', nej.koridor, 'akce', { typ: 'hrozba', id: nej.id });
   const presun = navrhPresunu(s, hrozby);
+  const svitim = dostrel.some((h) => h.nasviceno);
+  // když světlomet drží cíl, je chvíle poslat auto do města bez kulometů
+  if (svitim && !presun) return ukol('strili', null, 'klid');
+  const nej = [...dostrel].sort((a, b) => b.poloha - a.poloha || a.id - b.id)[0];
+  if (nej && !svitim) return ukol('nasvit', nej.koridor, 'akce', { typ: 'hrozba', id: nej.id });
   if (presun)
     return ukol(
       'presun',

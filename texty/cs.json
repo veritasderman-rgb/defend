@@ -27,6 +27,7 @@
   "pomoc": {
     "nadpis": "Zahraniční pomoc",
     "vyber": "Vyber jeden balíček. Dorazí zítra ráno.",
+    "vyberPozde": "Vyber jeden balíček. Dorazí až zítra ráno. Dnešní noc už nezachrání.",
     "zachytne": "100 záchytných dronů",
     "zachytnePopis": "Deset zásahů proti dronům. Skutečná hodnota asi 300 000 $.",
     "stredni": "8 střel středního dosahu",
@@ -83,7 +84,7 @@
     "jednotky": "Kdo pojede kam",
     "naSklade": "Na skladě: {n}",
     "napoveda": "Vyber jednotku a tlačítkem + ji pošli k městu. Kde přesně bude stát, vyřeší velitel na místě.",
-    "zasobyPomoc": "Střední dosah: {stredni}, Patriot: {patriot}. Tyhle střely přicházejí jen jako pomoc.",
+    "zasobyPomoc": "Na skladě střední dosah: {stredni}, Patriot: {patriot}.",
     "sance": "Šance na zásah",
     "bezMunice": "Týmy záchytných dronů nemají munici. Bez ní nevystřelí.",
     "pripravit": "Připravit za mě",
@@ -131,8 +132,7 @@
     "zpetMapa": "Zpět na mapu",
     "jinaSkupina": "Jiná skupina",
     "celaMapa": "Celá mapa",
-    "nasviceno": "Světlomet drží cíl.",
-    "nasvicenoDaleko": "Nasvíceno. Kulomety na ně zatím nedosáhnou.",
+    "nasvicenoDaleko": "Nasvíceno. Obrana na ně zatím nedosáhne.",
     "presunAuto": "Přesunout auto s kulometem",
     "posliAuto": "Poslat auto: {mesto}",
     "zadneAuto": "{mesto}: volné auto tu není.",
@@ -176,7 +176,8 @@
     "pomocNadpis": "Co udělala zahraniční pomoc",
     "pomocZastavila": "Munice z pomoci zastavila tolik cílů: {n}. Bez ní by letěly dál na města.",
     "bezMunice": "Cíle, které prošly kolem jednotek bez munice: {n}.",
-    "pomocZadna": "Dnes v noci jsi střílel jen z vlastního. Požádej o pomoc v příštím brífinku."
+    "pomocZadna": "Dnes v noci jsi střílel jen z vlastního. Požádej o pomoc v příštím brífinku.",
+    "bezPredlohy": "Tahle noc skutečnou předlohu nemá: 170 cílů, z toho 50 návnad."
   },
   "konce": {
     "odveta": {
@@ -271,7 +272,7 @@
   "tutorial": {
     "nadpis": "Tvoje první noc",
     "bod1": "Drony letí po modrých drahách od červených bodů k městům.",
-    "bod2": "Klepni na drony nebo na název města. Světlomet je ukáže kulometům.",
+    "bod2": "Klepni na drony nebo na název města. Světlomet je ukáže kulometům a záchytným dronům.",
     "bod3": "Balistická střela letí {s} sekundy. Až zazní rychlý poplach, vystřel Patriot.",
     "bod4": "Nestíháš? Tlačítko Stíhačky vyšle letadla na nejhorší cíle.",
     "bod5": "Chceš střílet sám? Tlačítko Ke kulometu tě posadí za zbraň.",
@@ -279,7 +280,6 @@
   },
   "predlohy": {
     "n1": "1. prosince 2026: 105 dronů",
-    "n2": "herní noc bez skutečné předlohy: 120 dronů",
     "n3": "16. prosince 2026: 140 dronů, z toho 75 proudových",
     "n4": "19. prosince 2026: 155 dronů a 3 balistické střely",
     "n5": "11. prosince 2026: 158 dronů (107 proudových), 33 střel Ch-101, 3 Ch-22/32 a balistické střely"
@@ -343,8 +343,8 @@
     "patriot": "Balistická střela! Cíl: {mesto}. Vystřel Patriot!",
     "patriotNabiji": "{mesto}: Patriot se ještě nabíjí.",
     "bezPatriotu": "{mesto}: letí sem balistická střela a Patriot tu není.",
-    "nasvit": "{mesto}: klepni na drony, nasvítíš je kulometům.",
-    "strili": "Světlomet drží cíl. Kulomety střílejí.",
+    "nasvit": "{mesto}: klepni na drony, ať je obrana vidí!",
+    "strili": "Světlomet drží cíl. Obrana střílí.",
     "stihacka": "{mesto}: letí řízená střela. Vyšli stíhačky!",
     "presun": "{mesto} je bez kulometů. Pošli tam auto!",
     "kamPresun": "Kam má auto jet? Klepni na město.",

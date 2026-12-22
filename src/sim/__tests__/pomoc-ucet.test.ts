@@ -30,9 +30,14 @@ describe('účet zahraniční pomoci', () => {
   });
 
   it('bez munice a bez pomoci prochází cíle kolem prázdných jednotek', () => {
-    const bez = souhrnHry(hra(3, null)).kusuBezMunice;
-    expect(bez).toBeGreaterThan(0);
-    expect(souhrnHry(hra(3, 'zachytne')).kusuBezMunice).toBeLessThan(bez);
+    // jedna partie je věc náhody, rozhoduje součet
+    const soucet = (pomoc: DruhBalicku | null): number =>
+      [1, 2, 3, 4, 5, 6, 7, 8].reduce(
+        (n, seed) => n + souhrnHry(hra(seed, pomoc)).kusuBezMunice,
+        0,
+      );
+    expect(soucet(null)).toBeGreaterThan(0);
+    expect(soucet('zachytne')).toBeLessThan(soucet(null));
   });
 
   it('munice, která dojde až po průletu, se za chybějící nepočítá', () => {
@@ -85,6 +90,9 @@ describe('účet zahraniční pomoci', () => {
 
   it('doporučí balíček podle toho, co letí příští noc', () => {
     const s = createGame(1, vychoziBalance);
+    // střely středního dosahu se nedají koupit a na proudové drony chybějí
+    expect(doporucenaPomoc(s)).toBe('stredni');
+    s.stock.stredni = 100;
     expect(doporucenaPomoc(s)).toBe('zachytne');
     s.night = 4;
     s.stock.patriot = 0;

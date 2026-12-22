@@ -27,6 +27,7 @@
   "pomoc": {
     "nadpis": "Foreign aid",
     "vyber": "Choose one package. It arrives tomorrow morning.",
+    "vyberPozde": "Choose one package. It arrives tomorrow morning. It is too late for tonight.",
     "zachytne": "100 interceptor drones",
     "zachytnePopis": "Ten engagements against drones. Real value about $300,000.",
     "stredni": "8 medium-range missiles",
@@ -82,7 +83,7 @@
     "jednotky": "Who goes where",
     "naSklade": "In stock: {n}",
     "napoveda": "Pick a unit and press + to send it to a city. The local commander picks the exact spot.",
-    "zasobyPomoc": "Medium range: {stredni}, Patriot: {patriot}. These missiles only arrive as aid.",
+    "zasobyPomoc": "In stock: medium range {stredni}, Patriot {patriot}.",
     "sance": "Chance to hit",
     "bezMunice": "Interceptor drone teams have no ammunition. They cannot fire without it.",
     "pripravit": "Set it up for me",
@@ -128,8 +129,7 @@
     "zpetMapa": "Back to the map",
     "jinaSkupina": "Another team",
     "celaMapa": "Whole map",
-    "nasviceno": "Searchlight on target.",
-    "nasvicenoDaleko": "Lit up. The machine guns cannot reach them yet.",
+    "nasvicenoDaleko": "Lit up. The defence cannot reach them yet.",
     "presunAuto": "Move a gun truck",
     "posliAuto": "Send a truck: {mesto}",
     "zadneAuto": "{mesto}: no free truck here.",
@@ -171,7 +171,8 @@
     "pomocNadpis": "What foreign aid did",
     "pomocZastavila": "Targets stopped by donated ammunition: {n}. Without it they would have flown on to the cities.",
     "bezMunice": "Targets that got past units with no ammunition left: {n}.",
-    "pomocZadna": "Last night you fired only what you had. Ask for aid in the next briefing."
+    "pomocZadna": "Last night you fired only what you had. Ask for aid in the next briefing.",
+    "bezPredlohy": "This night has no real model: 170 targets, 50 of them decoys."
   },
   "konce": {
     "odveta": {
@@ -266,7 +267,7 @@
   "tutorial": {
     "nadpis": "Your first night",
     "bod1": "Drones follow the blue routes from the red points to the cities.",
-    "bod2": "Tap the drones or a city name. The searchlight shows them to the gunners.",
+    "bod2": "Tap the drones or a city name. The searchlight shows them to the machine guns and interceptor drones.",
     "bod3": "A ballistic missile takes {s} seconds. When the fast alarm sounds, fire the Patriot.",
     "bod4": "Overwhelmed? The Fighter jets button sends planes after the worst targets.",
     "bod5": "Want to shoot yourself? The machine gun button puts you behind the weapon.",
@@ -274,7 +275,6 @@
   },
   "predlohy": {
     "n1": "1 December 2026: 105 drones",
-    "n2": "a game night without a real model: 120 drones",
     "n3": "16 December 2026: 140 drones, 75 of them jet-powered",
     "n4": "19 December 2026: 155 drones and 3 ballistic missiles",
     "n5": "11 December 2026: 158 drones (107 jet-powered), 33 Kh-101 missiles, 3 Kh-22/32 and ballistic missiles"
@@ -338,8 +338,8 @@
     "patriot": "Ballistic missile! Target: {mesto}. Fire Patriot!",
     "patriotNabiji": "{mesto}: Patriot is still reloading.",
     "bezPatriotu": "{mesto}: a ballistic missile is coming and there is no Patriot here.",
-    "nasvit": "{mesto}: tap the drones to light them up for the machine guns.",
-    "strili": "Searchlight on target. The machine guns are firing.",
+    "nasvit": "{mesto}: tap the drones so the defence can see them!",
+    "strili": "The searchlight is on target. The defence is firing.",
     "stihacka": "{mesto}: cruise missile incoming. Launch the jets!",
     "presun": "{mesto} has no machine guns. Send a truck!",
     "kamPresun": "Where should the truck go? Tap a city.",
