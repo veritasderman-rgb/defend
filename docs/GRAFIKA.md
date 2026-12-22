@@ -35,7 +35,8 @@ modely.ts ──► export-dily.ts ──► Blender (detaily.py) ──► blen
 | Střela protivzdušné obrany | ano | ano | chybí |
 | Dvojkulomet střelce | ano | ano | chybí |
 | Sklad dronů, letiště, rafinerie | ano | ne | chybí |
-| Města a energetické uzly | ano | ne | ilustrační |
+| Města | ne | ano | ilustrační |
+| Energetické uzly | ano | ne | ilustrační |
 
 ## Hotové funkce
 
@@ -89,3 +90,14 @@ Otáčení modelu v kartě, náhledy strojů, líné načítání, záložní hr
 - Krajina pod odvetou: textura polí, smrky ze tří pater, lesní pásy. Obrana cíle střílí stopovkami, po zásahu cíl zčerná, zhasne a hoří.
 - Panorama města u kulometu: nástavby a antény na střechách, televizní věž, výstražná světla. Bez proudu město zhasne, po zásazích v něm hoří.
 - Závěr ukazuje pět nocí v pruzích: vlastní obrana, zahraniční pomoc, prošlo.
+
+## Doplněno 22. 12. 2026 odpoledne
+
+- **Krajina** je upečená předem (`tools/grafika/krajina.py`): zimní pole, lesy, řeky, reliéf a zvlášť světla sídel. Dvě velikosti, telefon stahuje menší. Kachovská nádrž je vypuštěná, tak jak je od června 2023.
+- **Moře** se vlní a odráží měsíc, za okrajem mapy už není černá plocha.
+- **Šest měst z Blenderu** (`tools/blender/mesta.py`), každé se stavbou, podle které se pozná: Lávra, Matka vlast a televizní věž, Deržprom, Menora a obloukový most, Dniproges, přístav s jeřáby a opera, lvovská radnice a katedrála. Jsou to zjednodušené siluety mimo měřítko.
+- **Záření** (`src/ui/svet/zareni.ts`): světla, stopovky a výbuchy svítí do okolí. Na pomalém zařízení se nejdřív sníží rozlišení a pak se záření vypne.
+- **Město u kulometu**: panelové domy s okny, lodžiemi a sněhem na střeše, ulice s lampami, domky, stromy a opar. Drony jsou zblízka detailní modely.
+- **Oheň** má jazyky plamene. Sestřel ukáže počet zneškodněných, zaměřovač potvrdí zásah.
+
+Měření v prohlížeči bez grafické karty: nová verze je zhruba dvakrát náročnější než předchozí. Na skutečném telefonu změřená není. První stažení na telefonu je do brífinku 2,8 MB, z toho 1 MB hudba.

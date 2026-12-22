@@ -24,7 +24,7 @@ import type {
 import { el } from '../dom';
 import type { CilUkazatele } from '../ukol';
 import { BARVY_HROZEB, BARVY_JEDNOTEK, ikonaHrozby } from '../ikony';
-import { Castice3D } from '../svet/castice';
+import { Castice3D, plameny } from '../svet/castice';
 import { Cary, Kruhy, Zare } from '../svet/kresby';
 import { Kusy } from '../svet/kusy';
 import { Platno } from '../svet/platno';
@@ -156,6 +156,8 @@ export class MapaView {
     blesk: HTMLElement;
   }[] = [];
   private readonly cisla: HTMLElement[] = [];
+  /** počty sestřelených, které chvíli stoupají nad místem zásahu */
+  private readonly pocty: { koren: HTMLElement; bod: Bod; start: number }[] = [];
   private readonly tlCele: HTMLButtonElement;
 
   private pozice: { id: number; x: number; y: number; bod: Bod }[] = [];
@@ -266,6 +268,11 @@ export class MapaView {
       attrs: { type: 'button' },
       on: { click: () => this.celaMapa() },
     });
+    for (let i = 0; i < 6; i++) {
+      const koren = el('span', { cls: 'sestrel-pocet', attrs: { 'aria-hidden': 'true' } });
+      this.pocty.push({ koren, bod: [0, 0, 0], start: -1e9 });
+      this.stitky.appendChild(koren);
+    }
     host.append(this.stitky, this.tlCele);
     this.zem = new ZemniScena(this.platno3d, tz, tk);
     this.mapaDotyk();
@@ -348,6 +355,7 @@ export class MapaView {
     this.pozary = [];
     this.vraky = [];
     this.castice.vycisti();
+    for (const p of this.pocty) p.start = -1e9;
   }
 
   // ---------- kamera ----------
@@ -410,7 +418,8 @@ export class MapaView {
         const m = this.mesta[this.soustredeni] as Mesto3D;
         const [sx, sz] = smerKoridoru(this.soustredeni);
         c.x = m.x - sx * 8;
-        c.z = m.z - sz * 8 + (navysku ? 2 : 0);
+        // na jihu by jinak půl obrazu zabralo moře
+        c.z = Math.min(navysku ? 19 : 22, m.z - sz * 8 + (navysku ? 2 : 0));
         c.d = navysku ? 76 : 56;
         c.el = 0.66;
         c.az = 0;
@@ -674,6 +683,7 @@ export class MapaView {
     for (const d of davky) d.skonci();
     for (const k of kusy) k.skonci();
     this.kresliStitky(st);
+    this.kresliPocty(st.cas);
     this.platno3d.vykresli(this.scena, this.kamera, st.cas);
   }
 
@@ -1253,7 +1263,28 @@ export class MapaView {
       });
     }
     this.zablesk(x, y, z, velka ? 220 : 130);
+    this.ukazPocet([x, y + 2, z], s.u.kusu);
     this.naEfekt?.('zasah', pan, velka ? 1.4 : 1);
+  }
+
+  private ukazPocet(bod: Bod, kusu: number): void {
+    const p = this.pocty.reduce((a, b) => (b.start < a.start ? b : a));
+    p.bod = bod;
+    p.start = this.posledniCas;
+    p.koren.textContent = `✓ ${kusu}`;
+  }
+
+  private kresliPocty(cas: number): void {
+    for (const p of this.pocty) {
+      const f = (cas - p.start) / 1500;
+      const videt = f >= 0 && f < 1;
+      p.koren.classList.toggle('mimo', !videt);
+      if (!videt) continue;
+      const [x, y] = this.naObrazovku(...p.bod);
+      const nahoru = this.platno3d.klid ? 18 : 12 + 34 * (1 - (1 - f) ** 3);
+      p.koren.style.transform = `translate(${x.toFixed(1)}px, ${(y - nahoru).toFixed(1)}px) translate(-50%, -50%)`;
+      p.koren.style.opacity = String(Math.min(1, (1 - f) * 2.4));
+    }
   }
 
   /** Sestřelené stroje padají k zemi a hoří. */
@@ -1306,9 +1337,7 @@ export class MapaView {
       const p = this.pozary[i] as Pozar;
       const vek = st.cas - p.start;
       const sila = p.sila * (0.5 + 0.5 * Math.exp(-vek / 60000)) * meziNulouAJednou(vek / 500);
-      const mih = klid ? 1 : 0.8 + 0.2 * Math.sin(st.cas / 90 + i * 3);
-      this.zare.dej(p.x, p.y + 0.3, p.z, 2.3 * sila * mih, 0xff7a2e, 0.75);
-      this.zare.dej(p.x, p.y + 0.5, p.z, 0.9 * sila, 0xffd08a, 0.8 * mih);
+      plameny(this.ohen, this.zare, p.x, p.y + 0.2, p.z, 1.15 * sila, klid ? 0 : st.cas, i);
       for (let j = 0; j < 4; j++) {
         const f = ((klid ? 0 : vek / 5200) + j / 4 + i * 0.13) % 1;
         this.kour.dej(
@@ -1363,7 +1392,7 @@ export class MapaView {
     };
     this.stitkyMest.forEach((s, i) => {
       const m = this.mesta[i] as Mesto3D;
-      const [x, y] = this.naObrazovku(m.x, m.y, m.z + 4.6);
+      const [x, y] = this.naObrazovku(m.x, m.y, m.z + 5.2);
       const polovina = s.koren.offsetWidth / 2 + 4;
       const [sx, sy] = this.naObrazovku(m.x, m.y, m.z);
       const mimo = sx < 0 || sx > sirka || sy < 0 || sy > vyska;

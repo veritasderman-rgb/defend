@@ -99,6 +99,34 @@ export function jeUkrajina(x: number, z: number): boolean {
   return (uzemi as Uint8Array)[j * (NX + 1) + i] === 1;
 }
 
+/** Hladký opakovatelný šum 32 × 32 buněk. Čtení z textury je na telefonu levnější než počítání. */
+function sumovaTextura(): CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  const d = g.createImageData(256, 256);
+  let n = 23;
+  const mriz = Array.from({ length: 1024 }, () => (n = (n * 16807) % 2147483647) / 2147483647);
+  const h = (x: number, y: number): number => mriz[(y & 31) * 32 + (x & 31)] as number;
+  for (let y = 0; y < 256; y++)
+    for (let x = 0; x < 256; x++) {
+      const i = x >> 3;
+      const j = y >> 3;
+      const a = (x & 7) / 8;
+      const b = (y & 7) / 8;
+      const u = a * a * (3 - 2 * a);
+      const v = b * b * (3 - 2 * b);
+      const w =
+        (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) +
+        (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+      d.data.set([w * 255, w * 255, w * 255, 255], (y * 256 + x) * 4);
+    }
+  g.putImageData(d, 0, 0);
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  return t;
+}
+
 /** Moře a tma za okrajem mapy. Na jihu se hladina vlní a leží na ní odlesk měsíce. */
 export function more(): Mesh<PlaneGeometry, ShaderMaterial> {
   const g = new PlaneGeometry(640, 640);
@@ -106,14 +134,13 @@ export function more(): Mesh<PlaneGeometry, ShaderMaterial> {
   const m = new Mesh(
     g,
     new ShaderMaterial({
-      uniforms: { uCas: { value: 0 }, uSvitani: { value: 0 } },
+      uniforms: { uCas: { value: 0 }, uSvitani: { value: 0 }, uSum: { value: sumovaTextura() } },
       vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix*vec4(position,1.)).xyz;
         gl_Position = projectionMatrix*viewMatrix*vec4(vP,1.); }`,
       fragmentShader: `uniform float uCas; uniform float uSvitani; varying vec3 vP;
-        float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-        float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-          return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-        float vlna(vec2 p){ return n(p*.42+uCas*vec2(.09,.04))*.62+n(p*1.1-uCas*vec2(.06,.1))*.28+n(p*2.3+uCas*.13)*.1; }
+        uniform sampler2D uSum;
+        float n(vec2 p){ return texture2D(uSum, p/32.).r; }
+        float vlna(vec2 p){ return n(p*.42+uCas*vec2(.09,.04))*.65+n(p.yx*1.1-uCas*vec2(.06,.1))*.35; }
         void main(){
           vec2 p = vP.xz; vec3 k = normalize(cameraPosition-vP);
           float e = .5, a = vlna(p);
@@ -121,7 +148,7 @@ export function more(): Mesh<PlaneGeometry, ShaderMaterial> {
           vec3 L = normalize(vec3(-.16,.62,-.77));
           float od = pow(max(dot(reflect(-L,nor),k),0.), 34.);
           float fr = pow(1.-max(dot(nor,k),0.),4.);
-          vec3 c = vec3(.0035,.013,.032) + vec3(.02,.05,.10)*fr + vec3(.75,.86,1.)*od*.16;
+          vec3 c = vec3(.0035,.013,.032) + vec3(.02,.05,.10)*fr + vec3(.75,.86,1.)*od*.085;
           c += vec3(.012,.026,.045)*a*.35;
           // na severu a po stranách je pevnina, kterou mapa neukazuje: jen tma a opar
           float jih = smoothstep(-6.,16., p.y - abs(p.x-4.)*.30);

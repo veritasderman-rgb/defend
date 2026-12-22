@@ -1963,8 +1963,8 @@ p {
   }
 
   .faze-noc .mapa-host {
-    height: calc(100vh - 348px);
-    height: calc(100dvh - 348px);
+    height: calc(100vh - 334px);
+    height: calc(100dvh - 334px);
   }
 
   .faze-noc .obsah {
@@ -2194,5 +2194,48 @@ p {
   }
   .hud-bilance {
     gap: 6px;
+  }
+}
+
+.sestrel-pocet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(6, 20, 16, 0.72);
+  color: #8ff0b4;
+  font-weight: 800;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sestrel-pocet.mimo {
+  visibility: hidden;
+}
+
+.potvrzeni-zasahu {
+  position: absolute;
+  inset: 22%;
+  opacity: 0;
+  background:
+    linear-gradient(45deg, transparent 47%, #ffd046 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, #ffd046 47% 53%, transparent 53%);
+}
+
+.potvrzeni-zasahu.zasah {
+  animation: potvrzeny-zasah 420ms ease-out;
+}
+
+@keyframes potvrzeny-zasah {
+  0% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
   }
 }

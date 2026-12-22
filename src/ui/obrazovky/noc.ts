@@ -126,7 +126,8 @@ export function nocObrazovka(r: Ridic): Uklid {
   );
   const pruh = new PruhUkolu();
   // u kulometu: zaměřovač, šipka k cíli a návrat
-  const krizek = el('div', { cls: 'zamerovac', attrs: { 'aria-hidden': 'true' } });
+  const potvrzeni = el('i', { cls: 'potvrzeni-zasahu' });
+  const krizek = el('div', { cls: 'zamerovac', attrs: { 'aria-hidden': 'true' } }, potvrzeni);
   const sipka = el('div', { cls: ['sipka-cile', 'skryto'], attrs: { 'aria-hidden': 'true' } });
   const strelecTl = tlacitko(t('noc.strelec'), () => keKulometu(), 'tl-hlavni tl-strelec');
   const stihackyTl = tlacitko('', () => vysliStihacky(), 'tl-druhotne tl-stihacky');
@@ -887,7 +888,14 @@ export function nocObrazovka(r: Ridic): Uklid {
     if (s.tick === 0) m.vycistiEfekty();
     r.zobrazMapu(true);
     m.naEfekt = (druh, pan, sila) => zvuk.hraj(druh, { pan, sila });
-    m.zem.naEfekt = (druh, pan, sila) => zvuk.hraj(druh, { pan, sila });
+    m.zem.naEfekt = (druh, pan, sila) => {
+      zvuk.hraj(druh, { pan, sila });
+      if (druh !== 'zasah') return;
+      // zaměřovač potvrdí zásah
+      potvrzeni.classList.remove('zasah');
+      void potvrzeni.offsetWidth;
+      potvrzeni.classList.add('zasah');
+    };
     m.naKlepnuti = (cx, cy) => {
       if (uvodNoci) return true;
       const h = m.hitHrozba(

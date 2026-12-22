@@ -34,7 +34,7 @@ import {
   CylinderGeometry,
 } from 'three';
 import type { BojovaUdalost, DruhHrozby, DruhUderu, VisibleThreat } from '../../sim';
-import { Castice3D } from './castice';
+import { Castice3D, plameny } from './castice';
 import { Cary, Zare } from './kresby';
 import { Kusy } from './kusy';
 import { detailniModel } from './detailni';
@@ -714,9 +714,7 @@ export class ZemniScena {
     for (let i = 0; i < Math.min(5, pozaru); i++) {
       const x = -210 + ((i * 137) % 400);
       const z = -190 - ((i * 53) % 90);
-      const b = this.platno.klid ? 0 : Math.sin(cas / 90 + i * 2);
-      this.zare.dej(x, 12, z, 26 + 3 * b, 0xff6a24, 0.5);
-      this.zare.dej(x, 9, z, 11 + b, 0xffc070, 0.75);
+      plameny(this.ohen, this.zare, x, 8, z, 11, this.platno.klid ? 0 : cas, i);
       for (let j = 0; j < 6; j++) {
         const q = (cas / 7000 + j / 6 + i * 0.17) % 1;
         this.kour.dej(
@@ -761,7 +759,7 @@ export class ZemniScena {
   }
 
   private svetlomet(x: number, z: number, cil: Bod, sila: number): void {
-    this.cary.dej(x, 3, z, cil[0], cil[1], cil[2], 0.8, 9, 0xdbe8ff, sila, 0.35);
+    this.cary.dej(x, 3, z, cil[0], cil[1], cil[2], 0.8, 11, 0xdbe8ff, sila, 0);
     this.zare.dej(x, 3, z, 5, 0xe8f1ff, sila);
   }
 
@@ -1091,8 +1089,7 @@ export class ZemniScena {
       for (let i = 0; i < o.dopadlo; i++) {
         const sx = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 17;
         const z = cz + ((i * 13) % 26) - 13;
-        this.zare.dej(sx, 7, z, 21 + 3 * Math.sin(cas / 80 + i), 0xff7a2e, 0.8);
-        this.zare.dej(sx, 6, z, 9, 0xffd08a, 0.9);
+        plameny(this.ohen, this.zare, sx, 4, z, 9, this.platno.klid ? 0 : cas, i);
         for (let j = 0; j < 4; j++) {
           const q = (cas / 3600 + j / 4 + i * 0.2) % 1;
           this.kour.dej(

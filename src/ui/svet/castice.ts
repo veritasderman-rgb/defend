@@ -182,3 +182,25 @@ export class Castice3D {
     }
   }
 }
+
+/** Hořící místo: jazyky plamene stoupají, rudnou a mizí. Záře pod nimi osvětluje kouř. */
+export function plameny(
+  ohen: Zare,
+  zare: Zare,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  cas: number,
+  seminko: number,
+): void {
+  const jazyku = 6;
+  for (let j = 0; j < jazyku; j++) {
+    const q = (cas / 850 + j / jazyku + seminko * 0.37) % 1;
+    const bok = Math.sin(j * 2.4 + seminko * 5 + q * 2) * r * 0.55 * (1 - q * 0.6);
+    const barva = q < 0.3 ? 0xffc864 : q < 0.65 ? 0xff7a26 : 0xb52c0c;
+    const a = Math.min(1, q * 6) * (1 - q) * 0.95;
+    ohen.dej(x + bok, y + q * r * 1.9, z, r * (0.95 - 0.5 * q), barva, a, j + q * 2);
+  }
+  zare.dej(x, y, z, r * (1.5 + 0.12 * Math.sin(cas / 90 + seminko * 3)), 0xff6a20, 0.4);
+}
