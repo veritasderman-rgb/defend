@@ -146,6 +146,8 @@ export class Ridic {
       })
       .catch(() => null);
     const v = await this.mapaSlib;
+    // bez 3D zůstane z mapy jen pruh s pokyny a rozkazy, ne prázdná plocha
+    this.koren.classList.toggle('bez-3d', v === null);
     this.popiskyMapy();
     return v;
   }
