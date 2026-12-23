@@ -39,5 +39,5 @@
 - [x] Kratší čekání v noci, světlomet i pro záchytné drony, kamera se sama vrací, šest měst na jedné obrazovce, rady pro nákup a pomoc podle skutečné spotřeby, test hráče, který jen poslouchá pokyny
 - [x] Nová krajina a moře, města z Blenderu, záření, panelové město u kulometu, zásoby jako ikony, na počítači karty Zásoby a Hlášení, klávesové zkratky
 - [x] Kolo 8 (23. 12. 2026): závěr se sbírkou nahoře, obrázek výsledku, měření, rozmístění bez posouvání na počítači, poplach nezakrývá města, postupný návod, těžší první noc, cíle odvety a Šáhed z Blenderu
-- [ ] Zapnout Web Analytics v projektu defend na Vercelu (Josef) a ověřit, že události chodí
+- [x] Web Analytics zapnuté v projektu defend na Vercelu (23. 12. 2026, základní varianta v ceně tarifu)
 - [ ] Zkouška na skutečných telefonech, poslech zvuků, kontrola překladů rodilými mluvčími

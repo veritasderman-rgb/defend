@@ -157,7 +157,7 @@ Citlivé texty píše silnější model a čte je člověk. Slabší model tu š
 
 | # | Úkol | Model | Velikost | Kdo | Hotovo, když |
 | --- | --- | --- | --- | --- | --- |
-| 9.1 | Vercel Web Analytics (v kódu hotovo 23. 12. 2026, zbývá zapnout v projektu) | Haiku | S | agent | návštěvy vidět v přehledu |
+| 9.1 | Vercel Web Analytics (HOTOVO 23. 12. 2026) | Haiku | S | agent | návštěvy vidět v přehledu |
 | 9.2 | Události: start, noc 1–5, konec, klik na sbírku (brífink vs. závěr), sdílení | Haiku | S | agent | události chodí z ostrého webu |
 | 9.3 | Žebříček se v první verzi nestaví (bezpečnost: jediná část se serverem a cizími daty) | — | — | — | — |
 
