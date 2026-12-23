@@ -25,7 +25,7 @@ modely.ts ──► export-dily.ts ──► Blender (detaily.py) ──► blen
 | Systém středního dosahu | ano | ano | chybí |
 | Patriot | ano | ano | chybí |
 | Stíhačka | ano | ano | chybí |
-| Vrtulový Šáhed | ano | ano | chybí |
+| Vrtulový Šáhed | ano | ano | 23. 12. 2026: rozměry 3,5 × 2,5 m a tvar trupu podle fotky na Wikipedii, znalec ještě neviděl |
 | Proudový Šáhed | ano | ano | chybí |
 | Návnada | ano | ano | chybí |
 | Střela s plochou dráhou | ano | ano | chybí |
@@ -34,7 +34,7 @@ modely.ts ──► export-dily.ts ──► Blender (detaily.py) ──► blen
 | FP-1 | ano | ano | chybí |
 | Střela protivzdušné obrany | ano | ano | chybí |
 | Dvojkulomet střelce | ano | ano | chybí |
-| Sklad dronů, letiště, rafinerie | ano | ne | chybí |
+| Sklad dronů, letiště, rafinerie | ano | ano | ilustrační |
 | Města | ne | ano | ilustrační |
 | Energetické uzly | ano | ne | ilustrační |
 
@@ -48,11 +48,9 @@ Otáčení modelu v kartě, náhledy strojů, líné načítání, záložní hr
 | --- | --- |
 | Potvrzení siluet člověkem, který techniku zná | A |
 | Zkouška na skutečných telefonech: plynulost, zahřívání, zvuk | A |
-| Obrázek výsledku ke sdílení (náhled odkazu `public/nahled.jpg` je hotový) | B |
 | Počasí podle noci: mraky, sníh, mlha | B |
 | Režim pro barvoslepé, kontrola kontrastu | B |
 | Měřítko v kartě: silueta člověka vedle stroje | B |
-| Detailní cíle odvety z Blenderu | B |
 | Krátké video ze hry pro partnera | C |
 | Rozřez stroje s popisky | C |
 
@@ -101,3 +99,9 @@ Otáčení modelu v kartě, náhledy strojů, líné načítání, záložní hr
 - **Oheň** má jazyky plamene. Sestřel ukáže počet zneškodněných, zaměřovač potvrdí zásah.
 
 Měření v prohlížeči bez grafické karty: nová verze je zhruba dvakrát náročnější než předchozí. Na skutečném telefonu změřená není. První stažení na telefonu je do brífinku 2,8 MB, z toho 1 MB hudba.
+
+## Doplněno 23. 12. 2026
+
+- **Cíle odvety z Blenderu** (`cil-sklad`, `cil-letiste`, `cil-rafinerie` v `detaily.py`): sníh na střechách, žebra hangárů, bombardéry s motory a podvozkem, zábradlí a schodiště nádrží, potrubí. Každý má 0,8 až 1,2 MB a stáhne se jen ten, který je na obrazovce.
+- Střely dopadají na konkrétní budovy a letadla, kamera před cílem skloní pohled a na výšku je scéna přes celou obrazovku.
+- **Šáhed**: tlustší trup s tupým nosem a plynulým přechodem do křídla. Karta ukazuje drony s trojúhelníkovým křídlem seshora a bez teplého světla, které je barvilo na pískovou.

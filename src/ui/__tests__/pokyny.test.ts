@@ -62,8 +62,10 @@ describe('hráč, který jen poslouchá pokyny', () => {
       hraj(i).history.forEach((n, k) => {
         noci[k] = (noci[k] as number) + n.kusuZneskodneno / n.kusuCelkem / her;
       });
-    // hodnoty naměřené 22. 12. 2026: 93, 94, 79, 78 a 61 %
-    expect(noci[0]).toBeGreaterThan(0.88);
+    // hodnoty naměřené 23. 12. 2026: 85, 91, 78, 77 a 59 %
+    expect(noci[0]).toBeGreaterThan(0.8);
+    // skutečná obrana té noci zneškodnila 72 %, hra nesmí být o moc snazší
+    expect(noci[0]).toBeLessThan(0.9);
     expect(noci[2]).toBeGreaterThan(0.72);
     expect(noci[3]).toBeGreaterThan(0.71);
     expect(noci[4]).toBeGreaterThan(0.54);

@@ -17,6 +17,7 @@ import {
   Matrix4,
   Mesh,
   MeshLambertMaterial,
+  type MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   PointLight,
@@ -69,6 +70,32 @@ const SESTAVA: [number, number][] = [
 const TOLERANCE = 0.1;
 const DOBA_ODVETY = 7600;
 const DOPAD_ODVETY = 5300;
+
+/** Kam která z pěti střel odvety dopadne, v metrech modelu cíle [x, z]. */
+const MISTA_DOPADU: Record<DruhUderu, [number, number][]> = {
+  sklad: [
+    [0, 1],
+    [-9, -1],
+    [9, 2],
+    [-16, 12],
+    [14, 15],
+  ],
+  letiste: [
+    [12, 12],
+    [12, -12],
+    [32, 2],
+    [22, -30],
+    [37, -11],
+  ],
+  rafinerie: [
+    [-6, 9],
+    [4, 9],
+    [-15, 7],
+    [-1, -4],
+    [14, 7],
+  ],
+};
+const MERITKO_CILE = 1.7;
 
 export interface StavStrelce {
   hrozby: VisibleThreat[];
@@ -353,7 +380,12 @@ export class ZemniScena {
   private readonly majaky: Bod[] = [];
   /** pouliční lampy před městem */
   private readonly lampy: Bod[] = [];
-  private readonly matCile = {} as Record<DruhUderu, MeshLambertMaterial>;
+  /** materiály cíle s původní barvou; po zásahu tmavnou */
+  private readonly matCile = {} as Record<
+    DruhUderu,
+    { m: MeshLambertMaterial | MeshStandardMaterial; barva: Color }[]
+  >;
+  private readonly detailCile = new Set<DruhUderu>();
   private readonly svetlo = new PointLight(0xffa050, 0, 600, 1.2);
   private readonly castice = new Castice3D();
   private zare!: Zare;
@@ -512,9 +544,11 @@ export class ZemniScena {
     this.cile = {} as Record<DruhUderu, Group>;
     for (const c of ['sklad', 'letiste', 'rafinerie'] as const) {
       const g = new Group();
-      this.matCile[c] = new MeshLambertMaterial({ vertexColors: true, emissive: 0x20180f });
-      g.add(new Mesh(postav(`cil-${c}`, true).naGeometrii(1.7), this.matCile[c]));
-      g.position.set(0, 0.1, -470);
+      const m = new MeshLambertMaterial({ vertexColors: true, emissive: 0x20180f });
+      this.matCile[c] = [{ m, barva: m.color.clone() }];
+      g.add(new Mesh(postav(`cil-${c}`, true).naGeometrii(MERITKO_CILE), m));
+      // letiště má dráhu stranou, do záběru patří hlavně letadla
+      g.position.set(c === 'letiste' ? -20 : 0, 0.1, -470);
       this.cile[c] = g;
       s.add(g);
     }
@@ -1007,6 +1041,24 @@ export class ZemniScena {
 
   // ---------- odveta ----------
 
+  /** Detailní cíl z Blenderu se stáhne, až když je na obrazovce. */
+  private zpresniCil(cil: DruhUderu): void {
+    if (this.detailCile.has(cil)) return;
+    this.detailCile.add(cil);
+    void detailniModel(`cil-${cil}`).then((d) => {
+      const sit = d?.children[0];
+      if (!d || !(sit instanceof Mesh)) return;
+      sit.castShadow = sit.receiveShadow = false;
+      d.scale.setScalar(MERITKO_CILE);
+      this.cile[cil].clear();
+      this.cile[cil].add(d);
+      this.matCile[cil] = (sit.material as MeshStandardMaterial[]).map((m) => ({
+        m,
+        barva: m.color.clone(),
+      }));
+    });
+  }
+
   spustOdvetu(cil: DruhUderu, cas: number): void {
     this.vycisti();
     this.odvetaOd = { cil, start: cas, dopadlo: 0 };
@@ -1022,9 +1074,12 @@ export class ZemniScena {
     const cz = -470;
     // zásah cíl zčerná a zhasne, protože odpaliště přišlo o proud
     const spaleno = o ? o.dopadlo / 5 : 0;
-    const mat = this.matCile[o?.cil ?? vychozi];
-    mat.color.setScalar(1 - 0.6 * spaleno);
-    mat.emissiveIntensity = 1 - spaleno;
+    this.zpresniCil(o?.cil ?? vychozi);
+    for (const { m, barva } of this.matCile[o?.cil ?? vychozi]) {
+      // svítící díly (barva nad 1) zhasnou úplně
+      m.color.copy(barva).multiplyScalar(barva.r > 1 ? 1 - 0.95 * spaleno : 1 - 0.6 * spaleno);
+      m.emissiveIntensity = 1 - spaleno;
+    }
     this.cile[o?.cil ?? vychozi].scale.y = 1 - 0.34 * spaleno;
     if (!o) {
       // náhled cíle z výšky, než hráč rozhodne
@@ -1035,18 +1090,25 @@ export class ZemniScena {
       return false;
     }
     const t = cas - o.start;
+    const misto = (i: number): Bod => {
+      const [x, z] = MISTA_DOPADU[o.cil][i] as [number, number];
+      return [this.cile[o.cil].position.x + x * MERITKO_CILE, 3, cz + z * MERITKO_CILE];
+    };
     const f = Math.min(1, t / DOPAD_ODVETY);
     const zd = -20 + (cz + 20) * f;
+    // na výšku je záběr úzký, formace se musí vejít
+    const rozestup = this.platno.vyska > this.platno.sirka ? 6 : 9;
     for (let i = 0; i < 5; i++) {
       if (i < o.dopadlo) continue;
-      const sx = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 9;
+      const sx = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * rozestup;
       const z = zd + Math.ceil(i / 2) * 9;
       const y = (24 + Math.sin(cas / 600 + i) * 1.5) * (f > 0.86 ? 1 - (f - 0.86) * 5.4 : 1) + 4;
       this.fp1.dej(sx, y, z, Math.PI, f > 0.86 ? -0.3 : 0.02, Math.sin(cas / 700 + i) * 0.1);
       this.zare.dej(sx, y, z + 3, 1.3, 0xffb070, 0.7);
       if (t > DOPAD_ODVETY + i * 260 && o.dopadlo === i) {
         o.dopadlo += 1;
-        this.castice.vybuch(sx * 1.9, 5, cz + ((i * 13) % 26) - 13, 9, true, this.platno.klid);
+        const [dx, dy, dz] = misto(i);
+        this.castice.vybuch(dx, dy + 2, dz, 9, true, this.platno.klid);
         this.svetlo.position.set(sx, 26, cz + 30);
         this.svetlo.intensity = this.platno.klid ? 0 : 5200;
         this.otres = 1.4;
@@ -1087,9 +1149,8 @@ export class ZemniScena {
       }
     if (o.dopadlo > 0)
       for (let i = 0; i < o.dopadlo; i++) {
-        const sx = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 17;
-        const z = cz + ((i * 13) % 26) - 13;
-        plameny(this.ohen, this.zare, sx, 4, z, 9, this.platno.klid ? 0 : cas, i);
+        const [sx, y, z] = misto(i);
+        plameny(this.ohen, this.zare, sx, y, z, 9, this.platno.klid ? 0 : cas, i);
         for (let j = 0; j < 4; j++) {
           const q = (cas / 3600 + j / 4 + i * 0.2) % 1;
           this.kour.dej(
@@ -1104,9 +1165,12 @@ export class ZemniScena {
         }
       }
     // kamera letí za drony a před cílem zpomalí
-    const kz = Math.max(zd + 34, cz + 96);
-    k.position.set(5 * Math.sin(cas / 1500), 31, kz);
-    k.lookAt(0, 16, kz - 90);
+    const naVysku = this.platno.vyska > this.platno.sirka;
+    const kz = Math.max(zd + (naVysku ? 46 : 36), cz + (naVysku ? 92 : 80));
+    const blizko = MathUtils.smoothstep(f, 0.45, 1);
+    k.position.set(5 * Math.sin(cas / 1500), MathUtils.lerp(38, 30, blizko), kz);
+    // za letu se kouká k obzoru, před cílem kamera skloní pohled přímo na něj
+    k.lookAt(0, MathUtils.lerp(20, 9, blizko), MathUtils.lerp(kz - 90, cz, blizko));
     this.skonci(dt, cas);
     return t > DOBA_ODVETY;
   }

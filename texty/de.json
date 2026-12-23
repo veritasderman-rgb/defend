@@ -97,7 +97,8 @@
     "coUmi": "Was sie genau kann",
     "vZaloze": "In Reserve: {n}. Schick sie zu einer Stadt.",
     "vsePryc": "Alle stehen bei Städten. Mit + verlegst du eine von woanders.",
-    "presun": "Verlegung: {odkud} → {kam}"
+    "presun": "Verlegung: {odkud} → {kam}",
+    "letkaDnesNe": "Die Kampfjets fliegen heute nicht. Sie kommen in der zweiten Nacht dazu."
   },
   "noc": {
     "pauza": "Pause",
@@ -210,7 +211,8 @@
     "poradi": "Die Reihenfolge der Nächte dient dem Lernen. Bei den wirklichen Angriffen im Dezember 2026 waren die meisten Strahldrohnen schon seit Monatsbeginn im Einsatz.",
     "obeti": "Die Opferzahlen im Spiel sind ein Modell, das auf zwei wirkliche Nächte abgestimmt ist. Wirkliche Opfer haben Namen.",
     "cisla": "Woher die Zahlen stammen",
-    "hlaseni": "Die kurzen Meldungen aus den Städten während der Nacht sind für das Spiel geschrieben. Die Ergebnisse der echten Nächte im Morgenbericht stammen aus vorläufigen Angaben der ukrainischen Luftwaffe und Behörden."
+    "hlaseni": "Die kurzen Meldungen aus den Städten während der Nacht sind für das Spiel geschrieben. Die Ergebnisse der echten Nächte im Morgenbericht stammen aus vorläufigen Angaben der ukrainischen Luftwaffe und Behörden.",
+    "mereni": "Das Spiel zählt Besuche, begonnene Spiele, gespielte Nächte, Spielenden, Klicks auf die Spendenaktion und geteilte Ergebnisse. Dafür dient Vercel Web Analytics, ohne Cookies und ohne den Namen des Spielers."
   },
   "jednotky": {
     "mobilni": "Mobile Feuergruppe",
@@ -276,7 +278,9 @@
     "bod3": "Eine ballistische Rakete braucht {s} Sekunden. Beim schnellen Alarm Patriot abfeuern.",
     "bod4": "Zu viel auf einmal? Der Knopf Kampfjets schickt Flugzeuge auf die schlimmsten Ziele.",
     "bod5": "Selbst schießen? Der Knopf zum Maschinengewehr setzt dich an die Waffe.",
-    "hotovo": "Los geht’s"
+    "hotovo": "Los geht’s",
+    "nadpis2": "Die Kampfjets sind bereit",
+    "nadpis4": "Heute auch ballistische Raketen"
   },
   "predlohy": {
     "n1": "1. Dezember 2026: 105 Drohnen",
@@ -286,7 +290,10 @@
   },
   "sdilet": {
     "text": "Ich habe {uspesnost} % der Ziele in Defend Ukraine verteidigt. Probier es selbst: {url}",
-    "zkopirovano": "Der Text wurde in die Zwischenablage kopiert."
+    "zkopirovano": "Der Text wurde in die Zwischenablage kopiert.",
+    "obrazek": "Bild herunterladen",
+    "obrazekNadpis": "{uspesnost} % abgewehrt",
+    "obrazekPopis": "Bild deines Ergebnisses: {uspesnost} % Erfolg."
   },
   "zdroje": {
     "text": "Die realen Zahlen im Spiel stammen aus öffentlichen Quellen. Zu jeder Zahl verweist die Datei docs/ZDROJE.md im Repository des Spiels auf den Originaltext und vermerkt, wie gut sie sich überprüfen ließ. Adresse der Datei:"

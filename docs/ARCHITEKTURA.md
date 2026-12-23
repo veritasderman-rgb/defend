@@ -61,7 +61,7 @@ Příkazy:
 | `rozmistit(unitId, koridor, usek)` | rozmístění | Patriot se místo úseku váže na město |
 | `zacitNoc()` | rozmístění | vygeneruje `spawnQueue` |
 | `presunout(unitId, koridor, usek)` | noc | jen mobilní skupina, přesun 5 s |
-| `stihacka(threatId)` | noc | 2 vzlety za noc, každý až 3 cíle, mezi vzlety 30 s |
+| `stihacka(threatId)` | noc | od 2. noci 2 vzlety za noc, každý až 3 cíle, mezi vzlety 30 s |
 | `patriot(unitId, threatId, pocet 1\|2)` | noc | jen cíle mířící na město baterie |
 | `zakazPalby(threatId, ano)` | noc | automatické jednotky cíl ignorují |
 | `nasvitit(threatId)` | noc | světlomet zvedne na pár sekund šanci mobilních skupin a dá cíli přednost, svítí jen na jeden |
@@ -109,7 +109,9 @@ Cílová pásma: průměrný robot 70–85 % zneškodněných cílů, optimáln�
 - Three.js kreslí mapu a boj, DOM kreslí brífink, nákup, ranní hlášení a závěr.
 - Jedna obrazovka = jeden modul. Stav čte ze simulace každý snímek, sám si herní stav nedrží.
 - Uložení: `GameState` do `localStorage` v try/catch po každé fázi.
-- Měření: funkce `udalost(nazev, data)` s prázdnou výchozí implementací, napojení na analytiku je konfigurace.
+- Měření: `udalost(nazev, data)` v `mereni.ts` řadí události do fronty `window.vaq`, kterou převezme skript Vercel Web Analytics (`/_vercel/insights/script.js`). Dokud není statistika v projektu na Vercelu zapnutá, skript se nenačte a nic se neposílá.
+- Vysvětlení přicházejí postupně: před 1. nocí ovládání, před 2. stíhačky, před 4. balistické střely, kulomet v první volné chvíli první noci (`NOVINKY` v `noc.ts`).
+- `obrazek.ts` kreslí v prohlížeči obrázek výsledku ke sdílení. Oběti na něm nejsou.
 
 ## Jazyky (`src/i18n/`)
 

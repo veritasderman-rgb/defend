@@ -97,7 +97,8 @@
     "coUmi": "What exactly it does",
     "vZaloze": "Waiting in reserve: {n}. Send them to a city.",
     "vsePryc": "All are at cities. Press + to move one from elsewhere.",
-    "presun": "Moving: {odkud} → {kam}"
+    "presun": "Moving: {odkud} → {kam}",
+    "letkaDnesNe": "The jets are not flying tonight. They join you on the second night."
   },
   "noc": {
     "pauza": "Pause",
@@ -210,7 +211,8 @@
     "poradi": "The order of the nights is for teaching. The real raids of December 2026 had most of their jet-powered drones from the start of the month.",
     "obeti": "Casualty numbers in the game are a model tuned to two real nights. Real victims have names.",
     "cisla": "Where the numbers come from",
-    "hlaseni": "The short messages from the cities during the night were written for the game. The results of the real nights in the morning report come from preliminary figures of the Ukrainian Air Force and authorities."
+    "hlaseni": "The short messages from the cities during the night were written for the game. The results of the real nights in the morning report come from preliminary figures of the Ukrainian Air Force and authorities.",
+    "mereni": "The game counts visits, games started, nights played, endings, clicks on the fundraiser and shares. It uses Vercel Web Analytics, without cookies and without the player’s name."
   },
   "jednotky": {
     "mobilni": "Mobile fire group",
@@ -276,7 +278,9 @@
     "bod3": "A ballistic missile takes {s} seconds. When the fast alarm sounds, fire the Patriot.",
     "bod4": "Overwhelmed? The Fighter jets button sends planes after the worst targets.",
     "bod5": "Want to shoot yourself? The machine gun button puts you behind the weapon.",
-    "hotovo": "Let’s go"
+    "hotovo": "Let’s go",
+    "nadpis2": "The jets are ready",
+    "nadpis4": "Ballistic missiles tonight"
   },
   "predlohy": {
     "n1": "1 December 2026: 105 drones",
@@ -286,7 +290,10 @@
   },
   "sdilet": {
     "text": "I defended {uspesnost}% of targets in Defend Ukraine. Try it yourself: {url}",
-    "zkopirovano": "The text was copied to the clipboard."
+    "zkopirovano": "The text was copied to the clipboard.",
+    "obrazek": "Download image",
+    "obrazekNadpis": "{uspesnost}% defended",
+    "obrazekPopis": "Image of your result: {uspesnost}% success."
   },
   "zdroje": {
     "text": "The real numbers in the game come from public sources. For each number, the file docs/ZDROJE.md in the game repository links the original text and notes how well it could be verified. File address:"

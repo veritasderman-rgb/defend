@@ -1,5 +1,6 @@
 // Příkazy hráče, ranní ekonomika, údery, pomoc a vyhodnocení konce.
 
+import { vzletyNoci } from './balance';
 import { dobaVKrocich, ucinnost } from './boj';
 import { vytvorFronuZrodu, novaStatistika, pripravBrifink, round6 } from './scenar';
 import { nahodne } from './rng';
@@ -157,7 +158,7 @@ function zacitNoc(state: GameState): CommandResult {
   state.pauzaKroku = 0;
   state.nasviceni = null;
   state.stihacka = {
-    vzletyZbyva: b.jednotky.stihacka.vzletyZaNoc ?? 0,
+    vzletyZbyva: vzletyNoci(b, state.night),
     vzletOtevrenOdTicku: null,
     ciluVeVzletu: 0,
   };

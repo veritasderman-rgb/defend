@@ -1,6 +1,7 @@
 // Přehled noci: čipy zásob v horní liště a na počítači karty Zásoby a Hlášení v pravém panelu.
 
 import { preklad, t } from '../../i18n';
+import { vzletyNoci } from '../../sim';
 import type { DruhZasoby, GameState } from '../../sim';
 import { el } from '../dom';
 import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
@@ -35,6 +36,8 @@ export class PrehledZasob {
   constructor(private readonly s: GameState) {
     const seznam = el('ul', { cls: 'zasoby-seznam' });
     for (const druh of DRUHY) {
+      // letka, která dnes nelétá, není došlá zásoba
+      if (druh === 'stihacka' && vzletyNoci(s.balance, s.night) === 0) continue;
       const cipPocet = el('strong');
       const cip = el(
         'span',
@@ -96,8 +99,12 @@ export class PrehledZasob {
           : `${nazevKratky(druh)}: ${preklad().cislo(n)}`;
       p.cip.setAttribute('aria-label', popis);
       p.cip.setAttribute('title', popis);
-      p.cip.classList.toggle('dosla', n < 1);
-      p.radek.classList.toggle('dosla', n < 1);
+      // co hráč na tuhle noc vůbec neměl, jen zešedne; červená patří tomu, co došlo
+      const stavZasoby = n >= 1 ? '' : p.zacatek < 1 ? 'nema' : 'dosla';
+      for (const e of [p.cip, p.radek]) {
+        e.classList.toggle('dosla', stavZasoby === 'dosla');
+        e.classList.toggle('nema', stavZasoby === 'nema');
+      }
       p.pruh.style.width = `${p.zacatek > 0 ? Math.min(100, (100 * n) / p.zacatek) : 0}%`;
     }
   }

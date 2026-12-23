@@ -436,7 +436,9 @@ p {
   color: #ff8272;
 }
 
-.dosla .zasoba-ikona {
+.dosla .zasoba-ikona,
+.nema .zasoba-ikona,
+.nema strong {
   opacity: 0.35;
 }
 
@@ -1154,20 +1156,6 @@ p {
   to {
     outline: 5px solid rgba(255, 208, 70, 0.55);
   }
-}
-
-.kroky {
-  margin: 0 0 12px;
-  padding-left: 22px;
-}
-
-.kroky li {
-  margin-bottom: 7px;
-}
-
-.kroky li::marker {
-  color: var(--akcent);
-  font-weight: 800;
 }
 
 /* ---------- u kulometu ---------- */
@@ -1931,6 +1919,11 @@ p {
     height: calc(100vh - 62px);
     height: calc(100dvh - 62px);
   }
+
+  .faze-odveta.leti .obsah,
+  .faze-odveta.leti .paticka {
+    display: none;
+  }
 }
 
 /* v klidu běží hodiny rychleji, ať je vidět, že čas letí schválně */
@@ -2237,5 +2230,130 @@ p {
   100% {
     opacity: 0;
     transform: scale(1.5);
+  }
+}
+
+/* ---------- závěr ---------- */
+
+.zaver-veta {
+  font-weight: 700;
+}
+
+.obrazek-vysledku {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+
+.konec .zaver-druhotne {
+  margin-bottom: 12px;
+}
+
+/* ---------- opravy rozložení z 23. 12. 2026 ---------- */
+
+/* telefon: rozkazy stojí nad kartami měst, při poplachu musí být vidět všech šest */
+@media (max-width: 899px) {
+  .faze-noc.s-mapou:not(.u-kulometu) .dok:not(:has(.tutorial)) {
+    bottom: max(8px, min(238px, calc(100dvh - 500px)));
+  }
+}
+
+@media (min-width: 900px) {
+  /* nízká patička, ať zbude výška na ovládání: sbírka a jazyk nahoře, odkazy pod nimi */
+  .s-mapou .paticka {
+    gap: 0 14px;
+    padding: 2px 12px 4px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .s-mapou .paticka .odkaz-tl {
+    order: 1;
+    font-size: 0.78rem;
+    min-height: 24px;
+    padding: 2px 0;
+  }
+  .s-mapou .paticka .odkaz-sbirka {
+    order: 0;
+  }
+  .s-mapou .paticka .vyber-jazyka {
+    min-height: 32px;
+    margin-left: auto;
+    padding: 4px;
+    font-size: 0.8rem;
+  }
+
+  /* rozmístění: všech šest měst s tlačítky + a − bez posouvání */
+  .faze-rozmisteni .zalozky {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 4px 0 6px;
+  }
+  .faze-rozmisteni .zalozka {
+    width: auto;
+    gap: 0;
+    padding: 2px 2px 3px;
+    font-size: 0.7rem;
+  }
+  .faze-rozmisteni .zalozka-ikona {
+    height: 28px;
+  }
+  .faze-rozmisteni .zalozka .nahled {
+    width: 30px;
+    height: 30px;
+  }
+  .faze-rozmisteni .obsah {
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .faze-rozmisteni .karta {
+    padding-top: 8px;
+  }
+  .faze-rozmisteni .karta > h2 {
+    margin-bottom: 4px;
+  }
+  .faze-rozmisteni .zalozky ~ .zalozka-role {
+    margin: 0 0 4px;
+    font-size: 0.88rem;
+  }
+  .faze-rozmisteni .karta > h2 + .poznamka {
+    display: none;
+  }
+  .faze-rozmisteni .mesta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .faze-rozmisteni .mesto {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    padding: 5px 6px 5px 8px;
+  }
+  .faze-rozmisteni .mesto-popis {
+    flex: 1 1 100%;
+    display: contents;
+  }
+  .faze-rozmisteni .mesto-hlava {
+    flex: 1 1 100%;
+    font-size: 0.9rem;
+  }
+  .faze-rozmisteni .mesto-sila {
+    font-size: 0.72rem;
+  }
+  .faze-rozmisteni .mesto-obrana {
+    flex: 1;
+    gap: 1px 4px;
+  }
+  .faze-rozmisteni .mesto-obrana svg {
+    width: 14px;
+    height: 14px;
+  }
+  .faze-rozmisteni .krok {
+    min-width: 36px;
+    min-height: 34px;
+  }
+  .faze-rozmisteni .tl-pripravit {
+    min-height: 44px;
   }
 }

@@ -2,7 +2,7 @@
 // ovládání v DOM a jeden velký pokyn, co má hráč právě udělat.
 
 import { preklad, t } from '../../i18n';
-import { obvyklyUsek, step, visibleThreats } from '../../sim';
+import { obvyklyUsek, step, visibleThreats, vzletyNoci } from '../../sim';
 import type { BojovaUdalost, DruhHrozby, DruhJednotky, Unit, VisibleThreat } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import { BARVY_HROZEB, css, ikonaHrozby, ikonaJednotky } from '../ikony';
@@ -40,8 +40,16 @@ export function nocObrazovka(r: Ridic): Uklid {
   let raf = 0;
   let predchozi = 0;
   let akumulator = 0;
-  /** první noc začíná krátkým vysvětlením, čas se do té doby nehýbe */
-  let uvodNoci = s.night === 1 && !r.tutorialHotovo;
+  /** noc, která přináší něco nového, začíná krátkým vysvětlením; čas se do té doby nehýbe */
+  const NOVINKY: Record<number, { nadpis: string; body: string[] }> = {
+    1: { nadpis: 'nadpis', body: ['bod1', 'bod2'] },
+    2: { nadpis: 'nadpis2', body: ['bod4'] },
+    4: { nadpis: 'nadpis4', body: ['bod3'] },
+  };
+  const novinka = s.tick === 0 ? NOVINKY[s.night] : undefined;
+  let uvodNoci = novinka !== undefined;
+  /** nabídka kulometu přijde až v první volné chvíli po prvním světle */
+  let kulometNabidnut = s.night !== 1;
   let strelec: string | null = null;
   let stisk = false;
   let mapa: MapaView | null = null;
@@ -142,6 +150,8 @@ export function nocObrazovka(r: Ridic): Uklid {
   const posliAutoPopis = el('span');
   posliAutoTl.append(posliAutoPopis, znackaKlavesy(posliAutoTl, 'A'));
   strelecTl.appendChild(znackaKlavesy(strelecTl, 'K'));
+  // v noci, kdy letka nelétá, tlačítko jen překáží
+  stihackyTl.classList.toggle('skryto', vzletyNoci(b, s.night) === 0);
   const akceMapy = el('div', { cls: 'akce-mapy' }, strelecTl, stihackyTl, posliAutoTl);
   const jinaTl = tlacitko(t('noc.jinaSkupina'), () => keKulometu(true), 'tl-druhotne');
   const zpetTl = tlacitko(t('noc.zpetMapa'), () => zpetNaMapu(), 'tl-druhotne');
@@ -478,29 +488,20 @@ export function nocObrazovka(r: Ridic): Uklid {
     povel('poplach', 2, { odstup: 0 });
     r.nadMapou.parentElement?.appendChild(obrazovkaPoplachu(s.night));
   }
-  const uvodEl = el('div', {
-    cls: ['tutorial', uvodNoci ? '' : 'skryto'],
-    attrs: { role: 'dialog', 'aria-modal': 'false' },
-  });
-  if (uvodNoci) {
-    const bod = (klic: string, promenne = {}): HTMLElement =>
-      el('li', { text: t(`tutorial.${klic}`, promenne) });
+  if (novinka) {
+    const uvodEl = el('div', {
+      cls: 'tutorial',
+      attrs: { role: 'dialog', 'aria-modal': 'false' },
+    });
     uvodEl.append(
-      el('h2', { text: t('tutorial.nadpis') }),
-      el(
-        'ol',
-        { cls: 'kroky' },
-        bod('bod1'),
-        bod('bod2'),
-        bod('bod3', { s: b.hrozby.balisticka.casPruletu }),
-        bod('bod4'),
-        bod('bod5'),
+      el('h2', { text: t(`tutorial.${novinka.nadpis}`) }),
+      ...novinka.body.map((klic) =>
+        el('p', { text: t(`tutorial.${klic}`, { s: b.hrozby.balisticka.casPruletu }) }),
       ),
       tlacitko(
         t('tutorial.hotovo'),
         () => {
           uvodNoci = false;
-          r.tutorialHotovo = true;
           uvodEl.remove();
           vyhlasPoplach();
         },
@@ -801,6 +802,11 @@ export function nocObrazovka(r: Ridic): Uklid {
       !videne.some((h) => h.druh === 'plocha' || h.druh === 'balisticka');
     hodiny.classList.toggle('bezi-rychle', tempo > 1.4);
     if (!uvodNoci) pruh.ukaz(ukol, true);
+    if (!kulometNabidnut && !strelec && klid && s.nightStats.skupinZneskodneno > 0 && mapa) {
+      kulometNabidnut = true;
+      zprava.textContent = t('tutorial.bod5');
+      zpravaDo = performance.now() + 7000;
+    }
     stihackyTl.classList.toggle('pulzuje', ukol.prvek === 'stihacka');
     stihackyTl.classList.toggle('tl-hlavni', ukol.prvek === 'stihacka');
     const posli = ukol.klic === 'presun' && ukol.koridor !== null;
