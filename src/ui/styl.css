@@ -2357,3 +2357,21 @@ p {
     min-height: 44px;
   }
 }
+
+/* ---------- prohlížeč bez 3D ---------- */
+
+.bez-3d .okno .mapa-host {
+  height: auto;
+  min-height: 0;
+  background: none;
+}
+
+.bez-3d .mapa-host:not(:has(.nad-mapou > :not(:empty, .skryto), .akce-mapy)) {
+  display: none;
+}
+
+.bez-3d .okno .nad-mapou,
+.bez-3d .akce-mapy {
+  position: static;
+  padding: 8px 12px;
+}
