@@ -5,14 +5,14 @@ Vygenerováno příkazem `npm run balance`. Her na robota: 300, semínka 1 až 3
 | Robot | Úspěšnost zneškodnění | Mrtví | Zranění | Zbylý rozpočet po 5. noci | Odveta | Ubráněno | Těžké ztráty | Cíle nad 50 % (z 12) | Nejlepší hra |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | pasivní | 48,3 % | 35,7 | 118,5 | 428 317 $ | 2,3 % | 5,7 % | 92,0 % | 4,8 | 63,0 % |
-| průměrný | 82,9 % | 17,4 | 52,6 | 526 550 $ | 29,7 % | 35,7 % | 34,7 % | 6,9 | 91,6 % |
-| optimální | 87,9 % | 11,9 | 35,4 | 643 500 $ | 96,7 % | 0,0 % | 3,3 % | 8,6 | 94,1 % |
+| průměrný | 80,0 % | 17,9 | 54,5 | 508 983 $ | 22,3 % | 33,0 % | 44,7 % | 6,7 | 89,2 % |
+| optimální | 84,9 % | 13,3 | 39,9 | 643 167 $ | 94,7 % | 0,0 % | 5,3 % | 8,5 | 93,1 % |
 
 Cílová pásma z docs/ARCHITEKTURA.md:
 
-- Průměrný robot: úspěšnost 82,9 % (pásmo 70 až 85 %): v pásmu.
-- Průměrný robot: konec Odveta 29,7 % (pásmo 15 až 25 %): MIMO PÁSMO.
-- Optimální robot: úspěšnost 87,9 % (strop 95 %): v pásmu.
-- Nejlepší jednotlivá hra optimálního robota: 94,1 %. Hra se nesmí dát vyhrát na 100 %: splněno.
+- Průměrný robot: úspěšnost 80,0 % (pásmo 70 až 85 %): v pásmu.
+- Průměrný robot: konec Odveta 22,3 % (pásmo 15 až 25 %): v pásmu.
+- Optimální robot: úspěšnost 84,9 % (strop 95 %): v pásmu.
+- Nejlepší jednotlivá hra optimálního robota: 93,1 %. Hra se nesmí dát vyhrát na 100 %: splněno.
 
-Čísla v `data/balance.json` se kvůli vyvážení neměnila. Pásma jsou návrh, ne změřená data od lidí; roboti jsou jen hrubý odhad.
+Pásma jsou návrh, ne změřená data od lidí; roboti jsou jen hrubý odhad.

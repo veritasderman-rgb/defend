@@ -113,7 +113,7 @@ function main(): void {
     ``,
     ...zavery,
     ``,
-    `Čísla v \`data/balance.json\` se kvůli vyvážení neměnila. Pásma jsou návrh, ne změřená data od lidí; roboti jsou jen hrubý odhad.`,
+    `Pásma jsou návrh, ne změřená data od lidí; roboti jsou jen hrubý odhad.`,
     ``,
   ].join('\n');
 

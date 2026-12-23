@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ROBOTI } from '../../bots/roboti';
-import { command, createGame, step, visibleThreats, vychoziBalance as b } from '../../sim';
+import {
+  command,
+  createGame,
+  step,
+  visibleThreats,
+  vychoziBalance as b,
+  vzletyNoci,
+} from '../../sim';
 import type { DruhHrozby, VisibleThreat } from '../../sim';
 import cs from '../../../texty/cs.json';
 import { cileStihacek, ukolNoci, ukolRozmisteni, ukolStrelce } from '../ukol';
@@ -25,6 +32,8 @@ function noc() {
   const s = createGame(1, b);
   command(s, { typ: 'dokoncitBrifink' });
   command(s, { typ: 'zacitNoc' });
+  // první noc letka nelétá, pokyny se zkoušejí s plným počtem vzletů
+  s.stihacka.vzletyZbyva = vzletyNoci(b, 2);
   return s;
 }
 

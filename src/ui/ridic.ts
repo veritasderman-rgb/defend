@@ -35,7 +35,6 @@ function novySeed(): number {
 export class Ridic {
   stav!: GameState;
   uvod = true;
-  tutorialHotovo = false;
   mapa: MapaView | null = null;
   readonly okno: HTMLElement;
   readonly horni: HTMLElement;
@@ -85,7 +84,6 @@ export class Ridic {
   novaHra(): void {
     smaz();
     this.stav = createGame(novySeed(), vychoziBalance);
-    this.tutorialHotovo = false;
     this.mapa?.vycistiEfekty();
     this.konecOhlasen = false;
     this.uvod = false;
@@ -101,7 +99,6 @@ export class Ridic {
       return;
     }
     this.stav = s;
-    this.tutorialHotovo = s.night > 1;
     this.konecOhlasen = s.phase === 'konec' || s.phase === 'odveta';
     this.uvod = false;
     try {

@@ -64,7 +64,8 @@ export interface BalanceJednotka {
   cenaDronu?: number;
   raketNaZasah?: number;
   cenaRakety?: number;
-  vzletyZaNoc?: number;
+  /** vzlety letky v jednotlivých nocích */
+  vzletyPodleNoci?: number[];
   ciluNaVzlet?: number;
   odstupVzletu?: number;
 }

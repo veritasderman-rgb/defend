@@ -1,6 +1,6 @@
 # Stav práce na 3D verzi
 
-**Stav: HOTOVO** (22. 12. 2026; nasazeno na defend-five.vercel.app, čeká na Josefovu zkoušku na telefonu)
+**Stav: HOTOVO** (23. 12. 2026; nasazeno na defend-five.vercel.app, čeká na Josefovu zkoušku na telefonu)
 **Pracuje:** nikdo
 
 ## Zadání od Josefa (21. 12. 2026)
@@ -38,4 +38,6 @@
 - [x] Scéna odvety, výpadek proudu a požáry u kulometu, graf pěti nocí, žádost o pomoc jako hlavní krok brífinku, náhled odkazu, vibrace, telefon v noci nezhasne
 - [x] Kratší čekání v noci, světlomet i pro záchytné drony, kamera se sama vrací, šest měst na jedné obrazovce, rady pro nákup a pomoc podle skutečné spotřeby, test hráče, který jen poslouchá pokyny
 - [x] Nová krajina a moře, města z Blenderu, záření, panelové město u kulometu, zásoby jako ikony, na počítači karty Zásoby a Hlášení, klávesové zkratky
+- [x] Kolo 8 (23. 12. 2026): závěr se sbírkou nahoře, obrázek výsledku, měření, rozmístění bez posouvání na počítači, poplach nezakrývá města, postupný návod, těžší první noc, cíle odvety a Šáhed z Blenderu
+- [ ] Zapnout Web Analytics v projektu defend na Vercelu (Josef) a ověřit, že události chodí
 - [ ] Zkouška na skutečných telefonech, poslech zvuků, kontrola překladů rodilými mluvčími

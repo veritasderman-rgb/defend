@@ -19,6 +19,7 @@ export function stranka(_r: Ridic, druh: DruhStranky, zavrit: () => void): HTMLE
       el('p', { text: t('zjednoduseni.poradi') }),
       el('p', { text: t('zjednoduseni.obeti') }),
       el('p', { text: t('zjednoduseni.hlaseni') }),
+      el('p', { text: t('zjednoduseni.mereni') }),
     );
   } else {
     telo.append(

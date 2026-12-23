@@ -97,7 +97,8 @@
     "coUmi": "Che cosa sa fare",
     "vZaloze": "In riserva: {n}. Mandale in una città.",
     "vsePryc": "Sono tutte nelle città. Con + ne sposti una da altrove.",
-    "presun": "Spostamento: {odkud} → {kam}"
+    "presun": "Spostamento: {odkud} → {kam}",
+    "letkaDnesNe": "Stanotte i caccia non volano. Si uniscono la seconda notte."
   },
   "noc": {
     "pauza": "Pausa",
@@ -210,7 +211,8 @@
     "poradi": "L'ordine delle notti è didattico. Nei veri raid di dicembre 2026 la maggior parte dei droni a reazione era disponibile già dall'inizio del mese.",
     "obeti": "I numeri delle vittime nel gioco sono un modello tarato su due notti reali. Le vittime vere hanno un nome.",
     "cisla": "Da dove vengono i numeri",
-    "hlaseni": "I brevi messaggi dalle città durante la notte sono scritti per il gioco. I risultati delle notti reali nel rapporto del mattino vengono dai dati provvisori dell’aeronautica e delle autorità ucraine."
+    "hlaseni": "I brevi messaggi dalle città durante la notte sono scritti per il gioco. I risultati delle notti reali nel rapporto del mattino vengono dai dati provvisori dell’aeronautica e delle autorità ucraine.",
+    "mereni": "Il gioco conta le visite, le partite iniziate, le notti giocate, i finali, i clic sulla raccolta fondi e le condivisioni. Usa Vercel Web Analytics, senza cookie e senza il nome del giocatore."
   },
   "jednotky": {
     "mobilni": "Gruppo di fuoco mobile",
@@ -276,7 +278,9 @@
     "bod3": "Un missile balistico impiega {s} secondi. Quando suona l’allarme rapido, lancia Patriot.",
     "bod4": "Non ce la fai? Il pulsante Caccia manda gli aerei sui bersagli peggiori.",
     "bod5": "Vuoi sparare tu? Il pulsante della mitragliatrice ti mette dietro l’arma.",
-    "hotovo": "Si comincia"
+    "hotovo": "Si comincia",
+    "nadpis2": "I caccia sono pronti",
+    "nadpis4": "Stanotte anche missili balistici"
   },
   "predlohy": {
     "n1": "1° dicembre 2026: 105 droni",
@@ -286,7 +290,10 @@
   },
   "sdilet": {
     "text": "Ho difeso il {uspesnost}% dei bersagli in Defend Ukraine. Prova anche tu: {url}",
-    "zkopirovano": "Il testo è stato copiato negli appunti."
+    "zkopirovano": "Il testo è stato copiato negli appunti.",
+    "obrazek": "Scarica l’immagine",
+    "obrazekNadpis": "{uspesnost}% difeso",
+    "obrazekPopis": "Immagine del tuo risultato: {uspesnost}% di successo."
   },
   "zdroje": {
     "text": "I numeri reali del gioco provengono da fonti pubbliche. Per ogni numero il file docs/ZDROJE.md nel repository del gioco rimanda al testo originale e indica quanto è stato possibile verificarlo. Indirizzo del file:"

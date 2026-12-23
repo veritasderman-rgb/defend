@@ -14,7 +14,8 @@
     "udery.posledniRanoZakaz",
     "cile.opravaZaRano",
     "svetlomet",
-    "casovani.zrychleniKlidu"
+    "casovani.zrychleniKlidu",
+    "jednotky.stihacka.vzletyPodleNoci"
   ],
   "casovani": {
     "dt": 0.1,
@@ -296,7 +297,13 @@
       "kupuje": false,
       "zasoba": null,
       "pocatecniZasoba": null,
-      "vzletyZaNoc": 2,
+      "vzletyPodleNoci": [
+        0,
+        2,
+        2,
+        2,
+        2
+      ],
       "ciluNaVzlet": 3,
       "odstupVzletu": 30,
       "vychoziRozmisteni": []
@@ -380,8 +387,8 @@
   },
   "svetlomet": {
     "trvani": 5,
-    "pridavekMobilni": 0.3,
-    "pridavekZachytne": 0.3
+    "pridavekMobilni": 0.2,
+    "pridavekZachytne": 0.2
   },
   "ekonomika": {
     "start": 2300000,

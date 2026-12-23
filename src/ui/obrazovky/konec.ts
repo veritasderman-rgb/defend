@@ -2,6 +2,7 @@ import { preklad, t } from '../../i18n';
 import { souhrnHry, type NightStats } from '../../sim';
 import { el, tlacitko } from '../dom';
 import { udalost } from '../mereni';
+import { doSouboru, obrazekVysledku, stahni } from '../obrazek';
 import type { Ridic, Uklid } from '../ridic';
 import { smaz } from '../uloziste';
 import { blokSbirky } from './sbirka';
@@ -17,11 +18,19 @@ export function textKeSdileni(uspesnost: number): { text: string; url: string } 
   return { text: t('sdilet.text', { uspesnost, url }), url };
 }
 
-async function sdilej(text: string, url: string, hlaseni: HTMLElement): Promise<void> {
-  udalost('sdileni');
+/** Nabídne obrázek i text systémovému sdílení. Kde není, zkopíruje text. */
+async function sdilej(
+  text: string,
+  url: string,
+  soubor: File | null,
+  hlaseni: HTMLElement,
+): Promise<void> {
+  udalost('sdileni', { zpusob: 'sdilet' });
   try {
     if (typeof navigator.share === 'function') {
-      await navigator.share({ title: t('hra.nazev'), text, url });
+      const sObrazkem = { text, files: soubor ? [soubor] : [] };
+      const jde = soubor && navigator.canShare?.(sObrazkem);
+      await navigator.share(jde ? sObrazkem : { title: t('hra.nazev'), text, url });
       return;
     }
   } catch (e) {
@@ -110,17 +119,59 @@ export function konecObrazovka(r: Ridic): Uklid {
   const hlaseni = el('p', { cls: 'zprava', attrs: { role: 'status', 'aria-live': 'polite' } });
   const { text, url } = textKeSdileni(uspesnost);
 
+  const obrazek = obrazekVysledku(uspesnost, skutecna, s.history, location.host);
+  obrazek.className = 'obrazek-vysledku';
+  obrazek.setAttribute('role', 'img');
+  obrazek.setAttribute('aria-label', t('sdilet.obrazekPopis', { uspesnost }));
+  // soubor musí být hotový předem, sdílení smí začít jen přímo po klepnutí
+  let soubor: File | null = null;
+  void doSouboru(obrazek).then((f) => (soubor = f));
+
+  // nahoře jen to hlavní: jak to dopadlo, co udělala pomoc a kam ji poslat doopravdy
   r.obsah.append(
     el(
       'section',
-      { cls: 'karta konec' },
-      el('h2', { text: t(`konce.${k}.nadpis`) }),
-      el('p', { text: t(`konce.${k}.text`) }),
+      { cls: 'karta zaver' },
+      el('h2', { cls: 'zaver-nadpis', text: t(`konce.${k}.nadpis`) }),
+      el('p', {
+        cls: 'pomoc-cislo',
+        text:
+          sh.baliciku === 0
+            ? t('sbirka.zaverBezPomoci')
+            : sh.kusuPomoci > 0
+              ? t('sbirka.zaverZastavila', { n: sh.kusuPomoci })
+              : t('sbirka.zaverPomoc', { n: sh.baliciku }),
+      }),
+      el('p', { cls: 'zaver-veta', text: t('sbirka.zaverNadpis') }),
+      blokSbirky('zaver'),
+      el('p', {
+        cls: 'poznamka',
+        text: t('sbirka.zaverLide', {
+          lidi: pr.cislo(Math.round(cenaDronu / b.pomoc.prikladDaruUSD)),
+          castka: pr.dolary(b.pomoc.prikladDaruUSD),
+          dronu: pr.cislo(Math.round(cenaPatriot / cenaDronu / 100) * 100),
+        }),
+      }),
     ),
     el(
       'section',
-      { cls: 'karta zaver' },
-      el('h2', { cls: 'zaver-nadpis', text: t('sbirka.zaverNadpis') }),
+      { cls: 'karta konec' },
+      obrazek,
+      el(
+        'div',
+        { cls: 'zaver-druhotne' },
+        tlacitko(t('sbirka.sdilet'), () => void sdilej(text, url, soubor, hlaseni), 'tl-druhotne'),
+        tlacitko(
+          t('sdilet.obrazek'),
+          () => {
+            udalost('sdileni', { zpusob: 'obrazek' });
+            if (soubor) stahni(soubor);
+          },
+          'tl-druhotne',
+        ),
+      ),
+      hlaseni,
+      el('p', { text: t(`konce.${k}.text`) }),
       el(
         'div',
         { cls: 'cisla' },
@@ -137,44 +188,20 @@ export function konecObrazovka(r: Ridic): Uklid {
         ),
         cislo(pr.cislo(sh.baliciku), t('sbirka.cisloBalicky')),
       ),
-      el('p', {
-        cls: 'pomoc-cislo',
-        text:
-          sh.baliciku === 0
-            ? t('sbirka.zaverBezPomoci')
-            : sh.kusuPomoci > 0
-              ? t('sbirka.zaverZastavila', { n: sh.kusuPomoci })
-              : t('sbirka.zaverPomoc', { n: sh.baliciku }),
-      }),
       sh.kusuBezMunice > 0
         ? el('p', { text: t('sbirka.zaverBezMunice', { n: sh.kusuBezMunice }) })
         : null,
-      el('p', {
-        text: t('sbirka.zaverLide', {
-          lidi: pr.cislo(Math.round(cenaDronu / b.pomoc.prikladDaruUSD)),
-          castka: pr.dolary(b.pomoc.prikladDaruUSD),
-          dronu: pr.cislo(Math.round(cenaPatriot / cenaDronu / 100) * 100),
-        }),
-      }),
-      blokSbirky('zaver'),
-      el('p', { text: t('sbirka.zaverDarci') }),
       grafNoci(s.history),
       el('p', { text: t('sbirka.zaverText', { uspesnost }) }),
-      el('p', { text: t('sbirka.zaverCena', { cenaObrany: pr.dolary(sh.municeUSD) }) }),
-      el(
-        'div',
-        { cls: 'zaver-druhotne' },
-        tlacitko(t('sbirka.sdilet'), () => void sdilej(text, url, hlaseni), 'tl-druhotne'),
-        tlacitko(
-          t('sbirka.znovu'),
-          () => {
-            smaz();
-            r.novaHra();
-          },
-          'tl-druhotne',
-        ),
-      ),
-      hlaseni,
+      el('p', { text: t('sbirka.zaverDarci') }),
+    ),
+    tlacitko(
+      t('sbirka.znovu'),
+      () => {
+        smaz();
+        r.novaHra();
+      },
+      'tl-druhotne tl-velke',
     ),
   );
   return undefined;

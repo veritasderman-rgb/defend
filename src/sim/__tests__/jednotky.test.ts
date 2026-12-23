@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { command, step, visibleThreats } from '../index';
+import { command, step, visibleThreats, vzletyNoci } from '../index';
 import type { Balance, DruhHrozby, GameState } from '../types';
 import {
   B,
@@ -356,8 +356,19 @@ describe('Patriot', () => {
 });
 
 describe('letka stíhaček', () => {
+  it('první noc nelétá, od druhé má 2 vzlety', () => {
+    expect([1, 2, 3, 4, 5].map((n) => vzletyNoci(B, n))).toEqual([0, 2, 2, 2, 2]);
+    const s = laborator(5);
+    const id = vloz(s, { druh: 'vrtulovy', koridor: 0, poloha: 0 }).id;
+    expect(command(s, { typ: 'stihacka', threatId: id })).toEqual({
+      ok: false,
+      duvod: 'zadne-vzlety',
+    });
+  });
+
   it('2 vzlety za noc po 3 cílech, mezi vzlety 30 s', () => {
     const s = laborator(5);
+    s.stihacka.vzletyZbyva = vzletyNoci(B, 2);
     const cil = () => vloz(s, { druh: 'balisticka', koridor: 0, poloha: 0 }).id;
     // vzlet 1: tři cíle
     for (let i = 0; i < 3; i++)

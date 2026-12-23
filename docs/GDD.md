@@ -79,7 +79,7 @@ Hráč má 7 druhů jednotek a 19 kusů na 6 koridorů. Dva druhy munice se kupu
 | Protidronové rakety | 2 | 125 000 $ (5 raket po 25 000 $) | kupuje se | 2 úseky | 8 s |
 | REB (rušení) | 2 | 0 $ | trvale | 1 úsek | bez |
 | Komplet středního dosahu | 2 | nekupuje se (reálně 430 000 až 500 000 $ za střelu IRIS-T, 1 až 1,5 mil. $ za AMRAAM) | 10 střel + zahraniční pomoc | 3 úseky | 10 s |
-| Letka stíhaček | 1 | 0 $ ve hře (reálně střela vzduch–vzduch 0,45 až 1,2 mil. $) | 2 vzlety za noc, každý 3 cíle | celá mapa | 30 s |
+| Letka stíhaček | 1 | 0 $ ve hře (reálně střela vzduch–vzduch 0,45 až 1,2 mil. $) | od druhé noci 2 vzlety za noc, každý 3 cíle; první noc nelétá | celá mapa | 30 s |
 | Baterie Patriot | 2 | nekupuje se (reálně 3 až 5 mil. $ za střelu podle verze PAC-3, ve hře 4 mil. $) | 12 střel + zahraniční pomoc | jedno město | 5 s |
 
 Účinnost jednoho zásahu podle typu cíle:
@@ -111,7 +111,7 @@ Patriot použitý na dron hra dovolí, ale ukáže varování s poměrem náklad
 Hráč může nasvítit jednu skupinu dronů. Klepne na ni na mapě, nebo na ni míří a střílí z pohledu střelce. Obojí dělá v pravidlech totéž (`svetlomet` v `balance.json`):
 
 - Nasvícení trvá 5 sekund a drží se nejvýš jednoho cíle. Další klepnutí ho přesune.
-- Kulomety a záchytné drony střílejí na nasvícený cíl přednostně a jejich šance na zásah stoupne o 30 procentních bodů (vrtulový Šáhed z 15 na 45 % u kulometů a ze 45 na 75 % u záchytných dronů). Světlomet je tak hlavní práce hráče: robot, který nesvítí a nic nerozkazuje, zneškodní asi polovinu cílů.
+- Kulomety a záchytné drony střílejí na nasvícený cíl přednostně a jejich šance na zásah stoupne o 20 procentních bodů (vrtulový Šáhed z 15 na 35 % u kulometů a ze 45 na 65 % u záchytných dronů). Světlomet je tak hlavní práce hráče: robot, který nesvítí a nic nerozkazuje, zneškodní asi polovinu cílů.
 - Když hráč nemá co dělat (drony jsou daleko a neletí střela), běží čas třikrát rychleji (`casovani.zrychleniKlidu`). Jakmile se cíl dostane na dostřel, vrátí se na normální rychlost. Na výsledek noci to vliv nemá.
 - Na střely s plochou dráhou letu a balistické střely světlomet nefunguje, kulomet je nezastaví.
 - Míření v pohledu střelce rozhoduje jen o tom, na který cíl se svítí. O zásahu vždy rozhoduje simulace, takže stejné semínko a stejné příkazy dají stejný výsledek.
@@ -261,7 +261,7 @@ Hra je statický web ve 3D: bojiště nad Ukrajinou, pohled střelce u kulometu,
 | Zvuky | Web Audio, počítané v prohlížeči (`src/ui/zvuk/`) | Nic se nestahuje, žádná licence |
 | Mluvené pokyny | Hlas nainstalovaný v zařízení | Nic se neposílá na cizí server |
 | Hosting | Cloudflare Pages, bezplatný tarif | Neomezený přenos dat. Přenos se neplatí, takže útok zahlcením nevyrobí účet |
-| Měření | Cloudflare Web Analytics + vlastní události | Bez cookies lišty |
+| Měření | Vercel Web Analytics (skript z téže domény) + vlastní události | Bez cookies lišty |
 | Žebříček | V první verzi se nestaví | Bezpečnost: byl by jediná část se serverem a daty od cizích lidí |
 
 **Bezpečnost**
@@ -311,11 +311,11 @@ Cílová pásma jsou návrh, ne změřená data.
 **Výsledek robotů** (300 her na robota, hodnoty jsou z automatických hráčů, ne od lidí):
 
 - Průměrný robot zneškodní 83,0 % cílů. Konec Odveta získá 24,0 %, Ubráněno 39,0 % a Těžké ztráty 37,0 % her. Obě čísla jsou v cílovém pásmu.
-- Optimální robot zneškodní 87,9 % cílů a konec Odveta získá v 95,7 % her.
+- Optimální robot zneškodní 84,9 % cílů a konec Odveta získá v 94,7 % her. Průměrný 80,0 % a 22,3 %, obojí v cílovém pásmu.
 - Pasivní robot, který jen kupuje levnou munici a nic nerozkazuje, zneškodní 48,3 % cílů.
-- Nejlepší jednotlivá hra zneškodnila 94,8 % cílů. Celou hru bez průniku neodehrál žádný robot.
-- Jednotlivou noc bez průniku optimální robot uhraje: první v 59 % her, druhou v 54 %, třetí ve 20 %, čtvrtou v 0,7 % a pátou nikdy.
+- Nejlepší jednotlivá hra zneškodnila 93,1 % cílů. Celou hru bez průniku neodehrál žádný robot.
 - 22. 12. 2026 se čísla zpřísnila. V prvních dvou nocích dřív neproniklo skoro nic a hráč většinu času jen čekal. Druhá noc je proto větší, kulomety a záchytné drony samy trefují méně a světlomet jim pomáhá víc.
+- 23. 12. 2026: hráč, který jen poslouchal pokyny, zneškodnil první noc 93 % cílů, skutečná obrana 72 % (76 ze 105). Letka stíhaček proto létá až od druhé noci (`jednotky.stihacka.vzletyPodleNoci`) a světlomet přidává 20 bodů místo 30. Stejný hráč teď první noc zneškodní 85 %. Hráč se navíc první noc učí o jednu věc míň.
 
 **Stále chybí:** počet balistických střel vypuštěných 11. 12., cena střely Ch-32 a munice mobilních skupin (v dokumentu je můj odhad). Cena Ch-22 je asi 1 mil. $ (Forbes Ukraine, 2024).
 

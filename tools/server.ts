@@ -34,6 +34,12 @@ export function nactiHlavicky(soubor: string): Record<string, string> {
 export function spustServer(koren: string, port: number, hlavicky: Record<string, string>): Promise<Server> {
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    // skript měření přidává až Vercel, při ověření stačí prázdný
+    if (url.pathname === '/_vercel/insights/script.js') {
+      res.writeHead(200, { ...hlavicky, 'Content-Type': 'text/javascript; charset=utf-8' });
+      res.end('');
+      return;
+    }
     let cesta = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
     if (cesta.endsWith('/')) cesta += 'index.html';
     const soubor = join(koren, cesta);

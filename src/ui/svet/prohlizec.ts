@@ -34,6 +34,8 @@ const LETAJICI = new Set<DruhModelu>([
   'fp1',
 ]);
 
+const DELTA = new Set<DruhModelu>(['vrtulovy', 'proudovy', 'navnada']);
+
 interface Hotovy {
   skupina: Group;
   /** výška po zmenšení, podle ní míří kamera */
@@ -47,6 +49,7 @@ export class Prohlizec {
   private readonly scena = new Scene();
   private readonly kamera = new PerspectiveCamera(30, 1, 0.05, 200);
   private readonly zem: Mesh;
+  private readonly mesto = new SpotLight(0xffa35c, 30, 12, 0.8, 0.9, 1.5);
   private readonly modely = new Map<DruhModelu, Hotovy>();
   private readonly detailni = new Set<DruhModelu>();
   private aktualni: DruhModelu | null = null;
@@ -100,9 +103,8 @@ export class Prohlizec {
     });
     mesic.shadow.normalBias = 0.025;
     mesic.shadow.radius = 4;
-    const mesto = new SpotLight(0xffa35c, 30, 12, 0.8, 0.9, 1.5);
-    mesto.position.set(2.4, 0.8, -2);
-    this.scena.add(mesic, mesto);
+    this.mesto.position.set(2.4, 0.8, -2);
+    this.scena.add(mesic, this.mesto);
     this.zem = new Mesh(
       new CircleGeometry(1.25, 64),
       new MeshStandardMaterial({ color: 0x26344f, roughness: 0.9 }),
@@ -191,6 +193,11 @@ export class Prohlizec {
   /** Přesune plátno do karty a začne model otáčet. Vrací funkci, která ho zase zastaví. */
   ukaz(druh: DruhModelu, host: HTMLElement): () => void {
     this.aktualni = druh;
+    // drony s trojúhelníkovým křídlem se poznají seshora, ne z boku
+    if (DELTA.has(druh)) this.nadhled = 0.72;
+    else if (this.nadhled > 0.6) this.nadhled = 0.28;
+    // teplé světlo města by šedé letouny přebarvilo na pískové
+    this.mesto.intensity = LETAJICI.has(druh) ? 1.2 : 30;
     // jednoduchý model je vidět hned, detailní z Blenderu ho vymění, jakmile se načte
     if (!this.detailni.has(druh)) {
       this.detailni.add(druh);

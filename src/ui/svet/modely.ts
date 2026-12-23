@@ -300,15 +300,16 @@ function vrtulovy(s: Stavba): void {
   const kuze = 0x5b626b;
   s.trup(
     [
-      [0, 1.76],
-      [0.045, 1.72],
-      [0.1, 1.6],
-      [0.155, 1.4],
-      [0.19, 1.1],
-      [0.205, 0.6],
-      [0.205, -0.7],
-      [0.19, -1.15],
-      [0.15, -1.4],
+      // délka 3,5 m, rozpětí 2,5 m; tlustý trup s tupým nosem podle fotek z výstav
+      [0, 1.78],
+      [0.09, 1.75],
+      [0.16, 1.66],
+      [0.212, 1.48],
+      [0.24, 1.2],
+      [0.25, 0.7],
+      [0.25, -0.6],
+      [0.22, -1.1],
+      [0.16, -1.4],
       [0.12, -1.46],
       [0, -1.46],
     ],
@@ -316,6 +317,21 @@ function vrtulovy(s: Stavba): void {
     NULA,
     { drsnost: 0.82 },
   );
+  // trup přechází do křídla plynule, ne pod ostrým úhlem
+  s.trup(
+    [
+      [0, 1.3],
+      [0.12, 1.05],
+      [0.21, 0.5],
+      [0.235, -0.6],
+      [0.17, -1.2],
+      [0, -1.3],
+    ],
+    kuze,
+    NULA,
+    { drsnost: 0.82 },
+  );
+  s.dily.at(-1)?.geo.scale(1.95, 0.5, 1);
   delta(s, kuze);
   s.trubka(0.1, 0.13, 0.2, TMAVA, [0, 0, -1.52]);
   if (s.jemny) {
@@ -334,9 +350,13 @@ function vrtulovy(s: Stavba): void {
         );
     }
     for (const z of [1.12, 0.5, -0.45, -1.05])
-      s.dej(new TorusGeometry(z > 1 ? 0.19 : 0.2065, 0.0035, 6, 48), 0x2b3037, [0, 0, z]);
-    s.kvadr(0.2, 0.02, 0.34, 0x2b3037, [0, 0.2, 0.15]);
-    s.sloup(0.035, 0.035, 0.03, 0x111418, [0, 0.215, 0.7]);
+      s.dej(new TorusGeometry(z > 1 ? 0.2445 : z < -1 ? 0.226 : 0.2515, 0.0035, 6, 48), 0x2b3037, [
+        0,
+        0,
+        z,
+      ]);
+    s.kvadr(0.2, 0.02, 0.34, 0x2b3037, [0, 0.245, 0.15]);
+    s.sloup(0.035, 0.035, 0.03, 0x111418, [0, 0.26, 0.7]);
     s.dej(new ConeGeometry(0.055, 0.12, 20), TMAVA, [0, 0, -1.72], [-Math.PI / 2, 0, 0]);
   }
   s.vrtule.push({ listy: 2, r: 0.4, misto: [0, 0, -1.67], smer: 1 });
@@ -1009,12 +1029,12 @@ function sklad(s: Stavba): void {
 }
 
 function letiste(s: Stavba): void {
-  s.kvadr(46, 0.08, 9, 0x2f3742, [12, 0.02, 24]);
-  s.kvadr(24, 0.09, 40, 0x2f3742, [13, 0.02, 0]);
-  vuz(s, 22, -2, true, 0x59636f);
-  vuz(s, 5, 0, true, 0x59636f);
+  s.kvadr(46, 0.08, 9, 0x2f3742, [12, 0.05, 24]);
+  s.kvadr(24, 0.09, 52, 0x2f3742, [13, 0.02, 0]);
+  vuz(s, 24.5, 0, true, 0x59636f);
+  vuz(s, 4, 0, true, 0x59636f);
   // hangáry a palivové nádrže za stáním letadel
-  for (const z of [-22, -36]) {
+  for (const z of [-30, -44]) {
     const g = new CylinderGeometry(6, 6, 14, s.n(28, 12), 1, false, -Math.PI / 2, Math.PI);
     g.rotateX(-Math.PI / 2);
     g.rotateY(-Math.PI / 2);
@@ -1035,13 +1055,13 @@ function letiste(s: Stavba): void {
     s.sloup(0.12, 0.2, 10, 0x6b7480, [27, 5, z]);
     s.kvadr(0.6, 0.3, 1.4, 0xffe6b0, [27, 10, z], NULA, { svit: 2.4 });
   }
-  s.kvadr(14, 0.1, 70, 0x2a313b, [-10, 0.03, 0]);
-  for (let i = 0; i < 9; i++) {
-    s.kvadr(0.5, 0.06, 4, 0xc8cdd4, [-10, 0.1, -30 + i * 7.5]);
+  s.kvadr(14, 0.1, 96, 0x2a313b, [-10, 0.03, 0]);
+  for (let i = 0; i < 12; i++) {
+    s.kvadr(0.5, 0.06, 4, 0xc8cdd4, [-10, 0.1, -42 + i * 7.5]);
     for (const x of [-17.2, -2.8])
-      s.kvadr(0.3, 0.3, 0.3, 0xffe2a0, [x, 0.2, -30 + i * 7.5], NULA, { svit: 2 });
+      s.kvadr(0.3, 0.3, 0.3, 0xffe2a0, [x, 0.2, -42 + i * 7.5], NULA, { svit: 2 });
   }
-  for (const z of [-9, 9]) {
+  for (const z of [-12, 12]) {
     // bombardér: trup, dlouhá šikmá křídla, čtyři motory
     const t = new Stavba(s.jemny);
     t.trup(
@@ -1094,9 +1114,9 @@ function letiste(s: Stavba): void {
       s.dily.push(d);
     }
   }
-  s.kvadr(9, 5, 12, 0x565f6b, [30, 2.5, 0]);
-  s.kvadr(3, 9, 3, 0x6a7380, [30, 4.5, 14]);
-  s.kvadr(3.6, 1.6, 3.6, 0xffdf9c, [30, 9.6, 14], NULA, { svit: 1.2 });
+  s.kvadr(9, 5, 12, 0x565f6b, [32, 2.5, 2]);
+  s.kvadr(3, 9, 3, 0x6a7380, [32, 4.5, 14]);
+  s.kvadr(3.6, 1.6, 3.6, 0xffdf9c, [32, 9.6, 14], NULA, { svit: 1.2 });
 }
 
 function rafinerie(s: Stavba): void {

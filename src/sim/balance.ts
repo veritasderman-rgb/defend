@@ -32,6 +32,7 @@ export function overBalance(b: Balance): string[] {
   const noci = b.casovani.pocetNoci;
   if (b.scenare.length !== noci) chyby.push('počet scénářů neodpovídá počtu noci');
   if (b.cile.pomerObytnaPodleNoci.length !== noci) chyby.push('pomerObytnaPodleNoci');
+  if (b.jednotky.stihacka.vzletyPodleNoci?.length !== noci) chyby.push('vzletyPodleNoci');
   if (b.mapa.koridory.length !== 6) chyby.push('koridorů musí být 6');
   if (Math.abs(b.mapa.koridory.reduce((a, k) => a + k.vaha, 0) - 1) > 1e-9)
     chyby.push('váhy koridorů nedávají 1');
@@ -53,4 +54,9 @@ export function overBalance(b: Balance): string[] {
       chyby.push(`výchozí rozmístění ${d}`);
   }
   return chyby;
+}
+
+/** Kolik vzletů má letka stíhaček v dané noci. První noc nelétá, hráč se učí bez ní. */
+export function vzletyNoci(b: Balance, noc: number): number {
+  return b.jednotky.stihacka.vzletyPodleNoci?.[noc - 1] ?? 0;
 }

@@ -277,17 +277,19 @@ def patriot(s):
 
 def vrtulovy(s, jet=False):
     tr = 0x33383F
-    for z in (1.12, .5, -.45, -1.05): s.prstenec_nytu(z + .03, .2 if z > 1 else .206, 26, .0045)
+    v = 0 if jet else .045                                # vrtulový má tlustší trup
+    for z in (1.12, .5, -.45, -1.05): s.prstenec_nytu(z + .03, (.2 if z > 1 else .206) if jet else (.246 if z > 1 else .226 if z < -1 else .2515), 26, .0045)
     for x in (-1, 1):
         s.nyty((x * .32, .043, .72), (x * 1.16, .043, -.95), (0, 1, 0), .005, .075, 0x3B3F46)
         s.nyty((x * .42, .043, -1.12), (x * 1.16, .043, -1.22), (0, 1, 0), .005, .07, 0x3B3F46)
         s.kvadr(.006, .004, .72, tr, (x * .62, .046, -.6)); s.kvadr(.55, .004, .006, tr, (x * .7, .046, -.45)); s.kvadr(.3, .004, .22, 0x646B75, (x * .55, .046, -.72))
         s.tyc((x * .62, .06, -.9), (x * .62, .085, -1.02), .008, KOV); s.kvadr(.03, .045, .05, TMAVA, (x * .62, .06, -.9))
         s.kvadr(.016, .5, .008, tr, (x * 1.215, .04, -1.27)); s.nyty((x * 1.24, .28, -1.1), (x * 1.24, -.22, -1.18), (x, 0, 0), .005, .08)
-    s.tyc((0, 0, 1.74), (0, 0, 1.9), .008, KOV); s.tyc((0, .2, .7), (0, .235, .7), .05, 0xD8DCE0, MAT, 20)
-    s.tyc((0, .2, -.15), (0, .212, -.15), .035, 0x15181B, MAT, 16); s.kvadr(.17, .012, .3, 0x565D66, (0, .203, .15))
+    if jet: s.tyc((0, 0, 1.74), (0, 0, 1.9), .008, KOV)
+    s.tyc((0, .2 + v, .7), (0, .235 + v, .7), .05, 0xD8DCE0, MAT, 20)
+    s.tyc((0, .2 + v, -.15), (0, .212 + v, -.15), .035, 0x15181B, MAT, 16); s.kvadr(.17, .012, .3, 0x565D66, (0, .203 + v, .15))
     for x in (-.07, .07):
-        for z in (.03, .27): s.nyt((x, .211, z), (0, 1, 0), .006)
+        for z in (.03, .27): s.nyt((x, .211 + v, z), (0, 1, 0), .006)
     if not jet:
         for x in (-1, 1):
             s.tyc((x * .28, .03, -1.53), (x * .34, .03, -1.53), .016, 0xE8E8E8, MAT); s.hadice([(x * .34, .03, -1.53), (x * .3, .12, -1.5), (x * .12, .13, -1.45)], .006, 0x8A2A22)
@@ -378,9 +380,135 @@ def raketa(s):
     for i in range(4):
         q = i * math.pi / 2; s.kvadr(.24, .018, .3, 0x5A616B, (math.cos(q) * .24, math.sin(q) * .24, .95), (0, 0, q))
 
+# ---------- cíle odvety: měřítko v metrech, vidět jsou z dronu ----------
+
+SNIH = 0xDCE4EE
+
+def oblouk(s, x, y, z, r, a0, a1, n, tl, barva, sirka, m=MAT):
+    """Kus válcového pláště podél osy Z, třeba sníh nebo plech na obloukové střeše."""
+    for i in range(n):
+        a = a0 + (a1 - a0) * (i + .5) / n
+        s.kvadr(2 * r * math.sin((a1 - a0) / n / 2) * 1.04, tl, sirka, barva, (x + math.cos(a) * r, y + math.sin(a) * r, z), (0, 0, a - math.pi / 2), m, 0)
+
+def zaves(s, x, y, z, r, delka, nahodne):
+    """Sníh na oblouku: nepravidelné pláty po délce."""
+    n = max(3, int(delka / 1.6))
+    for i in range(n):
+        a = math.pi / 2 + nahodne.uniform(-.12, .12); w = nahodne.uniform(.38, .72)
+        oblouk(s, x, y, z - delka / 2 + delka * (i + .5) / n, r + .06, a - w, a + w, 6, .14, SNIH, delka / n * 1.02)
+
+def bedna(s, x, y, z, a, b, c, barva, uhel=0):
+    s.kvadr(a, b, c, barva, (x, y + b / 2, z), (0, uhel, 0))
+    for k in (-1, 1): s.kvadr(a * 1.04, b * 1.04, .12, 0x3D3628, (x + math.sin(uhel) * k * c * .33, y + b / 2, z + math.cos(uhel) * k * c * .33), (0, uhel, 0), MAT, 0)
+
+def zavej(s, x, z, a, c, v, nahodne):
+    for _ in range(3): s.kvadr(a * nahodne.uniform(.5, 1), v * nahodne.uniform(.5, 1), c * nahodne.uniform(.5, 1), SNIH, (x + nahodne.uniform(-.2, .2) * a, v * .2, z + nahodne.uniform(-.2, .2) * c), (0, nahodne.uniform(-.2, .2), 0), MAT, v * .3)
+
+def zebrik(s, x, z, y0, y1, smer=(0, 1)):
+    dx, dz = smer[1] * .25, -smer[0] * .25
+    for k in (-1, 1): s.tyc((x + dx * k, y0, z + dz * k), (x + dx * k, y1, z + dz * k), .045, 0x7D8793, LESK, 6)
+    for i in range(int((y1 - y0) / .7)): s.tyc((x - dx, y0 + i * .7, z - dz), (x + dx, y0 + i * .7, z + dz), .03, 0x7D8793, LESK, 3)
+
+def zabradli(s, x, y, z, r, n=18, vyska=1.0, barva=0xA9B1BB):
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; p, q = (x + math.cos(a) * r, z + math.sin(a) * r), (x + math.cos(b) * r, z + math.sin(b) * r)
+        s.tyc((p[0], y, p[1]), (p[0], y + vyska, p[1]), .04, barva, LESK, 3)
+        for h in (.5, 1): s.tyc((p[0], y + vyska * h, p[1]), (q[0], y + vyska * h, q[1]), .035, barva, LESK, 3)
+
+def cil_sklad(s):
+    q = random.Random(5)
+    for x in (-9, 0, 9):
+        zaves(s, x, 0, 0, 3.62, 12.6, q)
+        for k in (-1, 1): s.kvadr(2.35, 2.55, .12, 0x4B535F, (x + k * 1.22, 1.3, 6.62)); s.kvadr(.1, 2.5, .08, 0x23282E, (x + k * .1, 1.3, 6.7))
+        for y in (.5, 1.3, 2.1): s.kvadr(4.7, .08, .06, 0x2B3036, (x, y, 6.7), zkos=0)
+        s.kvadr(5.4, .3, .5, 0x59636F, (x, 2.85, 6.6)); s.kvadr(1.0, .5, .1, 0xC9CFD6, (x + 2.9, 2.6, 6.5))
+        for i in range(8): s.kvadr(.6, .55, .5, 0x7A6C4E, (x + (3.9 if i % 2 else -3.9), .28 + (i // 4) * .5, 5.2 - (i % 4) * .62), (0, q.uniform(-.1, .1), 0))
+    for i in range(14):
+        bedna(s, q.uniform(-19, -13), 0, q.uniform(9, 17), q.uniform(1.2, 2.2), q.uniform(.7, 1.1), q.uniform(1.6, 2.6), q.choice([0x5B513D, 0x4D5744, 0x6D6148]), q.uniform(-.2, .2))
+    for i in range(16): x, z = 12.5 + (i % 4) * .75, 15 + (i // 4) * .75; s.tyc((x, 0, z), (x, 1, z), .32, 0x4F6B78 if i % 3 else 0x8A3A2C, MAT, 12)
+    s.tyc((-19, 0, -14), (-19, 17, -14), .16, 0x8C96A2, LESK, 8, .05)
+    for i in range(5): s.tyc((-19, 3 + i * 3, -14), (-19 + (1.4 if i % 2 else -1.4), 3 + i * 3, -14), .05, 0x8C96A2, LESK, 6)
+    s.kvadr(.4, .4, .4, 0xFF5A4A, (-19, 17.2, -14), m=(.4, 0, 2.6))
+    for x in (-12, -4, 4, 12): zavej(s, x, 18.5, 5, 1.6, .8, q)
+    for z in (-10, -2, 6, 13): zavej(s, -20.2, z, 1.6, 4, .8, q); zavej(s, 20.2, z, 1.6, 4, .8, q)
+    for i in range(6):                                    # odpalovací rampy pod drony
+        x = -10 + i * 4
+        for k in (-1, 1): s.tyc((x + k * .35, .1, 12.6), (x + k * .35, 1.25, 9.4), .06, 0x6B737C, LESK, 6)
+        s.tyc((x - .35, .55, 11.4), (x + .35, .55, 11.4), .05, 0x6B737C, LESK, 6)
+    for i in range(3): s.kvadr(.5, .06, 34, 0x20262E, (-7 + i * 7, .09, 3), zkos=0)
+
+def cil_letiste(s):
+    q = random.Random(8)
+    for z in (-30, -44):
+        n = 8
+        for i in range(n):                                # sníh na hangárech, osa hangáru je X
+            a = math.pi / 2 + q.uniform(-.1, .1); w = q.uniform(.4, .75); x = 15 + 14 * (i + .5) / n
+            for k in range(6):
+                b = a - w + 2 * w * (k + .5) / 6; s.kvadr(14 / n * 1.02, .16, 12.2 * math.sin(w / 6) * 1.05, SNIH, (x, math.sin(b) * 6.07, z + math.cos(b) * 6.07), (math.pi / 2 - b, 0, 0), MAT, 0)
+        for x in (15.2, 18.6, 22, 25.4, 28.8):
+            for k in range(14):
+                a, b = math.pi * k / 14, math.pi * (k + 1) / 14; s.tyc((x, math.sin(a) * 6.03, z + math.cos(a) * 6.03), (x, math.sin(b) * 6.03, z + math.cos(b) * 6.03), .1, 0x515A66, MAT, 6)
+        for k in range(-2, 3): s.kvadr(.14, 4.2, .08, 0x20262E, (14.76, 2.1, z + k * 1.7), zkos=0)
+    for z0 in (-12, 12):                                  # bombardéry: příď k dráze
+        for x in (.9, 1.7): s.kvadr(.5, .32, 1.3, 0x14202E, (x + .5, 3.3 - (1.7 - x) * .25, z0), (0, 0, .25), SKLO)
+        for k in (-7, -3.8, 3.8, 7):
+            xx = 12 - (-abs(k) * .6 + 2); s.tyc((xx - 1.72, 2.5, z0 + k), (xx - 1.6, 2.5, z0 + k), .4, 0x0E1115, MAT, 18); s.tyc((xx - 2.0, 2.5, z0 + k), (xx - 1.72, 2.5, z0 + k), .03, KOV, LESK, 10, .14)
+            for h in range(4):
+                a = h * math.pi / 2 + .4; s.kvadr(.06, 1.5, .16, 0x23282E, (xx - 1.85, 2.5 + math.sin(a) * .85, z0 + k + math.cos(a) * .85), (a + math.pi / 2, 0, 0), MAT, 0)
+        for k in (-3, 0, 3):
+            xx = 3 if k == 0 else 12.6; s.tyc((xx, .5, z0 + k), (xx, 2.3, z0 + k), .1, KOV, LESK, 8)
+            for w in (-.3, .3): s.tyc((xx, .45, z0 + k + w - .13), (xx, .45, z0 + k + w + .13), .45, GUMA, MAT, 14)
+        for k in (-1, 1): s.kvadr(5.6, .05, .1, 0x7A838E, (14.2, 2.62, z0 + k * 5.6), (0, k * .53, 0), zkos=0); s.kvadr(1.5, .05, 7.5, SNIH, (12.2, 2.62, z0 + k * 4.6), (0, -k * .53, 0), MAT, 0)
+        s.kvadr(7, .1, .8, SNIH, (13, 3.62, z0), (0, 0, 0), MAT, .03)
+    for z in (-15, -8):
+        for x in (34, 41): zabradli(s, x, 3.7, z, 2.75, 16, .7); s.tyc((x, 4.1, z), (x, 4.2, z), 2.2, SNIH, MAT, 20, 1.6); zebrik(s, x - 2.9, z, 0, 3.8, (1, 0))
+    s.kvadr(9.2, .25, 12.2, SNIH, (32, 5.12, 2))
+    for i in range(6): s.kvadr(.1, 1.0, 1.1, 0xFFDF9C if i % 3 else 0x18222E, (27.45, 3.4, -2.8 + i * 1.9), m=(.4, 0, 1.6) if i % 3 else SKLO)
+    s.kvadr(4.4, .3, 4.4, 0x3A424C, (32, 10.6, 14)); s.kvadr(4.4, .3, 4.4, 0x3A424C, (32, 8.7, 14)); s.tyc((32, 10.7, 14), (32, 15, 14), .08, KOV, LESK, 8, .03); s.kvadr(.3, .3, .3, 0xFF5A4A, (32, 15.1, 14), m=(.4, 0, 2.6))
+    for k in (-1, 1):
+        for i in range(4): s.kvadr(.12, 1.7, .12, 0x23282E, (32 + k * 1.85, 9.6, 12.2 + i * 1.2), zkos=0)
+    for i in range(12): zavej(s, -18.6, -44 + i * 8, 1.6, 8, 1.0, q); zavej(s, -1.4, -44 + i * 8, 1.2, 8, .7, q)
+    for z in (-46, 46):
+        for i in range(6): s.kvadr(.9, .06, 5, 0xC8CDD4, (-15 + i * 2, .1, z * .94), zkos=0)
+    for i in range(3): s.hadice([(24.5, .4, 3 + i * .3), (21, .15, 5 + i), (18, .12, 8 + i * .5), (15, .3, 11)], .09)
+    for i in range(10): bedna(s, q.uniform(18, 24), 0, q.uniform(-24.5, -21), 1.4, .9, 2.0, q.choice([0x5B513D, 0x4D5744]), q.uniform(-.3, .3))
+
+def cil_rafinerie(s):
+    q = random.Random(3)
+    for x, z in ((-15, 7), (-6, 9), (4, 9), (14, 7)):
+        zabradli(s, x, 4.7, z, 3.75, 20, .8); s.tyc((x, 5.0, z), (x, 5.32, z), 3.3, SNIH, MAT, 24, .5)
+        for y in (1.2, 2.4, 3.6): s.tyc((x, y - .06, z), (x, y + .06, z), 3.86, 0x9AA4B0, LESK, 28)
+        for i in range(15):                               # točité schodiště
+            a = 1.2 + i * .14; s.kvadr(.75, .06, .5, 0x5D6672, (x + math.cos(a) * 4.15, .3 + i * .31, z + math.sin(a) * 4.15), (0, -a, 0), LESK, 0)
+        s.tyc((x, .5, z - 3.6), (x, .5, 2.4), .16, 0x8C96A2, LESK, 10); s.tyc((x, .15, z - 4.6), (x, .85, z - 4.6), .22, 0x9A3A2C, MAT, 12)
+        for i in range(12):
+            a = 2 * math.pi * i / 12; s.kvadr(3.2, .5, .5, SNIH, (x + math.cos(a) * 5.3, .1, z + math.sin(a) * 5.3), (0, -a + math.pi / 2, 0), MAT, .1)
+    for x, z, r, h in ((-6, -3, 1.4, 22), (-1, -5, 1.0, 17), (3.5, -3, 1.8, 14), (8, -5, .8, 19)):
+        for y in range(7, h, 8): zabradli(s, x, y, z, r + .42, 9, .9)
+        zebrik(s, x, z + r + .2, 0, h); s.tyc((x, h, z), (x, h + r * .7, z), r, 0x9AA4B0, (.45, .5, 0), 24, r * .25); s.tyc((x, h + .3, z), (x, h + 2.4, z), .12, KOV, LESK, 8)
+        s.hadice([(x, h + r * .6, z), (x + r * 1.1, h + r * .8, z), (x + r + .5, h - 1, z - .3), (x + r + .5, h * .5, z - .3), (x + r + .5, 5, z - .4), (x + r + .5, 4.4, -12)], .17, 0x8C96A2, 10)
+        s.kvadr(r * 3, .8, r * 3, 0x59636F, (x, .4, z))
+    for i in range(5):                                    # výměníky a čerpadla
+        x = -18 + i * 3.4; s.tyc((x, 1.2, -7.6), (x, 1.2, -10.2), .6, 0xB9C0C8, (.45, .5, 0), 18); s.tyc((x, 1.2, -7.4), (x, 1.2, -7.6), .72, 0x7D8793, LESK, 18)
+        for z in (-8, -9.8): s.kvadr(1.0, .7, .25, 0x59636F, (x, .35, z))
+    for i in range(7):
+        x = -20 + i * 6.6; s.kvadr(.25, 5.6, .25, 0x5D6672, (x, 2.8, -14)); s.kvadr(.2, .2, 2.4, 0x5D6672, (x, 4.1, -13)); s.kvadr(.2, .2, 2.4, 0x5D6672, (x, 5.7, -13))
+    for y in (4.4, 5.0): s.tyc((-20.5, y, -13.4), (20, y, -13.4), .2, 0xA9B1BB, LESK, 10)
+    s.kvadr(40.5, .12, .5, SNIH, (0, 5.95, -12))
+    for k in (-1, 1): s.tyc((17 + k * 3, 0, -8), (17, 24, -8), .05, KOV, LESK, 5); s.tyc((17, 0, -8 + k * 3), (17, 24, -8), .05, KOV, LESK, 5)
+    for i in range(7):
+        for k in range(3):
+            a = k * 2.094 + i * .6; s.tyc((17 + math.cos(a) * .7, 1 + i * 3.4, -8 + math.sin(a) * .7), (17 + math.cos(a + 1.05) * .7, 4.4 + i * 3.4, -8 + math.sin(a + 1.05) * .7), .05, 0x9A3A2C if i % 2 else 0xC9CFD6, LESK, 5)
+    s.kvadr(9.2, .22, 5.2, SNIH, (-15, 4.1, -16)); s.kvadr(1.2, 2.1, .1, 0x2B3036, (-18, 1.05, -13.44))
+    for i in range(4): s.tyc((-17.5 + i * 1.8, 4.1, -17), (-17.5 + i * 1.8, 5.2, -17), .22, 0x7D8793, LESK, 10)
+    for i in range(14): zavej(s, q.choice([-24, 24]), q.uniform(-17, 17), 1.8, 5, .9, q)
+    for x in (-12, 0, 11): s.tyc((x, 0, 14.6), (x, 1.1, 14.6), .14, 0xB02A20, MAT, 10); s.kvadr(.7, .2, .2, 0xB02A20, (x, .9, 14.6))
+
+CILE = {'cil-sklad': cil_sklad, 'cil-letiste': cil_letiste, 'cil-rafinerie': cil_rafinerie}
+
 DOPLNKY = dict(kulomet=kulomet, mobilni=mobilni, zachytne=zachytne, protidronove=protidronove, reb=reb, stredni=stredni, patriot=patriot,
                vrtulovy=vrtulovy, proudovy=lambda s: vrtulovy(s, True), navnada=lambda s: None, plocha=plocha, balisticka=balisticka,
-               stihacka=stihacka, zachytnyDron=zachytnyDron, fp1=fp1, raketa=raketa)
+               stihacka=stihacka, zachytnyDron=zachytnyDron, fp1=fp1, raketa=raketa, **CILE)
 
 
 # ---------- zpracování ----------
@@ -419,7 +547,7 @@ def zpracuj(jmeno):
         uprav(bm, zkos, barva, 1, vel)
         # velké plochy rozdělit, aby se na nich dal držet stín a kamufláž
         for _ in range(4):
-            dl = [e for e in bm.edges if e.calc_length() > vel * .045]
+            dl = [e for e in bm.edges if e.calc_length() > vel * (.06 if jmeno in CILE else .045)]
             if not dl or len(bm.faces) > 5000: break
             bmesh.ops.subdivide_edges(bm, edges=dl, cuts=1, use_grid_fill=True)
         me = bpy.data.meshes.new('d'); bm.to_mesh(me); bm.free()
@@ -439,7 +567,7 @@ def zpracuj(jmeno):
     if jmeno not in LETA:
         bpy.ops.mesh.primitive_plane_add(size=vel * 4, location=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z - .005)); bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48
-    w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = vel * .16
+    w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = 5 if jmeno in CILE else vel * .16
     sc.render.bake.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='AO')
     ao = [0.0] * (len(me.loops) * 4); me.color_attributes['ao'].data.foreach_get('color', ao)
     dil = me.attributes['dil'].data
@@ -453,7 +581,7 @@ def zpracuj(jmeno):
             co = me.vertices[me.loops[li].vertex_index].co; n = me.corner_normals[li].vector
             c = list(zak); a = max(0, min(1, ao[li * 4]))
             if m[2] == 0:
-                if barva in ZELENE and jmeno not in LETA:      # kamufláž
+                if barva in ZELENE and jmeno not in LETA and jmeno not in CILE:      # kamufláž
                     q = noise.noise(co * (3.2 / vel * 3) + Vector((5, 1, 9)))
                     q2 = noise.noise(co * (3.2 / vel * 4.4) + Vector((-7, 4, 2)))
                     if q > .1: c = [x * .52 for x in c]
@@ -461,7 +589,7 @@ def zpracuj(jmeno):
                 sum_ = noise.fractal(co * (26 / vel), 1.0, 2.0, 4) * .5
                 c = [x * (1 + .22 * sum_) for x in c]
                 if hrana and m[1] < .5 and barva not in (GUMA,): c = [x * 1.32 + .012 for x in c]          # odřené hrany
-                if jmeno not in LETA:                          # prach a bláto dole
+                if jmeno not in LETA and jmeno not in CILE:    # prach a bláto dole
                     f = max(0, 1 - (co.z - lo.z) / (vys * .3)) * (.45 + .55 * sum_ + .2); f = max(0, min(.6, f))
                     c = [x * (1 - f) + y * f for x, y in zip(c, (.105, .083, .055))]
                 st = .22 + .78 * a ** 1.15; c = [x * st for x in c]

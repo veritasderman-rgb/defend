@@ -128,6 +128,8 @@ async function balistika(page: Page): Promise<void> {
     .forEach((u, i) => (u.koridor = [0, 2][i % 2] as 0 | 2));
   await nahraj(page, s);
   await page.click('.tl-lepkavy');
+  // čtvrtá noc začíná vysvětlením balistických střel
+  await page.click('.tutorial .tl-hlavni');
   const tl = page.locator('.baner-balisticka .tl-nebezpeci').first();
   await tl.waitFor({ timeout: 240000 });
   await snimek(page, '09-balisticka');

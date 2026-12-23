@@ -52,7 +52,7 @@ export function odvetaObrazovka(r: Ridic): Uklid {
     leti = cil;
     r.okno.classList.add('leti');
     r.mapa.zem.spustOdvetu(cil, performance.now());
-    r.mapaHost.scrollIntoView({ block: 'start' });
+    window.scrollTo(0, 0);
     zvuk.hraj('raketa', { sila: 0.6 });
     povel('odveta', 1, { odstup: 0 });
     poLetu = hotovo;

@@ -2,7 +2,13 @@
 // Přesné místo na trase vybere hra sama.
 
 import { preklad, t } from '../../i18n';
-import { doplneniZalohy, doporuceneRozmisteni, doporucenyNakup, obvyklyUsek } from '../../sim';
+import {
+  doplneniZalohy,
+  doporuceneRozmisteni,
+  doporucenyNakup,
+  obvyklyUsek,
+  vzletyNoci,
+} from '../../sim';
 import type { DruhJednotky, DruhNakupu, Unit } from '../../sim';
 import { el, tlacitko, vyprazdni } from '../dom';
 import { BARVY_JEDNOTEK, css, ikonaJednotky } from '../ikony';
@@ -217,10 +223,11 @@ export function rozmisteniObrazovka(r: Ridic): Uklid {
       z.pocet.textContent = d !== 'stihacka' && n > 0 ? preklad().cislo(n) : '';
       z.pocet.classList.toggle('skryto', d === 'stihacka' || n === 0);
     }
-    role.textContent = t(`role.${druh}`, {
-      vzletu: b.jednotky.stihacka.vzletyZaNoc ?? 0,
-      cilu: b.jednotky.stihacka.ciluNaVzlet ?? 0,
-    });
+    const vzletu = vzletyNoci(b, s.night);
+    role.textContent =
+      druh === 'stihacka' && vzletu === 0
+        ? t('rozmisteni.letkaDnesNe')
+        : t(`role.${druh}`, { vzletu, cilu: b.jednotky.stihacka.ciluNaVzlet ?? 0 });
     const n = vZaloze(druh).length;
     zaloha.classList.toggle('ceka', n > 0);
     zaloha.textContent =

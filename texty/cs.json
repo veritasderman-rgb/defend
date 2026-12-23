@@ -98,7 +98,8 @@
     "coUmi": "Co přesně umí",
     "vZaloze": "V záloze čeká: {n}. Pošli je k městu.",
     "vsePryc": "Všechny jsou u měst. Tlačítkem + je přesuneš odjinud.",
-    "presun": "Přesun: {odkud} → {kam}"
+    "presun": "Přesun: {odkud} → {kam}",
+    "letkaDnesNe": "Letka dnes nepoletí. Přidá se druhou noc."
   },
   "noc": {
     "pauza": "Pauza",
@@ -215,7 +216,8 @@
     "poradi": "Pořadí nocí je výukové. Skutečné nálety z prosince 2026 měly většinu proudových dronů už od začátku měsíce.",
     "obeti": "Počty obětí ve hře jsou model seřízený na dvě skutečné noci. Skutečné oběti mají jména.",
     "cisla": "Odkud čísla jsou",
-    "hlaseni": "Krátké zprávy z měst během noci jsou napsané pro hru. Výsledky skutečných nocí v ranním hlášení jsou z předběžných údajů ukrajinského letectva a úřadů."
+    "hlaseni": "Krátké zprávy z měst během noci jsou napsané pro hru. Výsledky skutečných nocí v ranním hlášení jsou z předběžných údajů ukrajinského letectva a úřadů.",
+    "mereni": "Hra počítá návštěvy, začátky her, odehrané noci, konce, kliknutí na sbírku a sdílení. Slouží k tomu Vercel Web Analytics, bez cookies a bez jména hráče."
   },
   "jednotky": {
     "mobilni": "Mobilní palebná skupina",
@@ -281,7 +283,9 @@
     "bod3": "Balistická střela letí {s} sekundy. Až zazní rychlý poplach, vystřel Patriot.",
     "bod4": "Nestíháš? Tlačítko Stíhačky vyšle letadla na nejhorší cíle.",
     "bod5": "Chceš střílet sám? Tlačítko Ke kulometu tě posadí za zbraň.",
-    "hotovo": "Jdeme na to"
+    "hotovo": "Jdeme na to",
+    "nadpis2": "Letka je připravená",
+    "nadpis4": "Dnes i balistické střely"
   },
   "predlohy": {
     "n1": "1. prosince 2026: 105 dronů",
@@ -291,7 +295,10 @@
   },
   "sdilet": {
     "text": "Ubránil jsem {uspesnost} % cílů ve hře Defend Ukraine. Zkus to taky: {url}",
-    "zkopirovano": "Text je zkopírovaný do schránky."
+    "zkopirovano": "Text je zkopírovaný do schránky.",
+    "obrazek": "Stáhnout obrázek",
+    "obrazekNadpis": "Ubráněno {uspesnost} %",
+    "obrazekPopis": "Obrázek tvého výsledku: úspěšnost {uspesnost} %."
   },
   "zdroje": {
     "text": "Reálná čísla ve hře vycházejí z veřejných zdrojů. U každého čísla je v souboru docs/ZDROJE.md v repozitáři hry odkaz na původní text a poznámka, jak dobře se ho podařilo ověřit. Adresa souboru:"
